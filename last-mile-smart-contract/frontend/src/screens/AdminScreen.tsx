@@ -17,6 +17,7 @@ function AdminScreen({ contract }: AdminScreenProps) {
     loading,
     lookupOrder,
     resolveDispute,
+    claimDisputeTimeout,
     withdraw,
     allOrders,
     disputedOrders,
@@ -89,6 +90,26 @@ function AdminScreen({ contract }: AdminScreenProps) {
               Withdraw pending balance
             </button>
           </div>
+        </article>
+
+        <article className="panel-card">
+          <h3>Dispute timeout</h3>
+          <label className="field">
+            <span>Order ID da qua 72 gio dispute</span>
+            <input
+              value={forms.disputeTimeoutOrderId}
+              onChange={(event) => setField('disputeTimeoutOrderId', event.target.value)}
+              placeholder="1"
+            />
+          </label>
+          <button
+            type="button"
+            className="secondary-button full-width"
+            onClick={() => void claimDisputeTimeout()}
+            disabled={loading}
+          >
+            Claim dispute timeout
+          </button>
         </article>
       </div>
 

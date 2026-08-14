@@ -23,9 +23,16 @@
 
 # Hardhat coverage reports
 /coverage
+/coverage.json
 
 # Gas snapshot files
 /.gas-snapshot
+
+# Generated measurement/deployment output
+/gas-data.json
+/performance-data
+/deployed.json
+/standard-input.json
 
 # Snapshot cheatcodes output
 /snapshots

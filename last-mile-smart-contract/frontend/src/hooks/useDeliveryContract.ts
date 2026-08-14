@@ -35,11 +35,23 @@ export const localChain = {
 
 export const contractAddress = '0x5FbDB2315678afecb367f032d93F642f64180aa3' as const
 
+export const OrderStatus = {
+  CREATED: 0,
+  ASSIGNED: 1,
+  IN_TRANSIT: 2,
+  DELIVERED: 3,
+  CONFIRMED: 4,
+  COMPLETED: 5,
+  DISPUTED: 6,
+  CANCELLED: 7,
+} as const
+
 export const orderStatusLabels = [
   'CREATED',
   'ASSIGNED',
   'IN_TRANSIT',
   'DELIVERED',
+  'CONFIRMED',
   'COMPLETED',
   'DISPUTED',
   'CANCELLED',
@@ -55,6 +67,16 @@ export const deliveryAbi = [
       { name: 'metadataURI', type: 'string' },
     ],
     outputs: [{ name: 'orderId', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    stateMutability: 'nonpayable',
+    name: 'assignShipper',
+    inputs: [
+      { name: 'orderId', type: 'uint256' },
+      { name: 'shipperAddr', type: 'address' },
+    ],
+    outputs: [],
   },
   {
     type: 'function',
@@ -83,10 +105,27 @@ export const deliveryAbi = [
   {
     type: 'function',
     stateMutability: 'nonpayable',
+    name: 'claimTimeout',
+    inputs: [{ name: 'orderId', type: 'uint256' }],
+    outputs: [],
+  },
+  {
+    type: 'function',
+    stateMutability: 'nonpayable',
     name: 'raiseDispute',
     inputs: [
       { name: 'orderId', type: 'uint256' },
       { name: 'reason', type: 'string' },
+    ],
+    outputs: [],
+  },
+  {
+    type: 'function',
+    stateMutability: 'nonpayable',
+    name: 'submitEvidence',
+    inputs: [
+      { name: 'orderId', type: 'uint256' },
+      { name: 'evidenceHash', type: 'string' },
     ],
     outputs: [],
   },
@@ -98,6 +137,13 @@ export const deliveryAbi = [
       { name: 'orderId', type: 'uint256' },
       { name: 'favorBuyer', type: 'bool' },
     ],
+    outputs: [],
+  },
+  {
+    type: 'function',
+    stateMutability: 'nonpayable',
+    name: 'claimDisputeTimeout',
+    inputs: [{ name: 'orderId', type: 'uint256' }],
     outputs: [],
   },
   {
@@ -192,13 +238,19 @@ export type DeliveryForms = {
   createSeller: string
   createMetadata: string
   createAmount: string
+  sellerAssignOrderId: string
+  sellerShipperAddress: string
   buyerConfirmOrderId: string
   buyerDisputeOrderId: string
   disputeReason: string
+  evidenceOrderId: string
+  evidenceHash: string
+  timeoutOrderId: string
   shipperOrderId: string
   proofHash: string
   adminResolveOrderId: string
   adminLookupOrderId: string
+  disputeTimeoutOrderId: string
 }
 
 export type DeliveryHook = ReturnType<typeof useDeliveryContract>
@@ -261,13 +313,19 @@ export function useDeliveryContract() {
     createSeller: '',
     createMetadata: 'ipfs://metadata-demo',
     createAmount: '0.1',
+    sellerAssignOrderId: '1',
+    sellerShipperAddress: '',
     buyerConfirmOrderId: '1',
     buyerDisputeOrderId: '1',
     disputeReason: 'Hang co van de',
+    evidenceOrderId: '1',
+    evidenceHash: 'ipfs://evidence-demo',
+    timeoutOrderId: '1',
     shipperOrderId: '1',
     proofHash: 'ipfs://proof-demo',
     adminResolveOrderId: '1',
     adminLookupOrderId: '1',
+    disputeTimeoutOrderId: '1',
   })
 
   const buyerOrders = allOrders.filter(
@@ -276,7 +334,10 @@ export function useDeliveryContract() {
   const shipperOrders = allOrders.filter(
     (order) => walletAddress && order.shipper.toLowerCase() === walletAddress.toLowerCase(),
   )
-  const disputedOrders = allOrders.filter((order) => order.status === 5)
+  const sellerOrders = allOrders.filter(
+    (order) => walletAddress && order.seller.toLowerCase() === walletAddress.toLowerCase(),
+  )
+  const disputedOrders = allOrders.filter((order) => order.status === OrderStatus.DISPUTED)
 
   function setField<K extends keyof DeliveryForms>(field: K, value: DeliveryForms[K]) {
     setForms((current) => ({ ...current, [field]: value }))
@@ -437,6 +498,21 @@ export function useDeliveryContract() {
     }, 'Buyer da tao order thanh cong.')
   }
 
+  async function assignShipper() {
+    await runWriteAction(async (walletClient) => {
+      const hash = await walletClient.writeContract({
+        account: walletAddress as `0x${string}`,
+        chain: localChain,
+        address: contractAddress,
+        abi: deliveryAbi,
+        functionName: 'assignShipper',
+        args: [BigInt(forms.sellerAssignOrderId), forms.sellerShipperAddress as `0x${string}`],
+      })
+
+      await publicClient.waitForTransactionReceipt({ hash })
+    }, 'Seller da gan shipper cho order.')
+  }
+
   async function confirmDelivery() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
@@ -452,6 +528,21 @@ export function useDeliveryContract() {
     }, 'Buyer da xac nhan nhan hang.')
   }
 
+  async function claimTimeout() {
+    await runWriteAction(async (walletClient) => {
+      const hash = await walletClient.writeContract({
+        account: walletAddress as `0x${string}`,
+        chain: localChain,
+        address: contractAddress,
+        abi: deliveryAbi,
+        functionName: 'claimTimeout',
+        args: [BigInt(forms.timeoutOrderId)],
+      })
+
+      await publicClient.waitForTransactionReceipt({ hash })
+    }, 'Da claim timeout cho order da qua 48 gio.')
+  }
+
   async function raiseDispute() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
@@ -465,6 +556,21 @@ export function useDeliveryContract() {
 
       await publicClient.waitForTransactionReceipt({ hash })
     }, 'Buyer da mo tranh chap.')
+  }
+
+  async function submitEvidence() {
+    await runWriteAction(async (walletClient) => {
+      const hash = await walletClient.writeContract({
+        account: walletAddress as `0x${string}`,
+        chain: localChain,
+        address: contractAddress,
+        abi: deliveryAbi,
+        functionName: 'submitEvidence',
+        args: [BigInt(forms.evidenceOrderId), forms.evidenceHash],
+      })
+
+      await publicClient.waitForTransactionReceipt({ hash })
+    }, 'Da nop bang chung cho dispute.')
   }
 
   async function acceptAssignment() {
@@ -510,6 +616,21 @@ export function useDeliveryContract() {
 
       await publicClient.waitForTransactionReceipt({ hash })
     }, favorBuyer ? 'Admin da hoan tien cho buyer.' : 'Admin da giai ngan cho shipper.')
+  }
+
+  async function claimDisputeTimeout() {
+    await runWriteAction(async (walletClient) => {
+      const hash = await walletClient.writeContract({
+        account: walletAddress as `0x${string}`,
+        chain: localChain,
+        address: contractAddress,
+        abi: deliveryAbi,
+        functionName: 'claimDisputeTimeout',
+        args: [BigInt(forms.disputeTimeoutOrderId)],
+      })
+
+      await publicClient.waitForTransactionReceipt({ hash })
+    }, 'Da claim dispute timeout va hoan tien cho buyer.')
   }
 
   async function withdraw() {
@@ -565,6 +686,7 @@ export function useDeliveryContract() {
     ownerAddress,
     allOrders,
     buyerOrders,
+    sellerOrders,
     shipperOrders,
     disputedOrders,
     selectedOrder,
@@ -574,11 +696,15 @@ export function useDeliveryContract() {
     refreshContractState,
     lookupOrder,
     createOrder,
+    assignShipper,
     confirmDelivery,
+    claimTimeout,
     raiseDispute,
+    submitEvidence,
     acceptAssignment,
     markDelivered,
     resolveDispute,
+    claimDisputeTimeout,
     withdraw,
   }
 }

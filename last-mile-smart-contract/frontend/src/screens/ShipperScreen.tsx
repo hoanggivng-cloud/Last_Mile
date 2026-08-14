@@ -6,8 +6,16 @@ type ShipperScreenProps = {
 }
 
 function ShipperScreen({ contract }: ShipperScreenProps) {
-  const { forms, setField, loading, acceptAssignment, markDelivered, withdraw, shipperOrders } =
-    contract
+  const {
+    forms,
+    setField,
+    loading,
+    acceptAssignment,
+    markDelivered,
+    submitEvidence,
+    withdraw,
+    shipperOrders,
+  } = contract
 
   return (
     <section className="content-section role-section">
@@ -65,6 +73,22 @@ function ShipperScreen({ contract }: ShipperScreenProps) {
               placeholder="ipfs://proof"
             />
           </label>
+          <label className="field">
+            <span>Order ID nop bang chung</span>
+            <input
+              value={forms.evidenceOrderId}
+              onChange={(event) => setField('evidenceOrderId', event.target.value)}
+              placeholder="1"
+            />
+          </label>
+          <label className="field">
+            <span>Evidence hash</span>
+            <input
+              value={forms.evidenceHash}
+              onChange={(event) => setField('evidenceHash', event.target.value)}
+              placeholder="ipfs://evidence"
+            />
+          </label>
           <div className="button-stack vertical">
             <button
               type="button"
@@ -81,6 +105,14 @@ function ShipperScreen({ contract }: ShipperScreenProps) {
               disabled={loading}
             >
               Cap nhat da giao
+            </button>
+            <button
+              type="button"
+              className="secondary-button full-width"
+              onClick={() => void submitEvidence()}
+              disabled={loading}
+            >
+              Nop bang chung dispute
             </button>
             <button
               type="button"

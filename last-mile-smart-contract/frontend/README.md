@@ -1,73 +1,52 @@
-# React + TypeScript + Vite
+# Last Mile Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend React + Vite cho `DeliveryContract`. Giao dien ket noi MetaMask, doc
+du lieu contract local va hien cac man hinh theo role: Buyer, Seller, Shipper,
+Admin.
 
-Currently, two official plugins are available:
+## Chuc nang chinh
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Buyer tao order, xac nhan giao hang, mo dispute, nop bang chung va claim timeout.
+- Seller gan shipper cho order cua minh.
+- Shipper nhan don, danh dau da giao, nop bang chung va rut tien.
+- Admin xem tat ca order, xu ly dispute va claim dispute timeout.
 
-## React Compiler
+## Yeu cau
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Contract local dang chay tren EVM chain id `31337`.
+- MetaMask hoac vi EVM injected vao browser.
+- Contract address mac dinh nam trong `src/hooks/useDeliveryContract.ts`.
 
-## Expanding the ESLint configuration
+## Lenh su dung
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Cai dependency:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Chay dev server:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm run dev
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Kiem tra lint:
+
+```bash
+npm run lint
+```
+
+Build production:
+
+```bash
+npm run build
+```
+
+## Ghi chu
+
+Neu deploy contract ra dia chi khac, cap nhat `contractAddress` trong:
+
+```text
+src/hooks/useDeliveryContract.ts
 ```

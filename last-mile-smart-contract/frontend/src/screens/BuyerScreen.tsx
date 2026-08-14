@@ -6,8 +6,17 @@ type BuyerScreenProps = {
 }
 
 function BuyerScreen({ contract }: BuyerScreenProps) {
-  const { forms, setField, loading, createOrder, confirmDelivery, raiseDispute, buyerOrders } =
-    contract
+  const {
+    forms,
+    setField,
+    loading,
+    createOrder,
+    confirmDelivery,
+    claimTimeout,
+    raiseDispute,
+    submitEvidence,
+    buyerOrders,
+  } = contract
 
   return (
     <section className="content-section role-section">
@@ -95,6 +104,48 @@ function BuyerScreen({ contract }: BuyerScreenProps) {
             disabled={loading}
           >
             Mo tranh chap
+          </button>
+
+          <label className="field top-gap">
+            <span>Order ID nop bang chung</span>
+            <input
+              value={forms.evidenceOrderId}
+              onChange={(event) => setField('evidenceOrderId', event.target.value)}
+              placeholder="1"
+            />
+          </label>
+          <label className="field">
+            <span>Evidence hash</span>
+            <input
+              value={forms.evidenceHash}
+              onChange={(event) => setField('evidenceHash', event.target.value)}
+              placeholder="ipfs://evidence"
+            />
+          </label>
+          <button
+            type="button"
+            className="secondary-button full-width"
+            onClick={() => void submitEvidence()}
+            disabled={loading}
+          >
+            Nop bang chung
+          </button>
+
+          <label className="field top-gap">
+            <span>Order ID da qua 48 gio</span>
+            <input
+              value={forms.timeoutOrderId}
+              onChange={(event) => setField('timeoutOrderId', event.target.value)}
+              placeholder="1"
+            />
+          </label>
+          <button
+            type="button"
+            className="secondary-button full-width"
+            onClick={() => void claimTimeout()}
+            disabled={loading}
+          >
+            Claim timeout giao hang
           </button>
         </article>
       </div>

@@ -24,10 +24,10 @@ function ConnectScreen({ contract, role }: ConnectScreenProps) {
     <section className="hero-section">
       <div className="hero-copy">
         <span className="eyebrow">4.2 + 4.3 Frontend</span>
-        <h1>3 giao dien rieng theo role va MetaMask</h1>
+        <h1>4 giao dien rieng theo role va MetaMask</h1>
         <p className="hero-text">
           `App.tsx` chi dieu huong. Quyen va contract calls duoc tach ra hook va screen
-          rieng cho Buyer, Shipper, Admin.
+          rieng cho Buyer, Seller, Shipper, Admin.
         </p>
 
         <div className="hero-actions">
@@ -88,11 +88,13 @@ function ConnectScreen({ contract, role }: ConnectScreenProps) {
             <strong>
               {role.isAdmin
                 ? 'Admin'
-                : role.canAccessShipper
-                  ? 'Buyer / Shipper'
-                  : role.canAccessBuyer
-                    ? 'Buyer'
-                    : 'Guest'}
+                : role.canAccessSeller
+                  ? 'Seller'
+                  : role.canAccessShipper
+                    ? 'Buyer / Shipper'
+                    : role.canAccessBuyer
+                      ? 'Buyer'
+                      : 'Guest'}
             </strong>
           </div>
           <p className="status-banner">{statusMessage}</p>

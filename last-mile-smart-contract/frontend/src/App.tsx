@@ -1,6 +1,7 @@
 import './App.css'
 import ConnectScreen from './screens/ConnectScreen'
 import BuyerScreen from './screens/BuyerScreen'
+import SellerScreen from './screens/SellerScreen'
 import ShipperScreen from './screens/ShipperScreen'
 import AdminScreen from './screens/AdminScreen'
 import { useDeliveryContract } from './hooks/useDeliveryContract'
@@ -12,6 +13,7 @@ function App() {
     contract.walletAddress,
     contract.ownerAddress,
     contract.buyerOrders,
+    contract.sellerOrders,
     contract.shipperOrders,
   )
 
@@ -31,6 +33,14 @@ function App() {
             <span>{role.canAccessBuyer ? 'Co quyen truy cap' : 'Chua ket noi vi'}</span>
           </article>
           <article className="access-card">
+            <strong>Seller</strong>
+            <span>
+              {role.canAccessSeller
+                ? `Co ${role.sellerOrderCount} don can xu ly`
+                : 'Khong co don nao gan voi seller nay'}
+            </span>
+          </article>
+          <article className="access-card">
             <strong>Shipper</strong>
             <span>
               {role.canAccessShipper
@@ -46,6 +56,7 @@ function App() {
       </section>
 
       {role.canAccessBuyer ? <BuyerScreen contract={contract} /> : null}
+      {role.canAccessSeller ? <SellerScreen contract={contract} /> : null}
       {role.canAccessShipper ? <ShipperScreen contract={contract} /> : null}
       {role.canAccessAdmin ? <AdminScreen contract={contract} /> : null}
     </main>
