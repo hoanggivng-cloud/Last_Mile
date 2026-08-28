@@ -36,3 +36,13 @@
 
 # Snapshot cheatcodes output
 /snapshots
+
+# Local Slither/solc-select environment
+/.slither-home
+
+# Foundry build output (test/*.t.sol fuzz tests)
+/out-foundry
+/cache-foundry
+
+# Jupyter temporary files
+**/.ipynb_checkpoints/

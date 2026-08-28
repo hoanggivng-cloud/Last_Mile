@@ -23,6 +23,19 @@ async function increaseTime(seconds) {
   await ethers.provider.send("evm_mine", []);
 }
 
+// DeliveryContract.raiseDispute() la payable va yeu cau dat coc dung
+// disputeBond(orderId) (10% gia tri don). DeliveryContractBaseline khong co
+// khai niem coc (ham disputeBond khong ton tai) -> tra ve 0 de goi voi
+// { value: 0 }, van hop le vi 0 luon duoc chap nhan bat ke ham co payable
+// hay khong.
+async function disputeBondOf(contract, orderId) {
+  try {
+    return await contract.disputeBond(orderId);
+  } catch (error) {
+    return 0n;
+  }
+}
+
 // Run the full lifecycle against one contract, recording gasUsed per function.
 async function measure(contractName, signers) {
   const [owner, buyer, seller, shipper, other] = signers;
@@ -57,8 +70,9 @@ async function measure(contractName, signers) {
   await c.connect(seller).assignShipper(3n, shipper.address);
   await c.connect(shipper).acceptAssignment(3n);
   await c.connect(shipper).markDelivered(3n, PROOF);
+  const bond3 = await disputeBondOf(c, 3n);
   g.raiseDispute = await gasOf(
-    c.connect(buyer).raiseDispute(3n, "Package damaged")
+    c.connect(buyer).raiseDispute(3n, "Package damaged", { value: bond3 })
   );
   g.submitEvidence = await gasOf(
     c.connect(buyer).submitEvidence(3n, "ipfs://buyer-evidence")
@@ -71,7 +85,8 @@ async function measure(contractName, signers) {
   await c.connect(seller).assignShipper(4n, shipper.address);
   await c.connect(shipper).acceptAssignment(4n);
   await c.connect(shipper).markDelivered(4n, PROOF);
-  await c.connect(buyer).raiseDispute(4n, "Wrong item");
+  const bond4 = await disputeBondOf(c, 4n);
+  await c.connect(buyer).raiseDispute(4n, "Wrong item", { value: bond4 });
   await increaseTime(73 * HOUR);
   g.claimDisputeTimeout = await gasOf(c.connect(other).claimDisputeTimeout(4n));
 

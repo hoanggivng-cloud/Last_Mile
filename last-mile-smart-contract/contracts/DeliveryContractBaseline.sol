@@ -2,13 +2,15 @@
 pragma solidity ^0.8.19;
 
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/Pausable.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
  * UNOPTIMIZED BASELINE of DeliveryContract.
  *
- * Functionally identical to contracts/DeliveryContract.sol, but written with the
- * common gas anti-patterns that a first-pass implementation typically has:
+ * Functionally identical to contracts/DeliveryContract.sol (bao gom ca dispute
+ * bond, Pausable va trang thai SPLIT sau dot va bao mat), nhung viet voi cac
+ * gas anti-pattern pho bien cua mot ban cai dat first-pass:
  *   1. `string memory` parameters instead of `string calldata` (extra calldata->memory copy).
  *   2. Reading the WHOLE Order struct into memory and writing it ALL back
  *      (`Order memory o = orders[id]; ...; orders[id] = o;`) so every field is
@@ -16,15 +18,21 @@ import "@openzeppelin/contracts/access/Ownable.sol";
  *   3. Repeated `orders[id].x` mapping lookups in the require checks.
  *
  * Same signatures & behaviour => the exact same test lifecycle runs against it,
- * so per-function gas is directly comparable to the optimized contract.
+ * so per-function gas is directly comparable to the optimized contract. Neu
+ * DeliveryContract.sol duoc them/bot tinh nang, ban baseline nay PHAI duoc cap
+ * nhat song song - neu khong bang so sanh gas se lan giua "chenh lech do
+ * coding pattern" va "chenh lech do khac tinh nang", lam sai lech ket luan
+ * nghien cuu (xem gas-data.json).
  */
-contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
+contract DeliveryContractBaseline is ReentrancyGuard, Ownable, Pausable {
 
-    uint256 public constant CONFIRMATION_WINDOW = 48 hours;
-    uint256 public constant DISPUTE_WINDOW      = 72 hours;
+    uint256 public constant CONFIRMATION_TIMEOUT = 48 hours;
+    uint256 public constant DISPUTE_TIMEOUT       = 72 hours;
+    uint256 public constant MAX_PLATFORM_FEE      = 500; // 5%
+    uint256 public constant DISPUTE_BOND_BPS      = 1000; // 10%
 
     enum OrderStatus {
-        CREATED, ASSIGNED, IN_TRANSIT, DELIVERED, COMPLETED, DISPUTED, CANCELLED
+        CREATED, ASSIGNED, IN_TRANSIT, DELIVERED, CONFIRMED, COMPLETED, DISPUTED, CANCELLED, SPLIT
     }
 
     struct Order {
@@ -40,6 +48,8 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
         string      disputeReason;
         string      buyerEvidenceHash;
         string      shipperEvidenceHash;
+        address     disputeInitiator;
+        uint256     disputeBond;
         uint256     createdAt;
         uint256     pickupTime;
         uint256     deliveredAt;
@@ -58,17 +68,28 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
     event DeliveryMarked(uint256 indexed orderId, address indexed shipper, string proofHash, uint256 deliveredAt);
     event PaymentReleased(uint256 indexed orderId, address indexed shipper, uint256 amount);
     event TimeoutCompleted(uint256 indexed orderId, address indexed shipper, uint256 amount);
-    event DisputeRaised(uint256 indexed orderId, address indexed buyer, string reason, uint256 disputeDeadline);
+    event DisputeRaised(uint256 indexed orderId, address indexed initiator, string reason, uint256 bond, uint256 disputeDeadline);
     event EvidenceSubmitted(uint256 indexed orderId, address indexed submitter, string evidenceHash);
     event DisputeResolved(uint256 indexed orderId, address indexed winner, string decision);
+    event DisputeBondSettled(uint256 indexed orderId, address indexed recipient, uint256 amount, bool forfeited);
+    event DisputeTimeoutSplit(uint256 indexed orderId, uint256 buyerShare, uint256 shipperShare);
     event PaymentRefunded(uint256 indexed orderId, address indexed buyer, uint256 amount);
     event OrderCancelled(uint256 indexed orderId, string reason);
+    event PlatformFeeRateUpdated(uint256 oldRate, uint256 newRate);
 
     constructor() Ownable(msg.sender) {}
 
+    function pause() external onlyOwner {
+        _pause();
+    }
+
+    function unpause() external onlyOwner {
+        _unpause();
+    }
+
     // --- naive: string memory, full struct build is unavoidable on create ---
     function createOrder(address sellerAddr, string memory metadataURI)
-        external payable nonReentrant returns (uint256 orderId)
+        external payable nonReentrant whenNotPaused returns (uint256 orderId)
     {
         require(msg.value > 0,            "createOrder: ETH required");
         require(sellerAddr != address(0), "createOrder: invalid seller");
@@ -94,7 +115,7 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
         emit OrderCreated(orderId, msg.sender, sellerAddr, msg.value, block.timestamp);
     }
 
-    function assignShipper(uint256 orderId, address shipperAddr) external {
+    function assignShipper(uint256 orderId, address shipperAddr) external whenNotPaused {
         require(orders[orderId].buyer != address(0),       "Order: does not exist");
         require(msg.sender == orders[orderId].seller,      "Order: seller only");
         require(orders[orderId].status == OrderStatus.CREATED, "Order: invalid status");
@@ -110,7 +131,7 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
         emit StatusUpdated(orderId, OrderStatus.ASSIGNED, block.timestamp);
     }
 
-    function acceptAssignment(uint256 orderId) external {
+    function acceptAssignment(uint256 orderId) external whenNotPaused {
         require(orders[orderId].buyer != address(0),        "Order: does not exist");
         require(msg.sender == orders[orderId].shipper,      "Order: shipper only");
         require(orders[orderId].status == OrderStatus.ASSIGNED, "Order: invalid status");
@@ -123,7 +144,7 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
         emit StatusUpdated(orderId, OrderStatus.IN_TRANSIT, block.timestamp);
     }
 
-    function markDelivered(uint256 orderId, string memory proofHash) external {
+    function markDelivered(uint256 orderId, string memory proofHash) external whenNotPaused {
         require(orders[orderId].buyer != address(0),         "Order: does not exist");
         require(msg.sender == orders[orderId].shipper,       "Order: shipper only");
         require(orders[orderId].status == OrderStatus.IN_TRANSIT, "Order: invalid status");
@@ -134,7 +155,7 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
         o.status               = OrderStatus.DELIVERED;
         o.proofHash            = proofHash;
         o.deliveredAt          = ts;
-        o.confirmationDeadline = ts + CONFIRMATION_WINDOW;
+        o.confirmationDeadline = ts + CONFIRMATION_TIMEOUT;
         orders[orderId] = o;
 
         emit DeliveryMarked(orderId, msg.sender, proofHash, ts);
@@ -170,25 +191,39 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
         emit StatusUpdated(orderId, OrderStatus.COMPLETED, block.timestamp);
     }
 
-    function raiseDispute(uint256 orderId, string memory reason) external {
+    // naive: tinh bond truc tiep tu mapping thay vi goi lai ham view disputeBond()
+    function raiseDispute(uint256 orderId, string memory reason) external payable whenNotPaused {
         require(orders[orderId].buyer != address(0),         "Order: does not exist");
-        require(msg.sender == orders[orderId].buyer,         "Order: buyer only");
+        require(
+            msg.sender == orders[orderId].buyer || msg.sender == orders[orderId].shipper,
+            "raiseDispute: buyer/shipper only"
+        );
         require(orders[orderId].status == OrderStatus.DELIVERED, "Order: invalid status");
         require(block.timestamp <= orders[orderId].confirmationDeadline, "raiseDispute: 48h window expired");
         require(bytes(reason).length > 0, "raiseDispute: empty reason");
 
-        uint256 ts = block.timestamp;
         Order memory o = orders[orderId];
-        o.status          = OrderStatus.DISPUTED;
-        o.disputeReason   = reason;
-        o.disputeDeadline = ts + DISPUTE_WINDOW;
+        uint256 requiredBond = (o.amount * DISPUTE_BOND_BPS) / 10_000;
+        require(msg.value == requiredBond, "raiseDispute: wrong bond amount");
+
+        uint256 ts = block.timestamp;
+        o.status           = OrderStatus.DISPUTED;
+        o.disputeReason     = reason;
+        o.disputeInitiator = msg.sender;
+        o.disputeBond       = msg.value;
+        o.disputeDeadline   = ts + DISPUTE_TIMEOUT;
         orders[orderId] = o;
 
-        emit DisputeRaised(orderId, msg.sender, reason, ts + DISPUTE_WINDOW);
+        emit DisputeRaised(orderId, msg.sender, reason, msg.value, ts + DISPUTE_TIMEOUT);
         emit StatusUpdated(orderId, OrderStatus.DISPUTED, ts);
     }
 
-    function submitEvidence(uint256 orderId, string memory evidenceHash) external {
+    function disputeBond(uint256 orderId) public view returns (uint256) {
+        require(orders[orderId].buyer != address(0), "Order: does not exist");
+        return (orders[orderId].amount * DISPUTE_BOND_BPS) / 10_000;
+    }
+
+    function submitEvidence(uint256 orderId, string memory evidenceHash) external whenNotPaused {
         require(orders[orderId].buyer != address(0),         "Order: does not exist");
         require(orders[orderId].status == OrderStatus.DISPUTED, "Order: invalid status");
 
@@ -214,8 +249,10 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
         require(orders[orderId].status == OrderStatus.DISPUTED, "Order: invalid status");
 
         Order memory o = orders[orderId];
+        address winner;
         if (favorBuyer) {
             o.status = OrderStatus.CANCELLED;
+            winner = o.buyer;
             orders[orderId] = o;
             pendingWithdrawals[o.buyer] += o.amount;
             emit PaymentRefunded(orderId, o.buyer, o.amount);
@@ -223,11 +260,18 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
             emit OrderCancelled(orderId, "Admin: refund to buyer");
         } else {
             o.status = OrderStatus.COMPLETED;
+            winner = o.shipper;
             orders[orderId] = o;
             pendingWithdrawals[o.shipper] += o.amount;
             emit PaymentReleased(orderId, o.shipper, o.amount);
             emit DisputeResolved(orderId, o.shipper, "RELEASE");
         }
+
+        bool initiatorWon = (o.disputeInitiator == winner);
+        address bondRecipient = initiatorWon ? o.disputeInitiator : winner;
+        pendingWithdrawals[bondRecipient] += o.disputeBond;
+        emit DisputeBondSettled(orderId, bondRecipient, o.disputeBond, !initiatorWon);
+
         emit StatusUpdated(orderId, orders[orderId].status, block.timestamp);
     }
 
@@ -237,13 +281,19 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
         require(block.timestamp > orders[orderId].disputeDeadline, "claimDisputeTimeout: 72h window not elapsed");
 
         Order memory o = orders[orderId];
-        o.status = OrderStatus.CANCELLED;
+        o.status = OrderStatus.SPLIT;
         orders[orderId] = o;
-        pendingWithdrawals[o.buyer] += o.amount;
 
-        emit PaymentRefunded(orderId, o.buyer, o.amount);
-        emit OrderCancelled(orderId, "Dispute timeout: refund to buyer");
-        emit StatusUpdated(orderId, OrderStatus.CANCELLED, block.timestamp);
+        uint256 shipperShare = o.amount / 2;
+        uint256 buyerShare   = o.amount - shipperShare;
+        pendingWithdrawals[o.buyer]   += buyerShare;
+        pendingWithdrawals[o.shipper] += shipperShare;
+        pendingWithdrawals[o.disputeInitiator] += o.disputeBond;
+
+        emit DisputeTimeoutSplit(orderId, buyerShare, shipperShare);
+        emit DisputeBondSettled(orderId, o.disputeInitiator, o.disputeBond, false);
+        emit OrderCancelled(orderId, "Dispute timeout: split between buyer/shipper");
+        emit StatusUpdated(orderId, OrderStatus.SPLIT, block.timestamp);
     }
 
     function withdraw() external nonReentrant {
@@ -274,7 +324,8 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable {
     }
     function totalOrders() external view returns (uint256) { return _orderCounter; }
     function setPlatformFeeRate(uint256 newRate) external onlyOwner {
-        require(newRate <= 500, "max 5%");
+        require(newRate <= MAX_PLATFORM_FEE, "max 5%");
+        emit PlatformFeeRateUpdated(platformFeeRate, newRate);
         platformFeeRate = newRate;
     }
     receive() external payable { revert("Use createOrder to send ETH"); }
