@@ -200,6 +200,35 @@ Do performance:
 npm run measure:performance
 ```
 
+Do latency chuan voi 50 mau tren Sepolia:
+
+1. Sao chep `.env.example` thanh `.env`, sau do dien
+   `SEPOLIA_RPC_URL` va `SEPOLIA_PRIVATE_KEY` cua vi testnet.
+2. Dam bao vi co Sepolia ETH de gui 50 giao dich va tra gas.
+3. Chay:
+
+```powershell
+npm run measure:latency:sepolia
+```
+
+Mac dinh script gui 50 giao dich `createOrder`, nghi 60 giay voi jitter
+`+/- 15` giay giua cac mau, va cho 1 confirmation. Mot phien thuong mat khoang
+50-60 phut. Dia chi contract Sepolia duoc doc tu Ignition deployment; co the
+ghi de bang `PERF_CONTRACT_ADDRESS`.
+
+Ket qua duoc luu lien tuc vao `notebook/latency/`:
+
+- `latency-latest.json`: du lieu day du va thong ke cua phien moi nhat.
+- `latency-latest.csv`: tung mau de ve bieu do/kiem tra thu cong.
+- `latency-report.md`: bang min, average, median, P75, P90, P95, P99 va max.
+
+Neu RPC bi timeout, chay lai cung lenh. Script se doc `latency-latest.json` va
+tiep tuc tu mau ke tiep neu mang, contract, vi va cau hinh van trung khop.
+
+Moi mau mac dinh gui `0.000001 ETH`. Vi contract chua co duong huy tai trang
+thai `CREATED`, phan ETH nay se nam trong escrow; 50 mau khoa tong cong
+`0.00005 ETH` tru phan fee co the rut boi owner. Chi chay tren testnet.
+
 Chay frontend:
 
 ```bash
@@ -218,12 +247,12 @@ npx hardhat ignition deploy ignition/modules/DeliveryContract.js
 Deploy bang script:
 
 ```bash
-npx hardhat run scripts/deploy.js --network ganache
+npx hardhat run scripts/deploy.js --network localNode
 ```
 
 Network trong `hardhat.config.js`:
 
-- `ganache`: local RPC `http://127.0.0.1:8545`, chain id `1337`.
+- `localNode`: local RPC `http://127.0.0.1:8545`, chain id `31337` (Hardhat node `npx hardhat node` hoac Anvil `anvil`). Ganache da ngung phat trien tu 02/2024 nen khong con duoc ho tro.
 - `sepolia`: dung `SEPOLIA_RPC_URL` va `SEPOLIA_PRIVATE_KEY`.
 - `optimismSepolia`: dung `OPTIMISM_SEPOLIA_RPC_URL`.
 - `baseSepolia`: dung `BASE_SEPOLIA_RPC_URL`.

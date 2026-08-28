@@ -44,6 +44,7 @@ export const OrderStatus = {
   COMPLETED: 5,
   DISPUTED: 6,
   CANCELLED: 7,
+  SPLIT: 8,
 } as const
 
 export const orderStatusLabels = [
@@ -55,6 +56,7 @@ export const orderStatusLabels = [
   'COMPLETED',
   'DISPUTED',
   'CANCELLED',
+  'SPLIT',
 ]
 
 export const deliveryAbi = [
@@ -111,13 +113,27 @@ export const deliveryAbi = [
   },
   {
     type: 'function',
-    stateMutability: 'nonpayable',
+    stateMutability: 'payable',
     name: 'raiseDispute',
     inputs: [
       { name: 'orderId', type: 'uint256' },
       { name: 'reason', type: 'string' },
     ],
     outputs: [],
+  },
+  {
+    type: 'function',
+    stateMutability: 'view',
+    name: 'disputeBond',
+    inputs: [{ name: 'orderId', type: 'uint256' }],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+  {
+    type: 'function',
+    stateMutability: 'view',
+    name: 'paused',
+    inputs: [],
+    outputs: [{ name: '', type: 'bool' }],
   },
   {
     type: 'function',
@@ -203,6 +219,8 @@ export const deliveryAbi = [
           { name: 'disputeReason', type: 'string' },
           { name: 'buyerEvidenceHash', type: 'string' },
           { name: 'shipperEvidenceHash', type: 'string' },
+          { name: 'disputeInitiator', type: 'address' },
+          { name: 'disputeBond', type: 'uint256' },
           { name: 'createdAt', type: 'uint256' },
           { name: 'pickupTime', type: 'uint256' },
           { name: 'deliveredAt', type: 'uint256' },
@@ -227,6 +245,8 @@ export type OrderDetails = {
   disputeReason: string
   buyerEvidenceHash: string
   shipperEvidenceHash: string
+  disputeInitiator: `0x${string}`
+  disputeBond: bigint
   createdAt: bigint
   pickupTime: bigint
   deliveredAt: bigint
@@ -275,6 +295,8 @@ function mapOrder(result: Awaited<ReturnType<typeof publicClient.readContract>>)
     disputeReason: order.disputeReason,
     buyerEvidenceHash: order.buyerEvidenceHash,
     shipperEvidenceHash: order.shipperEvidenceHash,
+    disputeInitiator: order.disputeInitiator,
+    disputeBond: order.disputeBond,
     createdAt: order.createdAt,
     pickupTime: order.pickupTime,
     deliveredAt: order.deliveredAt,
@@ -545,17 +567,28 @@ export function useDeliveryContract() {
 
   async function raiseDispute() {
     await runWriteAction(async (walletClient) => {
+      const orderId = BigInt(forms.buyerDisputeOrderId)
+      // raiseDispute la payable: nguoi mo tranh chap (buyer HOAC shipper) phai dat coc
+      // dung bang disputeBond(orderId) (10% gia tri don), bi tich thu neu tranh chap vo can cu.
+      const bond = await publicClient.readContract({
+        address: contractAddress,
+        abi: deliveryAbi,
+        functionName: 'disputeBond',
+        args: [orderId],
+      })
+
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
         chain: localChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'raiseDispute',
-        args: [BigInt(forms.buyerDisputeOrderId), forms.disputeReason],
+        args: [orderId, forms.disputeReason],
+        value: bond,
       })
 
       await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Buyer da mo tranh chap.')
+    }, 'Da mo tranh chap va dat coc (se bi tich thu neu tranh chap vo can cu).')
   }
 
   async function submitEvidence() {
@@ -649,7 +682,7 @@ export function useDeliveryContract() {
 
   useEffect(() => {
     refreshContractState().catch(() => {
-      setStatusMessage('Khong doc duoc contract local. Hay mo node Hardhat/Ganache.')
+      setStatusMessage('Khong doc duoc contract local. Hay mo node Hardhat (npx hardhat node) hoac Anvil.')
     })
   }, [])
 

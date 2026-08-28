@@ -7,10 +7,14 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "test:contract": "hardhat test test/DeliveryContract_test.js",
+    "coverage": "hardhat coverage",
+    "coverage:summary": "node scripts/coverage-summary.js",
     "measure:gas": "hardhat run scripts/measure-gas.js --config hardhat.measure.config.js",
     "measure:performance": "hardhat run scripts/measure-performance.js",
     "measure:latency": "set PERF_MODE=latency&& hardhat run scripts/measure-performance.js",
-    "measure:throughput": "set PERF_MODE=throughput&& hardhat run scripts/measure-performance.js"
+    "measure:latency:sepolia": "set PERF_MODE=latency&& hardhat run scripts/measure-performance.js --network sepolia",
+    "measure:throughput": "set PERF_MODE=throughput&& hardhat run scripts/measure-performance.js",
+    "deploy:governance": "hardhat run scripts/deploy-governance.js"
   },
   "keywords": [],
   "author": "",

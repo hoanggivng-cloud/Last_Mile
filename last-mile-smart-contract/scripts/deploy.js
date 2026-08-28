@@ -4,7 +4,8 @@ const path = require("path");
 
 // ═══════════════════════════════════════════════════════════════
 //  DeliveryContract — Deploy Script
-//  Hỗ trợ: Ganache (local) | Hardhat Network | Sepolia (public)
+//  Hỗ trợ: localNode (Hardhat node / Anvil) | Hardhat Network | Sepolia (public)
+//  Ganache đã ngừng phát triển từ 02/2024, không còn được hỗ trợ ở đây.
 //  Chạy: npx hardhat run scripts/deploy.js --network <network>
 // ═══════════════════════════════════════════════════════════════
 
@@ -52,13 +53,13 @@ async function main() {
 
   const totalOrders       = await contract.totalOrders();
   const platformFeeRate   = await contract.platformFeeRate();
-  const confirmWindow     = await contract.CONFIRMATION_WINDOW();
-  const disputeWindow     = await contract.DISPUTE_WINDOW();
+  const confirmTimeout    = await contract.CONFIRMATION_TIMEOUT();
+  const disputeTimeout    = await contract.DISPUTE_TIMEOUT();
 
   console.log(`   totalOrders          : ${totalOrders}`);
   console.log(`   platformFeeRate      : ${platformFeeRate} bp (${Number(platformFeeRate)/100}%)`);
-  console.log(`   CONFIRMATION_WINDOW  : ${Number(confirmWindow) / 3600}h (${confirmWindow}s)`);
-  console.log(`   DISPUTE_WINDOW       : ${Number(disputeWindow) / 3600}h (${disputeWindow}s)`);
+  console.log(`   CONFIRMATION_TIMEOUT : ${Number(confirmTimeout) / 3600}h (${confirmTimeout}s)`);
+  console.log(`   DISPUTE_TIMEOUT      : ${Number(disputeTimeout) / 3600}h (${disputeTimeout}s)`);
 
   // ── 5. Chi phí deploy ──────────────────────────────────────
   const balanceAfter  = await hre.ethers.provider.getBalance(deployer.address);
@@ -77,8 +78,8 @@ async function main() {
     deployedAt: new Date().toISOString(),
     contractParams: {
       platformFeeRate: platformFeeRate.toString(),
-      CONFIRMATION_WINDOW: confirmWindow.toString(),
-      DISPUTE_WINDOW: disputeWindow.toString(),
+      CONFIRMATION_TIMEOUT: confirmTimeout.toString(),
+      DISPUTE_TIMEOUT: disputeTimeout.toString(),
     },
   };
 
@@ -95,7 +96,7 @@ async function main() {
     console.log(`   🔎 Tx deploy:`);
     console.log(`      https://sepolia.etherscan.io/tx/${deployTx?.hash}`);
     console.log(`   📝 Ghi contract address vào bài báo (Section IV-C)`);
-  } else if (network === "ganache" || network === "localhost") {
+  } else if (network === "localNode" || network === "localhost" || network === "hardhat") {
     console.log(`   ✅ Contract đang chạy local — dùng cho test`);
     console.log(`   📋 Copy địa chỉ vào frontend: VITE_CONTRACT_ADDRESS=${contractAddress}`);
   } else {
