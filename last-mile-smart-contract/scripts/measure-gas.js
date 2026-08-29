@@ -42,6 +42,8 @@ async function measure(contractName, signers) {
   const factory = await ethers.getContractFactory(contractName);
   const c = await factory.deploy();
   await c.waitForDeployment();
+  const deployReceipt = await c.deploymentTransaction().wait();
+  const deploymentGas = Number(deployReceipt.gasUsed);
 
   const g = {};
 
@@ -90,17 +92,21 @@ async function measure(contractName, signers) {
   await increaseTime(73 * HOUR);
   g.claimDisputeTimeout = await gasOf(c.connect(other).claimDisputeTimeout(4n));
 
-  return g;
+  return { gas: g, deploymentGas };
 }
 
 async function main() {
   const signers = await ethers.getSigners();
 
   console.log("Measuring OPTIMIZED  (DeliveryContract)...");
-  const optimized = await measure("DeliveryContract", signers);
+  const optimizedResult = await measure("DeliveryContract", signers);
+  const optimized = optimizedResult.gas;
 
   console.log("Measuring BASELINE   (DeliveryContractBaseline)...");
-  const baseline = await measure("DeliveryContractBaseline", signers);
+  const baselineResult = await measure("DeliveryContractBaseline", signers);
+  const baseline = baselineResult.gas;
+
+  const deploymentGas = { optimized: optimizedResult.deploymentGas, baseline: baselineResult.deploymentGas };
 
   // Stable, lifecycle order for the chart
   const ORDER = [
@@ -139,6 +145,30 @@ async function main() {
   const outPath = path.join(__dirname, "..", "gas-data.json");
   fs.writeFileSync(outPath, JSON.stringify(out, null, 2));
 
+  // gas-final.{json,csv}: dinh dang dung theo TASK 3 (Function | Baseline gas |
+  // Optimized gas | Difference | Change %). Change% = (Optimized-Baseline)/Baseline*100,
+  // am = giam gas. Tach rieng deploymentGas (khong nam trong bang chinh).
+  const finalRows = ORDER.map((fn) => ({
+    function: fn,
+    baselineGas: baseline[fn],
+    optimizedGas: optimized[fn],
+    difference: optimized[fn] - baseline[fn],
+    changePct: +(((optimized[fn] - baseline[fn]) / baseline[fn]) * 100).toFixed(2),
+  }));
+
+  const finalOut = {
+    meta: out.meta,
+    deploymentGas: { optimized: deploymentGas.optimized, baseline: deploymentGas.baseline },
+    rows: finalRows,
+  };
+  fs.writeFileSync(path.join(__dirname, "..", "gas-final.json"), JSON.stringify(finalOut, null, 2));
+
+  const csvHeader = "function,baselineGas,optimizedGas,difference,changePct";
+  const csvLines = finalRows.map(
+    (r) => `${r.function},${r.baselineGas},${r.optimizedGas},${r.difference},${r.changePct}`
+  );
+  fs.writeFileSync(path.join(__dirname, "..", "gas-final.csv"), [csvHeader, ...csvLines].join("\n") + "\n");
+
   console.log("\nfunction              baseline   optimized     saved   saved%");
   for (const r of rows) {
     console.log(
@@ -149,7 +179,10 @@ async function main() {
       String(r.savedPct).padStart(7)
     );
   }
+  console.log("\nDeployment gas - optimized:", deploymentGas.optimized, " baseline:", deploymentGas.baseline);
   console.log("\nWrote", outPath);
+  console.log("Wrote", path.join(__dirname, "..", "gas-final.json"));
+  console.log("Wrote", path.join(__dirname, "..", "gas-final.csv"));
 }
 
 main().catch((e) => {

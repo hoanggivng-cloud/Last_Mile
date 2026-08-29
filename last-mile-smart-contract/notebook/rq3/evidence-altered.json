@@ -1,0 +1,8 @@
+{
+  "evidenceType": "buyer_dispute_evidence",
+  "orderRef": "RQ3-order-3",
+  "note": "Goi hang khi mo ra bi thieu 2 mon so voi metadataURI da khai bao luc tao don.",
+  "attachmentPlaceholder": "ipfs://Qm_PLACEHOLDER_PHOTO_HASH_NOT_A_REAL_CID",
+  "submittedByRole": "buyer",
+  "createdAtIso": "2026-08-29T00:00:00.000Z"
+}
