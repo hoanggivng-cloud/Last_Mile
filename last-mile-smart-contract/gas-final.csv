@@ -1,0 +1,12 @@
+function,baselineGas,optimizedGas,difference,changePct
+createOrder,260765,261605,840,0.32
+assignShipper,116260,76937,-39323,-33.82
+acceptAssignment,96867,57559,-39308,-40.58
+markDelivered,140572,105769,-34803,-24.76
+confirmDelivery,99416,62200,-37216,-37.43
+claimTimeout,101429,64205,-37224,-36.7
+raiseDispute,161019,130559,-30460,-18.92
+submitEvidence,96118,54614,-41504,-43.18
+resolveDispute,91349,56253,-35096,-38.42
+claimDisputeTimeout,111406,78410,-32996,-29.62
+withdraw,30994,30994,0,0

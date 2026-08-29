@@ -1,0 +1,1674 @@
+{
+  "scriptVersion": "rq3-reconstruct.js v1.0.0",
+  "network": {
+    "name": "hardhat",
+    "chainId": 31337
+  },
+  "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "bytecodeKeccak256": "0xac295630b11d8e39ea5f0a0632d50772842f84802bfa150923f6792527647c54",
+  "fromBlock": 1,
+  "toBlock": 41,
+  "identicalAcrossRuns": true,
+  "reconstruction": {
+    "reconstructedAtIso": "2026-08-29T06:27:32.589Z",
+    "fromBlock": 1,
+    "toBlock": 41,
+    "totalOrdersOnChain": 5,
+    "globalEvents": [
+      {
+        "name": "OwnershipTransferred",
+        "blockNumber": 1,
+        "txHash": "0x4c99920948821c24eaabd265a058a1db7608810f0fece277cc959cfce546e1ef",
+        "args": {}
+      }
+    ],
+    "withdrawCalls": [
+      {
+        "caller": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "txHash": "0x484f35653eca39371138968460d0bda8c9917900305d2be46bf2b92ec78c573e",
+        "blockNumber": 7,
+        "blockTimestamp": 1787984851,
+        "reconstructedAmountWei": "49500000000000000",
+        "reconstructionMethod": "pendingWithdrawals(caller) at blockTag=block-1 (no Withdrawn event exists on this contract)"
+      },
+      {
+        "caller": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+        "txHash": "0x269604377d54460eedcf3d4a0c295be9286f7b15b7000482213c1eb30168db44",
+        "blockNumber": 14,
+        "blockTimestamp": 1788161257,
+        "reconstructedAmountWei": "49500000000000000",
+        "reconstructionMethod": "pendingWithdrawals(caller) at blockTag=block-1 (no Withdrawn event exists on this contract)"
+      },
+      {
+        "caller": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "txHash": "0xaf5732137e1c1353d13bf18b27e3774d5a9ebaf48f87c1a7ff51b2c73ff11786",
+        "blockNumber": 23,
+        "blockTimestamp": 1788161266,
+        "reconstructedAmountWei": "54450000000000000",
+        "reconstructionMethod": "pendingWithdrawals(caller) at blockTag=block-1 (no Withdrawn event exists on this contract)"
+      },
+      {
+        "caller": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "txHash": "0x2bb2d1e201df673dcd089c53c7d866bf08b7da8d2ca57c4aa2935a3725b588b2",
+        "blockNumber": 31,
+        "blockTimestamp": 1788161274,
+        "reconstructedAmountWei": "54450000000000000",
+        "reconstructionMethod": "pendingWithdrawals(caller) at blockTag=block-1 (no Withdrawn event exists on this contract)"
+      },
+      {
+        "caller": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "txHash": "0x082fb7126c8af18b2adf8ea3bee200b957af9cd38dd439ed4a5d430a6a1483d1",
+        "blockNumber": 39,
+        "blockTimestamp": 1788424081,
+        "reconstructedAmountWei": "24750000000000000",
+        "reconstructionMethod": "pendingWithdrawals(caller) at blockTag=block-1 (no Withdrawn event exists on this contract)"
+      },
+      {
+        "caller": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+        "txHash": "0xd1618328a9bbc214bdc052280391dec448037ab4bd2b02722ec17520ef6fc23b",
+        "blockNumber": 40,
+        "blockTimestamp": 1788424082,
+        "reconstructedAmountWei": "29700000000000000",
+        "reconstructionMethod": "pendingWithdrawals(caller) at blockTag=block-1 (no Withdrawn event exists on this contract)"
+      },
+      {
+        "caller": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+        "txHash": "0xa57539414cc5be86061853bc893dcf62cc9bf9a0ed7ac0c5936409be3b42e719",
+        "blockNumber": 41,
+        "blockTimestamp": 1788424083,
+        "reconstructedAmountWei": "2500000000000000",
+        "reconstructionMethod": "pendingWithdrawals(caller) at blockTag=block-1 (no Withdrawn event exists on this contract)"
+      }
+    ],
+    "orders": [
+      {
+        "orderId": 1,
+        "currentState": {
+          "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "shipper": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+          "amount": "49500000000000000",
+          "platformFee": "500000000000000",
+          "status": 5,
+          "proofHash": "ipfs://rq3-proof-order1",
+          "metadataURI": "ipfs://rq3-metadata-placeholder",
+          "disputeReason": "",
+          "buyerEvidenceHash": "",
+          "shipperEvidenceHash": "",
+          "disputeInitiator": "0x0000000000000000000000000000000000000000",
+          "disputeBond": "0",
+          "createdAt": "1787984846",
+          "pickupTime": "1787984848",
+          "deliveredAt": "1787984849",
+          "confirmationDeadline": "1788157649",
+          "disputeDeadline": "0"
+        },
+        "reconstructedFromEvents": {
+          "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "shipper": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+          "creationTimestampFromEvent": "1787984846",
+          "creationTimestampFromBlock": "1787984846",
+          "grossAmountFromEvent": "50000000000000000",
+          "platformFeeFromEvent": null,
+          "deliveryProofValueFromEvent": "ipfs://rq3-proof-order1",
+          "disputeReasonFromEvent": null,
+          "disputeBondFromEvent": null,
+          "disputeDeadlineFromEvent": null,
+          "evidenceSubmissionHistory": [],
+          "disputeResolution": null,
+          "disputeBondSettlement": null,
+          "disputeTimeoutSplit": null,
+          "settlementPath": "confirmDelivery() -> shipper paid (normal path)",
+          "statusSequence": [
+            {
+              "status": 1,
+              "timestamp": "1787984847",
+              "blockNumber": 3
+            },
+            {
+              "status": 2,
+              "timestamp": "1787984848",
+              "blockNumber": 4
+            },
+            {
+              "status": 3,
+              "timestamp": "1787984849",
+              "blockNumber": 5
+            },
+            {
+              "status": 5,
+              "timestamp": "1787984850",
+              "blockNumber": 6
+            }
+          ],
+          "orderCancelledReason": null
+        },
+        "rawEventLog": [
+          {
+            "name": "OrderCreated",
+            "blockNumber": 2,
+            "logIndex": 0,
+            "txHash": "0x772f490bab183297a5a5a9d774e2c9a5a5f9570c3aea4f174a41c8fa15523913"
+          },
+          {
+            "name": "ShipperAssigned",
+            "blockNumber": 3,
+            "logIndex": 0,
+            "txHash": "0x9a3f504c4e195a50ee5f8de9ecb5ef9a0e5eaac996fc100bbda66f12927348e7"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 3,
+            "logIndex": 1,
+            "txHash": "0x9a3f504c4e195a50ee5f8de9ecb5ef9a0e5eaac996fc100bbda66f12927348e7"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 4,
+            "logIndex": 0,
+            "txHash": "0xde7931d639725ca028f2252cf4e570becab84cbb60595b93aa472cc757b2f2f9"
+          },
+          {
+            "name": "DeliveryMarked",
+            "blockNumber": 5,
+            "logIndex": 0,
+            "txHash": "0xd0cb64cec5f06380b96411bfcef0890bde727d11f563a923beb5884adba62a60"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 5,
+            "logIndex": 1,
+            "txHash": "0xd0cb64cec5f06380b96411bfcef0890bde727d11f563a923beb5884adba62a60"
+          },
+          {
+            "name": "PaymentReleased",
+            "blockNumber": 6,
+            "logIndex": 0,
+            "txHash": "0x9b3868d27a3fa9a3bbead6da6a455fa3ea85a99cd6f4dccc9d1f7af6191dba78"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 6,
+            "logIndex": 1,
+            "txHash": "0x9b3868d27a3fa9a3bbead6da6a455fa3ea85a99cd6f4dccc9d1f7af6191dba78"
+          }
+        ]
+      },
+      {
+        "orderId": 2,
+        "currentState": {
+          "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "shipper": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+          "amount": "49500000000000000",
+          "platformFee": "500000000000000",
+          "status": 5,
+          "proofHash": "ipfs://rq3-proof-order2",
+          "metadataURI": "ipfs://rq3-metadata-placeholder",
+          "disputeReason": "",
+          "buyerEvidenceHash": "",
+          "shipperEvidenceHash": "",
+          "disputeInitiator": "0x0000000000000000000000000000000000000000",
+          "disputeBond": "0",
+          "createdAt": "1787984852",
+          "pickupTime": "1787984854",
+          "deliveredAt": "1787984855",
+          "confirmationDeadline": "1788157655",
+          "disputeDeadline": "0"
+        },
+        "reconstructedFromEvents": {
+          "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "shipper": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+          "creationTimestampFromEvent": "1787984852",
+          "creationTimestampFromBlock": "1787984852",
+          "grossAmountFromEvent": "50000000000000000",
+          "platformFeeFromEvent": null,
+          "deliveryProofValueFromEvent": "ipfs://rq3-proof-order2",
+          "disputeReasonFromEvent": null,
+          "disputeBondFromEvent": null,
+          "disputeDeadlineFromEvent": null,
+          "evidenceSubmissionHistory": [],
+          "disputeResolution": null,
+          "disputeBondSettlement": null,
+          "disputeTimeoutSplit": null,
+          "settlementPath": "claimTimeout() -> shipper paid (confirmation-timeout path)",
+          "statusSequence": [
+            {
+              "status": 1,
+              "timestamp": "1787984853",
+              "blockNumber": 9
+            },
+            {
+              "status": 2,
+              "timestamp": "1787984854",
+              "blockNumber": 10
+            },
+            {
+              "status": 3,
+              "timestamp": "1787984855",
+              "blockNumber": 11
+            },
+            {
+              "status": 5,
+              "timestamp": "1788161256",
+              "blockNumber": 13
+            }
+          ],
+          "orderCancelledReason": null
+        },
+        "rawEventLog": [
+          {
+            "name": "OrderCreated",
+            "blockNumber": 8,
+            "logIndex": 0,
+            "txHash": "0x6ea93a9b10b4ce981cff93f175ba4e7b39ab77e16d3244a839cf3fa8d1ffd781"
+          },
+          {
+            "name": "ShipperAssigned",
+            "blockNumber": 9,
+            "logIndex": 0,
+            "txHash": "0xf781dfa51020f845433beac6e797b9ff518f2c9fedcb85a67560ed3b97a293c9"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 9,
+            "logIndex": 1,
+            "txHash": "0xf781dfa51020f845433beac6e797b9ff518f2c9fedcb85a67560ed3b97a293c9"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 10,
+            "logIndex": 0,
+            "txHash": "0xe24874432357672f1f526c5c8a24ab7cfc66bc18cbed103550b99138e4ca1958"
+          },
+          {
+            "name": "DeliveryMarked",
+            "blockNumber": 11,
+            "logIndex": 0,
+            "txHash": "0x4d989b5447e07a8fda7a6269fc5a4ba2787f295cf0fe1e4952c3263b33ce4263"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 11,
+            "logIndex": 1,
+            "txHash": "0x4d989b5447e07a8fda7a6269fc5a4ba2787f295cf0fe1e4952c3263b33ce4263"
+          },
+          {
+            "name": "TimeoutCompleted",
+            "blockNumber": 13,
+            "logIndex": 0,
+            "txHash": "0x887e8f5bcc018f3dc28b16de41031b777818e2757f4125a03a7aa8acf9877ed5"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 13,
+            "logIndex": 1,
+            "txHash": "0x887e8f5bcc018f3dc28b16de41031b777818e2757f4125a03a7aa8acf9877ed5"
+          }
+        ]
+      },
+      {
+        "orderId": 3,
+        "currentState": {
+          "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "shipper": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+          "amount": "49500000000000000",
+          "platformFee": "500000000000000",
+          "status": 7,
+          "proofHash": "ipfs://rq3-proof-order3",
+          "metadataURI": "ipfs://rq3-metadata-placeholder",
+          "disputeReason": "Thieu 1 mon trong goi hang",
+          "buyerEvidenceHash": "0x5d1362ee1bdf89a5b3c02d853dcd85fa6b24db1c0b688132891765f5b92e53c5",
+          "shipperEvidenceHash": "shipper-side-note:goi hang da niem phong khi giao",
+          "disputeInitiator": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "disputeBond": "4950000000000000",
+          "createdAt": "1788161258",
+          "pickupTime": "1788161260",
+          "deliveredAt": "1788161261",
+          "confirmationDeadline": "1788334061",
+          "disputeDeadline": "1788420462"
+        },
+        "reconstructedFromEvents": {
+          "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "shipper": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+          "creationTimestampFromEvent": "1788161258",
+          "creationTimestampFromBlock": "1788161258",
+          "grossAmountFromEvent": "50000000000000000",
+          "platformFeeFromEvent": null,
+          "deliveryProofValueFromEvent": "ipfs://rq3-proof-order3",
+          "disputeReasonFromEvent": "Thieu 1 mon trong goi hang",
+          "disputeBondFromEvent": "4950000000000000",
+          "disputeDeadlineFromEvent": "1788420462",
+          "evidenceSubmissionHistory": [
+            {
+              "submitter": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+              "evidenceHash": "0x5d1362ee1bdf89a5b3c02d853dcd85fa6b24db1c0b688132891765f5b92e53c5",
+              "blockNumber": 20,
+              "txHash": "0xae9ba3973f9c751ecbb8f0590ad667c5a78aef0f5fbc902ecc9fe13fee8d8769"
+            },
+            {
+              "submitter": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+              "evidenceHash": "shipper-side-note:goi hang da niem phong khi giao",
+              "blockNumber": 21,
+              "txHash": "0x13e665129d4c854c9574dd58fb290dc9bd0fc4e44acb5ef7d719ce2f4042c7dc"
+            }
+          ],
+          "disputeResolution": {
+            "winner": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "decision": "REFUND"
+          },
+          "disputeBondSettlement": {
+            "recipient": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "amount": "4950000000000000",
+            "forfeited": false
+          },
+          "disputeTimeoutSplit": null,
+          "settlementPath": "resolveDispute(favorBuyer=true) -> buyer refunded",
+          "statusSequence": [
+            {
+              "status": 1,
+              "timestamp": "1788161259",
+              "blockNumber": 16
+            },
+            {
+              "status": 2,
+              "timestamp": "1788161260",
+              "blockNumber": 17
+            },
+            {
+              "status": 3,
+              "timestamp": "1788161261",
+              "blockNumber": 18
+            },
+            {
+              "status": 6,
+              "timestamp": "1788161262",
+              "blockNumber": 19
+            },
+            {
+              "status": 7,
+              "timestamp": "1788161265",
+              "blockNumber": 22
+            }
+          ],
+          "orderCancelledReason": "Admin: hoan tien buyer"
+        },
+        "rawEventLog": [
+          {
+            "name": "OrderCreated",
+            "blockNumber": 15,
+            "logIndex": 0,
+            "txHash": "0x54cf982a4e954b586c587d37c451f561e01349d7aeed275b3761e808c9d1bec9"
+          },
+          {
+            "name": "ShipperAssigned",
+            "blockNumber": 16,
+            "logIndex": 0,
+            "txHash": "0x32fbb0c8ecbaf8322263190c56c81bdb72af541fc3b041bb8605b304ebbb2d40"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 16,
+            "logIndex": 1,
+            "txHash": "0x32fbb0c8ecbaf8322263190c56c81bdb72af541fc3b041bb8605b304ebbb2d40"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 17,
+            "logIndex": 0,
+            "txHash": "0x38c41f89f77110c98da765ce22d5d37bc171e18032404995afad10b7334ca9ce"
+          },
+          {
+            "name": "DeliveryMarked",
+            "blockNumber": 18,
+            "logIndex": 0,
+            "txHash": "0x591b368909c25575bd82ce09a2d1ca9776ca5888ec763ec3ff18d6d2f8a8954c"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 18,
+            "logIndex": 1,
+            "txHash": "0x591b368909c25575bd82ce09a2d1ca9776ca5888ec763ec3ff18d6d2f8a8954c"
+          },
+          {
+            "name": "DisputeRaised",
+            "blockNumber": 19,
+            "logIndex": 0,
+            "txHash": "0xbf5f0e5a5ed007008c5d2d4d4e5b119ade8f5f086692d6242077c6876c59c184"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 19,
+            "logIndex": 1,
+            "txHash": "0xbf5f0e5a5ed007008c5d2d4d4e5b119ade8f5f086692d6242077c6876c59c184"
+          },
+          {
+            "name": "EvidenceSubmitted",
+            "blockNumber": 20,
+            "logIndex": 0,
+            "txHash": "0xae9ba3973f9c751ecbb8f0590ad667c5a78aef0f5fbc902ecc9fe13fee8d8769"
+          },
+          {
+            "name": "EvidenceSubmitted",
+            "blockNumber": 21,
+            "logIndex": 0,
+            "txHash": "0x13e665129d4c854c9574dd58fb290dc9bd0fc4e44acb5ef7d719ce2f4042c7dc"
+          },
+          {
+            "name": "PaymentRefunded",
+            "blockNumber": 22,
+            "logIndex": 0,
+            "txHash": "0xf4dc318d80c776ff874fb4954e0a1895c959ee40b730da097e1a022fe12b419b"
+          },
+          {
+            "name": "DisputeResolved",
+            "blockNumber": 22,
+            "logIndex": 1,
+            "txHash": "0xf4dc318d80c776ff874fb4954e0a1895c959ee40b730da097e1a022fe12b419b"
+          },
+          {
+            "name": "OrderCancelled",
+            "blockNumber": 22,
+            "logIndex": 2,
+            "txHash": "0xf4dc318d80c776ff874fb4954e0a1895c959ee40b730da097e1a022fe12b419b"
+          },
+          {
+            "name": "DisputeBondSettled",
+            "blockNumber": 22,
+            "logIndex": 3,
+            "txHash": "0xf4dc318d80c776ff874fb4954e0a1895c959ee40b730da097e1a022fe12b419b"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 22,
+            "logIndex": 4,
+            "txHash": "0xf4dc318d80c776ff874fb4954e0a1895c959ee40b730da097e1a022fe12b419b"
+          }
+        ]
+      },
+      {
+        "orderId": 4,
+        "currentState": {
+          "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "shipper": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+          "amount": "49500000000000000",
+          "platformFee": "500000000000000",
+          "status": 5,
+          "proofHash": "ipfs://rq3-proof-order4",
+          "metadataURI": "ipfs://rq3-metadata-placeholder",
+          "disputeReason": "Nghi ngo giao sai dia chi",
+          "buyerEvidenceHash": "",
+          "shipperEvidenceHash": "shipper-side-note:GPS log khop dia chi don",
+          "disputeInitiator": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "disputeBond": "4950000000000000",
+          "createdAt": "1788161267",
+          "pickupTime": "1788161269",
+          "deliveredAt": "1788161270",
+          "confirmationDeadline": "1788334070",
+          "disputeDeadline": "1788420471"
+        },
+        "reconstructedFromEvents": {
+          "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "shipper": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+          "creationTimestampFromEvent": "1788161267",
+          "creationTimestampFromBlock": "1788161267",
+          "grossAmountFromEvent": "50000000000000000",
+          "platformFeeFromEvent": null,
+          "deliveryProofValueFromEvent": "ipfs://rq3-proof-order4",
+          "disputeReasonFromEvent": "Nghi ngo giao sai dia chi",
+          "disputeBondFromEvent": "4950000000000000",
+          "disputeDeadlineFromEvent": "1788420471",
+          "evidenceSubmissionHistory": [
+            {
+              "submitter": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+              "evidenceHash": "shipper-side-note:GPS log khop dia chi don",
+              "blockNumber": 29,
+              "txHash": "0x12759e9ae86fa53097187f9db696e87cf0fa71816035783597f9ab040213d708"
+            }
+          ],
+          "disputeResolution": {
+            "winner": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+            "decision": "RELEASE"
+          },
+          "disputeBondSettlement": {
+            "recipient": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+            "amount": "4950000000000000",
+            "forfeited": true
+          },
+          "disputeTimeoutSplit": null,
+          "settlementPath": "resolveDispute(favorBuyer=false) -> shipper paid",
+          "statusSequence": [
+            {
+              "status": 1,
+              "timestamp": "1788161268",
+              "blockNumber": 25
+            },
+            {
+              "status": 2,
+              "timestamp": "1788161269",
+              "blockNumber": 26
+            },
+            {
+              "status": 3,
+              "timestamp": "1788161270",
+              "blockNumber": 27
+            },
+            {
+              "status": 6,
+              "timestamp": "1788161271",
+              "blockNumber": 28
+            },
+            {
+              "status": 5,
+              "timestamp": "1788161273",
+              "blockNumber": 30
+            }
+          ],
+          "orderCancelledReason": null
+        },
+        "rawEventLog": [
+          {
+            "name": "OrderCreated",
+            "blockNumber": 24,
+            "logIndex": 0,
+            "txHash": "0xaa975ad9e5f65c60f1317e360c19071c6b931377237d9785bc363b02fda937ff"
+          },
+          {
+            "name": "ShipperAssigned",
+            "blockNumber": 25,
+            "logIndex": 0,
+            "txHash": "0xd56fe80e04546229e4929932b51f6d5f5c10cb4811ac490e91cb56b697851b71"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 25,
+            "logIndex": 1,
+            "txHash": "0xd56fe80e04546229e4929932b51f6d5f5c10cb4811ac490e91cb56b697851b71"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 26,
+            "logIndex": 0,
+            "txHash": "0xa6a2f4180f316983e5e7b0f62ddea08bf7a56fe5575688b1038f03de9d095fea"
+          },
+          {
+            "name": "DeliveryMarked",
+            "blockNumber": 27,
+            "logIndex": 0,
+            "txHash": "0x91f6e0bd7dd133336ee7b0d9e76e1999d75defd4fd7748e2c1e54091348f4c5f"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 27,
+            "logIndex": 1,
+            "txHash": "0x91f6e0bd7dd133336ee7b0d9e76e1999d75defd4fd7748e2c1e54091348f4c5f"
+          },
+          {
+            "name": "DisputeRaised",
+            "blockNumber": 28,
+            "logIndex": 0,
+            "txHash": "0xf70c884bc8f8ba3b2a1547f09884beb26c9142c4e39f9b0c41814364431d0046"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 28,
+            "logIndex": 1,
+            "txHash": "0xf70c884bc8f8ba3b2a1547f09884beb26c9142c4e39f9b0c41814364431d0046"
+          },
+          {
+            "name": "EvidenceSubmitted",
+            "blockNumber": 29,
+            "logIndex": 0,
+            "txHash": "0x12759e9ae86fa53097187f9db696e87cf0fa71816035783597f9ab040213d708"
+          },
+          {
+            "name": "PaymentReleased",
+            "blockNumber": 30,
+            "logIndex": 0,
+            "txHash": "0xfb56e3437bdf032d51d325078e96df1196037cc548ff28d840726bc01c9e8512"
+          },
+          {
+            "name": "DisputeResolved",
+            "blockNumber": 30,
+            "logIndex": 1,
+            "txHash": "0xfb56e3437bdf032d51d325078e96df1196037cc548ff28d840726bc01c9e8512"
+          },
+          {
+            "name": "DisputeBondSettled",
+            "blockNumber": 30,
+            "logIndex": 2,
+            "txHash": "0xfb56e3437bdf032d51d325078e96df1196037cc548ff28d840726bc01c9e8512"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 30,
+            "logIndex": 3,
+            "txHash": "0xfb56e3437bdf032d51d325078e96df1196037cc548ff28d840726bc01c9e8512"
+          }
+        ]
+      },
+      {
+        "orderId": 5,
+        "currentState": {
+          "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "shipper": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+          "amount": "49500000000000000",
+          "platformFee": "500000000000000",
+          "status": 8,
+          "proofHash": "ipfs://rq3-proof-order5",
+          "metadataURI": "ipfs://rq3-metadata-placeholder",
+          "disputeReason": "Buyer khong phan hoi xac nhan",
+          "buyerEvidenceHash": "",
+          "shipperEvidenceHash": "",
+          "disputeInitiator": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+          "disputeBond": "4950000000000000",
+          "createdAt": "1788161275",
+          "pickupTime": "1788161277",
+          "deliveredAt": "1788161278",
+          "confirmationDeadline": "1788334078",
+          "disputeDeadline": "1788420479"
+        },
+        "reconstructedFromEvents": {
+          "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "shipper": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+          "creationTimestampFromEvent": "1788161275",
+          "creationTimestampFromBlock": "1788161275",
+          "grossAmountFromEvent": "50000000000000000",
+          "platformFeeFromEvent": null,
+          "deliveryProofValueFromEvent": "ipfs://rq3-proof-order5",
+          "disputeReasonFromEvent": "Buyer khong phan hoi xac nhan",
+          "disputeBondFromEvent": "4950000000000000",
+          "disputeDeadlineFromEvent": "1788420479",
+          "evidenceSubmissionHistory": [],
+          "disputeResolution": null,
+          "disputeBondSettlement": {
+            "recipient": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+            "amount": "4950000000000000",
+            "forfeited": false
+          },
+          "disputeTimeoutSplit": {
+            "buyerShare": "24750000000000000",
+            "shipperShare": "24750000000000000"
+          },
+          "settlementPath": "claimDisputeTimeout() -> SPLIT between buyer/shipper",
+          "statusSequence": [
+            {
+              "status": 1,
+              "timestamp": "1788161276",
+              "blockNumber": 33
+            },
+            {
+              "status": 2,
+              "timestamp": "1788161277",
+              "blockNumber": 34
+            },
+            {
+              "status": 3,
+              "timestamp": "1788161278",
+              "blockNumber": 35
+            },
+            {
+              "status": 6,
+              "timestamp": "1788161279",
+              "blockNumber": 36
+            },
+            {
+              "status": 8,
+              "timestamp": "1788424080",
+              "blockNumber": 38
+            }
+          ],
+          "orderCancelledReason": "Dispute timeout: chia doi rui ro buyer/shipper"
+        },
+        "rawEventLog": [
+          {
+            "name": "OrderCreated",
+            "blockNumber": 32,
+            "logIndex": 0,
+            "txHash": "0x8569b963ce778e121f33c1ca114cec8ca8cdb8f9a59bcd6cbd6c6e6e5382f307"
+          },
+          {
+            "name": "ShipperAssigned",
+            "blockNumber": 33,
+            "logIndex": 0,
+            "txHash": "0x78d893d306a3c510ed4fb164daa51e3e6759c692ec6383725848e86334f5575b"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 33,
+            "logIndex": 1,
+            "txHash": "0x78d893d306a3c510ed4fb164daa51e3e6759c692ec6383725848e86334f5575b"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 34,
+            "logIndex": 0,
+            "txHash": "0x7ab896505862c7aac44ca140497ef668690d9dcb906dc04db103bb173ec546c2"
+          },
+          {
+            "name": "DeliveryMarked",
+            "blockNumber": 35,
+            "logIndex": 0,
+            "txHash": "0xa04c99749a5e878fae2b3e799e266ed30dee2416c9e5da1c256ea861170fa9f0"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 35,
+            "logIndex": 1,
+            "txHash": "0xa04c99749a5e878fae2b3e799e266ed30dee2416c9e5da1c256ea861170fa9f0"
+          },
+          {
+            "name": "DisputeRaised",
+            "blockNumber": 36,
+            "logIndex": 0,
+            "txHash": "0x94548aa757fa2fabcf15cd1fbd681e5d9d44c8b48d37551b08c0760680b8ac1b"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 36,
+            "logIndex": 1,
+            "txHash": "0x94548aa757fa2fabcf15cd1fbd681e5d9d44c8b48d37551b08c0760680b8ac1b"
+          },
+          {
+            "name": "DisputeTimeoutSplit",
+            "blockNumber": 38,
+            "logIndex": 0,
+            "txHash": "0xded56baeb4b195082a40175053b246f2416adfde3d89a5439598385031011294"
+          },
+          {
+            "name": "DisputeBondSettled",
+            "blockNumber": 38,
+            "logIndex": 1,
+            "txHash": "0xded56baeb4b195082a40175053b246f2416adfde3d89a5439598385031011294"
+          },
+          {
+            "name": "OrderCancelled",
+            "blockNumber": 38,
+            "logIndex": 2,
+            "txHash": "0xded56baeb4b195082a40175053b246f2416adfde3d89a5439598385031011294"
+          },
+          {
+            "name": "StatusUpdated",
+            "blockNumber": 38,
+            "logIndex": 3,
+            "txHash": "0xded56baeb4b195082a40175053b246f2416adfde3d89a5439598385031011294"
+          }
+        ]
+      }
+    ]
+  },
+  "factMatrix": [
+    {
+      "field": "orderId",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "event log (indexed topic) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Buyer",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "OrderCreated event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Seller",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "OrderCreated event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Shipper",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "ShipperAssigned event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "order creation",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "OrderCreated event + block.timestamp of that block + Order.createdAt getter (all 3 cross-checked, consistent)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "lifecycle/state sequence",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "Full ordered StatusUpdated event log for this orderId, cross-referenced with named events (DeliveryMarked/PaymentReleased/TimeoutCompleted/PaymentRefunded/DisputeTimeoutSplit) to disambiguate which path produced a given status",
+      "deterministic": true,
+      "limitation": "StatusUpdated alone is ambiguous between confirmDelivery() and resolveDispute(favorBuyer=false) reaching COMPLETED, and between claimTimeout() also reaching COMPLETED; disambiguation requires correlating the co-emitted named event, not reading StatusUpdated in isolation"
+    },
+    {
+      "field": "state-transition timestamps",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "StatusUpdated.timestamp (event) + block.timestamp of containing block (redundant, consistent)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "delivery marker/reference (proofHash value)",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "DeliveryMarked event + Order.proofHash getter",
+      "deterministic": true,
+      "limitation": "Reconstructable as a STRING VALUE only - does not verify the value's real-world truthfulness (see THREAT_MODEL)"
+    },
+    {
+      "field": "confirmation (buyer-confirmed vs timeout vs admin-resolved)",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "Presence/absence of PaymentReleased vs TimeoutCompleted vs PaymentRefunded event, cross-referenced against DisputeRaised presence",
+      "deterministic": true,
+      "limitation": "Requires cross-referencing event TYPE and order, not a single field"
+    },
+    {
+      "field": "timeout execution",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "N/A (no timeout path taken)",
+      "source": "TimeoutCompleted event (confirmation timeout) / DisputeTimeoutSplit+OrderCancelled event (dispute timeout)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "dispute initiation",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "N/A (no dispute in this scenario)",
+      "source": "DisputeRaised event (initiator indexed, reason, bond, deadline) + storage getter",
+      "deterministic": true,
+      "limitation": "reason string content reconstructable as a VALUE; its truthfulness is not verifiable on-chain"
+    },
+    {
+      "field": "evidence references/digests",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "N/A (no evidence submitted)",
+      "source": "EvidenceSubmitted event log (FULL history, including any overwritten submissions)",
+      "deterministic": true,
+      "limitation": "Order.buyerEvidenceHash/shipperEvidenceHash STORAGE GETTER only exposes the LATEST value per role - if a party submitted evidence more than once, only the event log preserves the earlier (overwritten) digests; storage-only reconstruction of full history would be PARTIAL"
+    },
+    {
+      "field": "Admin/Owner resolution",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "N/A (no admin resolution in this scenario)",
+      "source": "DisputeResolved event (winner, decision label) + tx.from of the resolveDispute call (receipt) + OwnershipTransferred event to confirm caller was owner() at the time",
+      "deterministic": true,
+      "limitation": "The DECISION OUTCOME and WHO executed it are on-chain; the admin's underlying REASONING/evidence-weighing process is NOT on-chain - only the short label 'REFUND'/'RELEASE'"
+    },
+    {
+      "field": "settlement outcome",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "Combination of PaymentReleased/PaymentRefunded/TimeoutCompleted/DisputeTimeoutSplit + final StatusUpdated",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Buyer credit/refund",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "PaymentRefunded / DisputeTimeoutSplit event (historical amount) - NOT the pendingWithdrawals storage getter alone, which only reflects the CURRENT balance and reads 0 after withdrawal",
+      "deterministic": true,
+      "limitation": "Storage getter alone is PARTIAL post-withdrawal (present-tense only); event log is required for historical amount"
+    },
+    {
+      "field": "Shipper payout",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "PaymentReleased / TimeoutCompleted / DisputeTimeoutSplit event (historical amount)",
+      "deterministic": true,
+      "limitation": "Same storage-getter caveat as Buyer credit/refund"
+    },
+    {
+      "field": "platform fee",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "YES",
+      "source": "Order.platformFee STORAGE GETTER ONLY",
+      "deterministic": true,
+      "limitation": "NOT emitted in any event - OrderCreated.amount is the GROSS msg.value, not net amount/fee; platformFee is invisible to a pure event-log indexer and only recoverable via getOrder(orderId) while the order struct still exists on-chain"
+    },
+    {
+      "field": "dispute bond handling",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "N/A (no dispute in this scenario)",
+      "source": "DisputeBondSettled event (recipient, amount, forfeited flag)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "withdrawal (occurrence + amount)",
+      "scenario": "A_normal_completion",
+      "orderId": 1,
+      "reconstructable": "PARTIAL",
+      "source": "Occurrence: tx receipt to contract address with calldata selector 0x3ccfd60b (withdraw()) - decodable from any full node, no event needed. Amount: reconstructed indirectly via pendingWithdrawals(caller) queried at blockTag=(block-1), i.e. state immediately before the call zeroed it",
+      "deterministic": true,
+      "limitation": "withdraw() emits NO event (documented Open Issue #6). Amount reconstruction requires either (a) an archive-node-capable RPC to query historical state at an arbitrary past block, or (b) reliance on Hardhat's one-tx-per-block auto-mine so block-1 cleanly isolates the pre-call balance; on a network where several txs share a block, exact per-tx amount would need debug_traceTransaction/internal-transfer tracing instead. A pure log-based indexer (e.g. naive Etherscan-style event scan) would see NOTHING for a withdraw() call beyond 'some tx succeeded'."
+    },
+    {
+      "field": "orderId",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "event log (indexed topic) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Buyer",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "OrderCreated event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Seller",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "OrderCreated event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Shipper",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "ShipperAssigned event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "order creation",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "OrderCreated event + block.timestamp of that block + Order.createdAt getter (all 3 cross-checked, consistent)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "lifecycle/state sequence",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "Full ordered StatusUpdated event log for this orderId, cross-referenced with named events (DeliveryMarked/PaymentReleased/TimeoutCompleted/PaymentRefunded/DisputeTimeoutSplit) to disambiguate which path produced a given status",
+      "deterministic": true,
+      "limitation": "StatusUpdated alone is ambiguous between confirmDelivery() and resolveDispute(favorBuyer=false) reaching COMPLETED, and between claimTimeout() also reaching COMPLETED; disambiguation requires correlating the co-emitted named event, not reading StatusUpdated in isolation"
+    },
+    {
+      "field": "state-transition timestamps",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "StatusUpdated.timestamp (event) + block.timestamp of containing block (redundant, consistent)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "delivery marker/reference (proofHash value)",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "DeliveryMarked event + Order.proofHash getter",
+      "deterministic": true,
+      "limitation": "Reconstructable as a STRING VALUE only - does not verify the value's real-world truthfulness (see THREAT_MODEL)"
+    },
+    {
+      "field": "confirmation (buyer-confirmed vs timeout vs admin-resolved)",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "Presence/absence of PaymentReleased vs TimeoutCompleted vs PaymentRefunded event, cross-referenced against DisputeRaised presence",
+      "deterministic": true,
+      "limitation": "Requires cross-referencing event TYPE and order, not a single field"
+    },
+    {
+      "field": "timeout execution",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "TimeoutCompleted event (confirmation timeout) / DisputeTimeoutSplit+OrderCancelled event (dispute timeout)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "dispute initiation",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "N/A (no dispute in this scenario)",
+      "source": "DisputeRaised event (initiator indexed, reason, bond, deadline) + storage getter",
+      "deterministic": true,
+      "limitation": "reason string content reconstructable as a VALUE; its truthfulness is not verifiable on-chain"
+    },
+    {
+      "field": "evidence references/digests",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "N/A (no evidence submitted)",
+      "source": "EvidenceSubmitted event log (FULL history, including any overwritten submissions)",
+      "deterministic": true,
+      "limitation": "Order.buyerEvidenceHash/shipperEvidenceHash STORAGE GETTER only exposes the LATEST value per role - if a party submitted evidence more than once, only the event log preserves the earlier (overwritten) digests; storage-only reconstruction of full history would be PARTIAL"
+    },
+    {
+      "field": "Admin/Owner resolution",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "N/A (no admin resolution in this scenario)",
+      "source": "DisputeResolved event (winner, decision label) + tx.from of the resolveDispute call (receipt) + OwnershipTransferred event to confirm caller was owner() at the time",
+      "deterministic": true,
+      "limitation": "The DECISION OUTCOME and WHO executed it are on-chain; the admin's underlying REASONING/evidence-weighing process is NOT on-chain - only the short label 'REFUND'/'RELEASE'"
+    },
+    {
+      "field": "settlement outcome",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "Combination of PaymentReleased/PaymentRefunded/TimeoutCompleted/DisputeTimeoutSplit + final StatusUpdated",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Buyer credit/refund",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "PaymentRefunded / DisputeTimeoutSplit event (historical amount) - NOT the pendingWithdrawals storage getter alone, which only reflects the CURRENT balance and reads 0 after withdrawal",
+      "deterministic": true,
+      "limitation": "Storage getter alone is PARTIAL post-withdrawal (present-tense only); event log is required for historical amount"
+    },
+    {
+      "field": "Shipper payout",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "PaymentReleased / TimeoutCompleted / DisputeTimeoutSplit event (historical amount)",
+      "deterministic": true,
+      "limitation": "Same storage-getter caveat as Buyer credit/refund"
+    },
+    {
+      "field": "platform fee",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "YES",
+      "source": "Order.platformFee STORAGE GETTER ONLY",
+      "deterministic": true,
+      "limitation": "NOT emitted in any event - OrderCreated.amount is the GROSS msg.value, not net amount/fee; platformFee is invisible to a pure event-log indexer and only recoverable via getOrder(orderId) while the order struct still exists on-chain"
+    },
+    {
+      "field": "dispute bond handling",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "N/A (no dispute in this scenario)",
+      "source": "DisputeBondSettled event (recipient, amount, forfeited flag)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "withdrawal (occurrence + amount)",
+      "scenario": "B_confirmation_timeout",
+      "orderId": 2,
+      "reconstructable": "PARTIAL",
+      "source": "Occurrence: tx receipt to contract address with calldata selector 0x3ccfd60b (withdraw()) - decodable from any full node, no event needed. Amount: reconstructed indirectly via pendingWithdrawals(caller) queried at blockTag=(block-1), i.e. state immediately before the call zeroed it",
+      "deterministic": true,
+      "limitation": "withdraw() emits NO event (documented Open Issue #6). Amount reconstruction requires either (a) an archive-node-capable RPC to query historical state at an arbitrary past block, or (b) reliance on Hardhat's one-tx-per-block auto-mine so block-1 cleanly isolates the pre-call balance; on a network where several txs share a block, exact per-tx amount would need debug_traceTransaction/internal-transfer tracing instead. A pure log-based indexer (e.g. naive Etherscan-style event scan) would see NOTHING for a withdraw() call beyond 'some tx succeeded'."
+    },
+    {
+      "field": "orderId",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "event log (indexed topic) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Buyer",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "OrderCreated event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Seller",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "OrderCreated event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Shipper",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "ShipperAssigned event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "order creation",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "OrderCreated event + block.timestamp of that block + Order.createdAt getter (all 3 cross-checked, consistent)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "lifecycle/state sequence",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "Full ordered StatusUpdated event log for this orderId, cross-referenced with named events (DeliveryMarked/PaymentReleased/TimeoutCompleted/PaymentRefunded/DisputeTimeoutSplit) to disambiguate which path produced a given status",
+      "deterministic": true,
+      "limitation": "StatusUpdated alone is ambiguous between confirmDelivery() and resolveDispute(favorBuyer=false) reaching COMPLETED, and between claimTimeout() also reaching COMPLETED; disambiguation requires correlating the co-emitted named event, not reading StatusUpdated in isolation"
+    },
+    {
+      "field": "state-transition timestamps",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "StatusUpdated.timestamp (event) + block.timestamp of containing block (redundant, consistent)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "delivery marker/reference (proofHash value)",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "DeliveryMarked event + Order.proofHash getter",
+      "deterministic": true,
+      "limitation": "Reconstructable as a STRING VALUE only - does not verify the value's real-world truthfulness (see THREAT_MODEL)"
+    },
+    {
+      "field": "confirmation (buyer-confirmed vs timeout vs admin-resolved)",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "Presence/absence of PaymentReleased vs TimeoutCompleted vs PaymentRefunded event, cross-referenced against DisputeRaised presence",
+      "deterministic": true,
+      "limitation": "Requires cross-referencing event TYPE and order, not a single field"
+    },
+    {
+      "field": "timeout execution",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "N/A (no timeout path taken)",
+      "source": "TimeoutCompleted event (confirmation timeout) / DisputeTimeoutSplit+OrderCancelled event (dispute timeout)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "dispute initiation",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "DisputeRaised event (initiator indexed, reason, bond, deadline) + storage getter",
+      "deterministic": true,
+      "limitation": "reason string content reconstructable as a VALUE; its truthfulness is not verifiable on-chain"
+    },
+    {
+      "field": "evidence references/digests",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "EvidenceSubmitted event log (FULL history, including any overwritten submissions)",
+      "deterministic": true,
+      "limitation": "Order.buyerEvidenceHash/shipperEvidenceHash STORAGE GETTER only exposes the LATEST value per role - if a party submitted evidence more than once, only the event log preserves the earlier (overwritten) digests; storage-only reconstruction of full history would be PARTIAL"
+    },
+    {
+      "field": "Admin/Owner resolution",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "DisputeResolved event (winner, decision label) + tx.from of the resolveDispute call (receipt) + OwnershipTransferred event to confirm caller was owner() at the time",
+      "deterministic": true,
+      "limitation": "The DECISION OUTCOME and WHO executed it are on-chain; the admin's underlying REASONING/evidence-weighing process is NOT on-chain - only the short label 'REFUND'/'RELEASE'"
+    },
+    {
+      "field": "settlement outcome",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "Combination of PaymentReleased/PaymentRefunded/TimeoutCompleted/DisputeTimeoutSplit + final StatusUpdated",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Buyer credit/refund",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "PaymentRefunded / DisputeTimeoutSplit event (historical amount) - NOT the pendingWithdrawals storage getter alone, which only reflects the CURRENT balance and reads 0 after withdrawal",
+      "deterministic": true,
+      "limitation": "Storage getter alone is PARTIAL post-withdrawal (present-tense only); event log is required for historical amount"
+    },
+    {
+      "field": "Shipper payout",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "PaymentReleased / TimeoutCompleted / DisputeTimeoutSplit event (historical amount)",
+      "deterministic": true,
+      "limitation": "Same storage-getter caveat as Buyer credit/refund"
+    },
+    {
+      "field": "platform fee",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "Order.platformFee STORAGE GETTER ONLY",
+      "deterministic": true,
+      "limitation": "NOT emitted in any event - OrderCreated.amount is the GROSS msg.value, not net amount/fee; platformFee is invisible to a pure event-log indexer and only recoverable via getOrder(orderId) while the order struct still exists on-chain"
+    },
+    {
+      "field": "dispute bond handling",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "YES",
+      "source": "DisputeBondSettled event (recipient, amount, forfeited flag)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "withdrawal (occurrence + amount)",
+      "scenario": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "reconstructable": "PARTIAL",
+      "source": "Occurrence: tx receipt to contract address with calldata selector 0x3ccfd60b (withdraw()) - decodable from any full node, no event needed. Amount: reconstructed indirectly via pendingWithdrawals(caller) queried at blockTag=(block-1), i.e. state immediately before the call zeroed it",
+      "deterministic": true,
+      "limitation": "withdraw() emits NO event (documented Open Issue #6). Amount reconstruction requires either (a) an archive-node-capable RPC to query historical state at an arbitrary past block, or (b) reliance on Hardhat's one-tx-per-block auto-mine so block-1 cleanly isolates the pre-call balance; on a network where several txs share a block, exact per-tx amount would need debug_traceTransaction/internal-transfer tracing instead. A pure log-based indexer (e.g. naive Etherscan-style event scan) would see NOTHING for a withdraw() call beyond 'some tx succeeded'."
+    },
+    {
+      "field": "orderId",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "event log (indexed topic) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Buyer",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "OrderCreated event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Seller",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "OrderCreated event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Shipper",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "ShipperAssigned event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "order creation",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "OrderCreated event + block.timestamp of that block + Order.createdAt getter (all 3 cross-checked, consistent)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "lifecycle/state sequence",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "Full ordered StatusUpdated event log for this orderId, cross-referenced with named events (DeliveryMarked/PaymentReleased/TimeoutCompleted/PaymentRefunded/DisputeTimeoutSplit) to disambiguate which path produced a given status",
+      "deterministic": true,
+      "limitation": "StatusUpdated alone is ambiguous between confirmDelivery() and resolveDispute(favorBuyer=false) reaching COMPLETED, and between claimTimeout() also reaching COMPLETED; disambiguation requires correlating the co-emitted named event, not reading StatusUpdated in isolation"
+    },
+    {
+      "field": "state-transition timestamps",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "StatusUpdated.timestamp (event) + block.timestamp of containing block (redundant, consistent)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "delivery marker/reference (proofHash value)",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "DeliveryMarked event + Order.proofHash getter",
+      "deterministic": true,
+      "limitation": "Reconstructable as a STRING VALUE only - does not verify the value's real-world truthfulness (see THREAT_MODEL)"
+    },
+    {
+      "field": "confirmation (buyer-confirmed vs timeout vs admin-resolved)",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "Presence/absence of PaymentReleased vs TimeoutCompleted vs PaymentRefunded event, cross-referenced against DisputeRaised presence",
+      "deterministic": true,
+      "limitation": "Requires cross-referencing event TYPE and order, not a single field"
+    },
+    {
+      "field": "timeout execution",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "N/A (no timeout path taken)",
+      "source": "TimeoutCompleted event (confirmation timeout) / DisputeTimeoutSplit+OrderCancelled event (dispute timeout)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "dispute initiation",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "DisputeRaised event (initiator indexed, reason, bond, deadline) + storage getter",
+      "deterministic": true,
+      "limitation": "reason string content reconstructable as a VALUE; its truthfulness is not verifiable on-chain"
+    },
+    {
+      "field": "evidence references/digests",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "EvidenceSubmitted event log (FULL history, including any overwritten submissions)",
+      "deterministic": true,
+      "limitation": "Order.buyerEvidenceHash/shipperEvidenceHash STORAGE GETTER only exposes the LATEST value per role - if a party submitted evidence more than once, only the event log preserves the earlier (overwritten) digests; storage-only reconstruction of full history would be PARTIAL"
+    },
+    {
+      "field": "Admin/Owner resolution",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "DisputeResolved event (winner, decision label) + tx.from of the resolveDispute call (receipt) + OwnershipTransferred event to confirm caller was owner() at the time",
+      "deterministic": true,
+      "limitation": "The DECISION OUTCOME and WHO executed it are on-chain; the admin's underlying REASONING/evidence-weighing process is NOT on-chain - only the short label 'REFUND'/'RELEASE'"
+    },
+    {
+      "field": "settlement outcome",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "Combination of PaymentReleased/PaymentRefunded/TimeoutCompleted/DisputeTimeoutSplit + final StatusUpdated",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Buyer credit/refund",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "PaymentRefunded / DisputeTimeoutSplit event (historical amount) - NOT the pendingWithdrawals storage getter alone, which only reflects the CURRENT balance and reads 0 after withdrawal",
+      "deterministic": true,
+      "limitation": "Storage getter alone is PARTIAL post-withdrawal (present-tense only); event log is required for historical amount"
+    },
+    {
+      "field": "Shipper payout",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "PaymentReleased / TimeoutCompleted / DisputeTimeoutSplit event (historical amount)",
+      "deterministic": true,
+      "limitation": "Same storage-getter caveat as Buyer credit/refund"
+    },
+    {
+      "field": "platform fee",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "Order.platformFee STORAGE GETTER ONLY",
+      "deterministic": true,
+      "limitation": "NOT emitted in any event - OrderCreated.amount is the GROSS msg.value, not net amount/fee; platformFee is invisible to a pure event-log indexer and only recoverable via getOrder(orderId) while the order struct still exists on-chain"
+    },
+    {
+      "field": "dispute bond handling",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "YES",
+      "source": "DisputeBondSettled event (recipient, amount, forfeited flag)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "withdrawal (occurrence + amount)",
+      "scenario": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "reconstructable": "PARTIAL",
+      "source": "Occurrence: tx receipt to contract address with calldata selector 0x3ccfd60b (withdraw()) - decodable from any full node, no event needed. Amount: reconstructed indirectly via pendingWithdrawals(caller) queried at blockTag=(block-1), i.e. state immediately before the call zeroed it",
+      "deterministic": true,
+      "limitation": "withdraw() emits NO event (documented Open Issue #6). Amount reconstruction requires either (a) an archive-node-capable RPC to query historical state at an arbitrary past block, or (b) reliance on Hardhat's one-tx-per-block auto-mine so block-1 cleanly isolates the pre-call balance; on a network where several txs share a block, exact per-tx amount would need debug_traceTransaction/internal-transfer tracing instead. A pure log-based indexer (e.g. naive Etherscan-style event scan) would see NOTHING for a withdraw() call beyond 'some tx succeeded'."
+    },
+    {
+      "field": "orderId",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "event log (indexed topic) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Buyer",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "OrderCreated event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Seller",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "OrderCreated event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Shipper",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "ShipperAssigned event (indexed) + storage getter",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "order creation",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "OrderCreated event + block.timestamp of that block + Order.createdAt getter (all 3 cross-checked, consistent)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "lifecycle/state sequence",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "Full ordered StatusUpdated event log for this orderId, cross-referenced with named events (DeliveryMarked/PaymentReleased/TimeoutCompleted/PaymentRefunded/DisputeTimeoutSplit) to disambiguate which path produced a given status",
+      "deterministic": true,
+      "limitation": "StatusUpdated alone is ambiguous between confirmDelivery() and resolveDispute(favorBuyer=false) reaching COMPLETED, and between claimTimeout() also reaching COMPLETED; disambiguation requires correlating the co-emitted named event, not reading StatusUpdated in isolation"
+    },
+    {
+      "field": "state-transition timestamps",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "StatusUpdated.timestamp (event) + block.timestamp of containing block (redundant, consistent)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "delivery marker/reference (proofHash value)",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "DeliveryMarked event + Order.proofHash getter",
+      "deterministic": true,
+      "limitation": "Reconstructable as a STRING VALUE only - does not verify the value's real-world truthfulness (see THREAT_MODEL)"
+    },
+    {
+      "field": "confirmation (buyer-confirmed vs timeout vs admin-resolved)",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "Presence/absence of PaymentReleased vs TimeoutCompleted vs PaymentRefunded event, cross-referenced against DisputeRaised presence",
+      "deterministic": true,
+      "limitation": "Requires cross-referencing event TYPE and order, not a single field"
+    },
+    {
+      "field": "timeout execution",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "N/A (no timeout path taken)",
+      "source": "TimeoutCompleted event (confirmation timeout) / DisputeTimeoutSplit+OrderCancelled event (dispute timeout)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "dispute initiation",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "DisputeRaised event (initiator indexed, reason, bond, deadline) + storage getter",
+      "deterministic": true,
+      "limitation": "reason string content reconstructable as a VALUE; its truthfulness is not verifiable on-chain"
+    },
+    {
+      "field": "evidence references/digests",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "N/A (no evidence submitted)",
+      "source": "EvidenceSubmitted event log (FULL history, including any overwritten submissions)",
+      "deterministic": true,
+      "limitation": "Order.buyerEvidenceHash/shipperEvidenceHash STORAGE GETTER only exposes the LATEST value per role - if a party submitted evidence more than once, only the event log preserves the earlier (overwritten) digests; storage-only reconstruction of full history would be PARTIAL"
+    },
+    {
+      "field": "Admin/Owner resolution",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "N/A (no admin resolution in this scenario)",
+      "source": "DisputeResolved event (winner, decision label) + tx.from of the resolveDispute call (receipt) + OwnershipTransferred event to confirm caller was owner() at the time",
+      "deterministic": true,
+      "limitation": "The DECISION OUTCOME and WHO executed it are on-chain; the admin's underlying REASONING/evidence-weighing process is NOT on-chain - only the short label 'REFUND'/'RELEASE'"
+    },
+    {
+      "field": "settlement outcome",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "Combination of PaymentReleased/PaymentRefunded/TimeoutCompleted/DisputeTimeoutSplit + final StatusUpdated",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "Buyer credit/refund",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "PaymentRefunded / DisputeTimeoutSplit event (historical amount) - NOT the pendingWithdrawals storage getter alone, which only reflects the CURRENT balance and reads 0 after withdrawal",
+      "deterministic": true,
+      "limitation": "Storage getter alone is PARTIAL post-withdrawal (present-tense only); event log is required for historical amount"
+    },
+    {
+      "field": "Shipper payout",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "PaymentReleased / TimeoutCompleted / DisputeTimeoutSplit event (historical amount)",
+      "deterministic": true,
+      "limitation": "Same storage-getter caveat as Buyer credit/refund"
+    },
+    {
+      "field": "platform fee",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "Order.platformFee STORAGE GETTER ONLY",
+      "deterministic": true,
+      "limitation": "NOT emitted in any event - OrderCreated.amount is the GROSS msg.value, not net amount/fee; platformFee is invisible to a pure event-log indexer and only recoverable via getOrder(orderId) while the order struct still exists on-chain"
+    },
+    {
+      "field": "dispute bond handling",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "YES",
+      "source": "DisputeBondSettled event (recipient, amount, forfeited flag)",
+      "deterministic": true,
+      "limitation": ""
+    },
+    {
+      "field": "withdrawal (occurrence + amount)",
+      "scenario": "D_dispute_timeout_split",
+      "orderId": 5,
+      "reconstructable": "PARTIAL",
+      "source": "Occurrence: tx receipt to contract address with calldata selector 0x3ccfd60b (withdraw()) - decodable from any full node, no event needed. Amount: reconstructed indirectly via pendingWithdrawals(caller) queried at blockTag=(block-1), i.e. state immediately before the call zeroed it",
+      "deterministic": true,
+      "limitation": "withdraw() emits NO event (documented Open Issue #6). Amount reconstruction requires either (a) an archive-node-capable RPC to query historical state at an arbitrary past block, or (b) reliance on Hardhat's one-tx-per-block auto-mine so block-1 cleanly isolates the pre-call balance; on a network where several txs share a block, exact per-tx amount would need debug_traceTransaction/internal-transfer tracing instead. A pure log-based indexer (e.g. naive Etherscan-style event scan) would see NOTHING for a withdraw() call beyond 'some tx succeeded'."
+    },
+    {
+      "field": "platform fee withdrawal (which withdraw() call swept accumulated fees, and how much)",
+      "scenario": "GLOBAL (spans all orders)",
+      "orderId": null,
+      "reconstructable": "NO (in general) / PARTIAL (in this controlled run)",
+      "source": "No event distinguishes a fee-withdrawal from any other pendingWithdrawals withdrawal by the same address; reconstructable here only because we controlled the experiment and know owner() withdrew exactly once, after all 5 orders' fees had accrued, with no other credits to owner() in between",
+      "deterministic": false,
+      "limitation": "In a real deployment where the owner's pendingWithdrawals balance is shared across every order's fee AND the owner never plays any other role, a single withdraw() call cannot be decomposed back into 'which orders' fees' were swept, or when each individual order's fee was actually paid out, from on-chain data alone - the mapping is fungible (a running balance), not per-order-tagged"
+    }
+  ]
+}

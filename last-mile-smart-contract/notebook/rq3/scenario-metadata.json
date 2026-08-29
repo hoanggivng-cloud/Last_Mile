@@ -1,0 +1,85 @@
+{
+  "scriptVersion": "rq3-reconstruct.js v1.0.0",
+  "generatedAtIso": "2026-08-29T06:27:32.146Z",
+  "network": {
+    "name": "hardhat",
+    "chainId": 31337
+  },
+  "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "deploymentBlockNumber": 1,
+  "deploymentTxHash": "0x4c99920948821c24eaabd265a058a1db7608810f0fece277cc959cfce546e1ef",
+  "bytecodeKeccak256": "0xac295630b11d8e39ea5f0a0632d50772842f84802bfa150923f6792527647c54",
+  "canonicalSepoliaReferenceAddress": "0x81578Eb0824ba615bfA17C3d0111c2686D0BA638",
+  "canonicalSepoliaChainId": 11155111,
+  "roles": {
+    "owner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+    "shipperA": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+    "shipperB": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+    "bystander": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc"
+  },
+  "scenarios": [
+    {
+      "name": "A_normal_completion",
+      "orderId": 1,
+      "participants": {
+        "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "shipper": "0x90F79bf6EB2c4f870365E785982E1f101E93b906"
+      }
+    },
+    {
+      "name": "B_confirmation_timeout",
+      "orderId": 2,
+      "participants": {
+        "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "shipper": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+        "timeoutCaller": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc"
+      }
+    },
+    {
+      "name": "C1_dispute_admin_favorBuyer",
+      "orderId": 3,
+      "participants": {
+        "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "shipper": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "admin": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+      },
+      "evidenceIntegrity": {
+        "role": "buyer",
+        "txHash": "0xae9ba3973f9c751ecbb8f0590ad667c5a78aef0f5fbc902ecc9fe13fee8d8769",
+        "localFile": "evidence-original.json"
+      }
+    },
+    {
+      "name": "C2_dispute_admin_favorShipper",
+      "orderId": 4,
+      "participants": {
+        "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "shipper": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "admin": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+      }
+    },
+    {
+      "name": "D_dispute_timeout_split",
+      "orderId": 5,
+      "participants": {
+        "buyer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "seller": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "shipper": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+        "disputeInitiator": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+        "timeoutCaller": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc"
+      }
+    }
+  ],
+  "globalFeeWithdrawal": {
+    "admin": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "txHash": "0xa57539414cc5be86061853bc893dcf62cc9bf9a0ed7ac0c5936409be3b42e719",
+    "blockNumber": 41
+  },
+  "toBlock": 41
+}

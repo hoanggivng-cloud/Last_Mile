@@ -136,6 +136,35 @@ function writeCsv(filePath, rows) {
   fs.writeFileSync(filePath, `${lines.join("\n")}\n`);
 }
 
+// Doc lai CSV tu dia (khong dung du lieu con trong bo nho) de recompute thong
+// ke doc lap - dung lam buoc kiem chung "khong tin vao cung mot lan tinh".
+function readCsv(filePath) {
+  const text = fs.readFileSync(filePath, "utf8").trim();
+  const lines = text.split("\n");
+  const headers = lines[0].split(",");
+  return lines.slice(1).map((line) => {
+    // csvEscape() chi quote khi can (dau phay/ngoac kep/xuong dong) nen parser
+    // don gian nay xu ly dung ca truong khong quote lan co quote.
+    const values = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQuotes) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQuotes = false;
+        else cur += ch;
+      } else if (ch === '"') inQuotes = true;
+      else if (ch === ",") { values.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    values.push(cur);
+    const row = {};
+    headers.forEach((h, idx) => (row[h] = values[idx]));
+    return row;
+  });
+}
+
 function findDeployedAddress(chainId) {
   const filePath = path.join(
     __dirname, "..", "ignition", "deployments", `chain-${chainId}`, "deployed_addresses.json"
@@ -160,7 +189,7 @@ function assessSampleQuality(rows) {
   const consecutiveBlockCount = blockGaps.filter((g) => g === 1).length;
   const sameBlockCount = blockGaps.filter((g) => g === 0).length;
 
-  const latencies = ok.map((r) => r.totalLatencySeconds).filter(Number.isFinite);
+  const latencies = ok.map((r) => r.latencySeconds).filter(Number.isFinite);
   const stats = computeStats(latencies);
 
   // Outlier: quy uoc |x - median| > 3 * MAD-tuong-duong (dung SD don gian,
@@ -168,8 +197,8 @@ function assessSampleQuality(rows) {
   // thuc).
   const outliers = stats.sd
     ? ok
-        .filter((r) => Number.isFinite(r.totalLatencySeconds) && Math.abs(r.totalLatencySeconds - stats.mean) > 3 * stats.sd)
-        .map((r) => ({ sequence: r.sequence, totalLatencySeconds: r.totalLatencySeconds }))
+        .filter((r) => Number.isFinite(r.latencySeconds) && Math.abs(r.latencySeconds - stats.mean) > 3 * stats.sd)
+        .map((r) => ({ txNumber: r.txNumber, latencySeconds: r.latencySeconds }))
     : [];
 
   // Latency co "tap trung quanh block interval Sepolia" khong: dem so mau
@@ -178,7 +207,7 @@ function assessSampleQuality(rows) {
 
   // Do phan tan theo thoi gian: tong thoi gian thuc te trai qua tu tx dau
   // den tx cuoi, so voi ky vong ly thuyet.
-  const broadcastTimes = ok.map((r) => new Date(r.broadcastAtIso).getTime()).sort((a, b) => a - b);
+  const broadcastTimes = ok.map((r) => new Date(r.submittedAt).getTime()).sort((a, b) => a - b);
   const actualSpanSeconds =
     broadcastTimes.length >= 2 ? (broadcastTimes[broadcastTimes.length - 1] - broadcastTimes[0]) / 1000 : 0;
   const expectedSpanMidpointSeconds = (rows.length - 1) * ((MIN_DELAY_SEC + MAX_DELAY_SEC) / 2);
@@ -206,7 +235,7 @@ async function main() {
   const network = await ethers.provider.getNetwork();
   const [buyer] = await ethers.getSigners();
 
-  const configuredAddress = process.env.CONTRACT_ADDRESS;
+  const configuredAddress = process.env.LATENCY_CONTRACT_ADDRESS || process.env.CONTRACT_ADDRESS;
   const contractAddress = configuredAddress || findDeployedAddress(network.chainId.toString());
   if (!contractAddress) {
     throw new Error(
@@ -327,34 +356,38 @@ async function main() {
     console.log(`--- TX ${i}/${NUM_TX} ---`);
     const metadataId = `sepolia-latency-${suffix}-seq${i}-${Date.now()}`;
 
+    // Ten field khop chinh xac yeu cau TASK 4: txNumber, txHash, nonce,
+    // contractAddress, buyer, seller, value, submittedAt, receiptAt,
+    // latencySeconds, blockNumber, blockTimestamp, gasUsed, effectiveGasPrice,
+    // status, delayBeforeNextTx (+ them mot so field phu de doi chieu/tai hien).
     const row = {
-      sequence: i,
+      txNumber: i,
       chainId: network.chainId.toString(),
       contractAddress,
-      buyerAddress: buyer.address,
-      sellerAddress: SELLER_ADDRESS,
-      orderValueEth: ORDER_VALUE_ETH,
+      buyer: buyer.address,
+      seller: SELLER_ADDRESS,
+      value: ORDER_VALUE_ETH,
       metadataId,
       nonce: null,
       status: "failed",
       txHash: null,
-      broadcastAtIso: null,
-      rpcAckAtIso: null,
-      receiptAtIso: null,
+      submittedAt: null,
+      rpcAckAt: null,
+      receiptAt: null,
       blockNumber: null,
       blockTimestamp: null,
       gasUsed: null,
-      effectiveGasPriceGwei: null,
+      effectiveGasPrice: null,
       confirmationsRequested: CONFIRMATIONS,
-      totalLatencySeconds: null,
+      latencySeconds: null,
       submissionLatencySeconds: null,
       confirmationLatencySeconds: null,
-      delayBeforeNextTxSec: null,
+      delayBeforeNextTx: null,
       errorMessage: null,
     };
 
     const t0Ns = process.hrtime.bigint();
-    row.broadcastAtIso = new Date().toISOString();
+    row.submittedAt = new Date().toISOString();
 
     try {
       const nonce = await ethers.provider.getTransactionCount(buyer.address, "pending");
@@ -367,29 +400,29 @@ async function main() {
 
       const t1Ns = process.hrtime.bigint();
       row.txHash = tx.hash;
-      row.rpcAckAtIso = new Date().toISOString();
+      row.rpcAckAt = new Date().toISOString();
       row.submissionLatencySeconds = round(Number(t1Ns - t0Ns) / 1e9);
 
       const receipt = await withTimeout(tx.wait(CONFIRMATIONS), TX_TIMEOUT_MS, `tx ${i} confirmation`);
 
       const t2Ns = process.hrtime.bigint();
-      row.receiptAtIso = new Date().toISOString();
+      row.receiptAt = new Date().toISOString();
       row.blockNumber = receipt.blockNumber;
       row.gasUsed = receipt.gasUsed.toString();
-      row.effectiveGasPriceGwei = round(Number(ethers.formatUnits(receipt.gasPrice ?? 0n, "gwei")), 6);
+      row.effectiveGasPrice = round(Number(ethers.formatUnits(receipt.gasPrice ?? 0n, "gwei")), 6);
       row.status = receipt.status === 1 ? "success" : "reverted";
 
       const block = await ethers.provider.getBlock(receipt.blockNumber);
       row.blockTimestamp = block ? new Date(Number(block.timestamp) * 1000).toISOString() : null;
 
-      row.totalLatencySeconds = round(Number(t2Ns - t0Ns) / 1e9);
+      row.latencySeconds = round(Number(t2Ns - t0Ns) / 1e9);
       row.confirmationLatencySeconds = round(Number(t2Ns - t1Ns) / 1e9);
 
       const onChainCount = await contract.totalOrders();
       row.onChainOrderId = onChainCount.toString();
 
       console.log(
-        `  OK  hash=${row.txHash}  block=${row.blockNumber}  totalLatency=${row.totalLatencySeconds}s  gasUsed=${row.gasUsed}  gasPrice=${row.effectiveGasPriceGwei} gwei`
+        `  OK  hash=${row.txHash}  nonce=${row.nonce}  block=${row.blockNumber}  latencySeconds=${row.latencySeconds}s  gasUsed=${row.gasUsed}  effectiveGasPrice=${row.effectiveGasPrice} gwei`
       );
     } catch (error) {
       row.errorMessage = String(error?.shortMessage || error?.reason || error?.message || error);
@@ -404,7 +437,7 @@ async function main() {
 
     if (i < NUM_TX) {
       const delaySec = randomDelaySeconds();
-      rows[rows.length - 1].delayBeforeNextTxSec = round(delaySec);
+      rows[rows.length - 1].delayBeforeNextTx = round(delaySec);
       persist();
       console.log(`  nghi ${delaySec.toFixed(1)}s truoc tx tiep theo...\n`);
       await sleep(delaySec * 1000);
@@ -413,7 +446,7 @@ async function main() {
 
   // ---------- Thong ke cuoi (Output C) ----------
   const successRows = rows.filter((r) => r.status === "success");
-  const totalStats = computeStats(successRows.map((r) => r.totalLatencySeconds));
+  const totalStats = computeStats(successRows.map((r) => r.latencySeconds));
   const submissionStats = computeStats(successRows.map((r) => r.submissionLatencySeconds));
   const confirmationStats = computeStats(successRows.map((r) => r.confirmationLatencySeconds));
 
@@ -427,6 +460,37 @@ async function main() {
   meta.confirmationLatencyStatsSeconds = confirmationStats;
   meta.sampleQuality = quality;
   persist();
+
+  // ---------- Recompute doc lap tu CSV vua ghi (khong dung so da tinh tren) ----------
+  const csvRows = readCsv(csvPath);
+  const csvSuccess = csvRows.filter((r) => r.status === "success");
+  const csvLatencies = csvSuccess.map((r) => Number(r.latencySeconds)).filter(Number.isFinite);
+  const recomputedStats = computeStats(csvLatencies);
+  const statsMatchLiveComputation = JSON.stringify(recomputedStats) === JSON.stringify(totalStats);
+
+  const statsPath = path.join(outDir, "sepolia-latency-stats.json");
+  fs.writeFileSync(
+    statsPath,
+    JSON.stringify(
+      {
+        recomputedFrom: csvPath,
+        recomputedAtIso: new Date().toISOString(),
+        n: csvRows.length,
+        successfulSamples: csvSuccess.length,
+        failedSamples: csvRows.length - csvSuccess.length,
+        latencySecondsStats: recomputedStats,
+        submissionLatencySecondsStats: submissionStats,
+        confirmationLatencySecondsStats: confirmationStats,
+        matchesLiveInMemoryComputation: statsMatchLiveComputation,
+        sampleQuality: quality,
+      },
+      null,
+      2
+    )
+  );
+  console.log("\n=== Recompute doc lap tu CSV ===");
+  console.log("Khop voi so tinh truc tiep trong phien chay:", statsMatchLiveComputation);
+  console.log("Wrote:", statsPath);
 
   console.log("\n=== KET QUA (Output C - totalLatencySeconds) ===");
   console.log(`n=${totalStats.n}  mean=${totalStats.mean}  median=${totalStats.median}  sd=${totalStats.sd}`);
