@@ -1,0 +1,514 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Sequence - DeliveryContract" id="seqDiagram1">
+    <mxGraphModel dx="1406" dy="780" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1460" pageHeight="2679" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n101" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="192" width="1400" x="20" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="n102" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="314" width="1400" x="20" y="327" as="geometry" />
+        </mxCell>
+        <mxCell id="n103" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="1627" width="1400" x="20" y="631" as="geometry" />
+        </mxCell>
+        <mxCell id="n104" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="391" width="1400" x="20" y="2248" as="geometry" />
+        </mxCell>
+        <mxCell id="n105" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fontSize=12;" value="LUᳮNG CHÍNH – Escrow phí vận chuyển chặng cuối" vertex="1">
+          <mxGeometry height="30" width="1400" x="20" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n106" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fontSize=12;" value="1. Tạo đơn &amp; khóa phí ship" vertex="1">
+          <mxGeometry height="30" width="1400" x="20" y="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n107" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fontSize=12;" value="2. Điều phối shipper" vertex="1">
+          <mxGeometry height="30" width="1400" x="20" y="337" as="geometry" />
+        </mxCell>
+        <mxCell id="n108" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fontSize=12;" value="3. Giao hàng &amp; xác nhận" vertex="1">
+          <mxGeometry height="30" width="1400" x="20" y="641" as="geometry" />
+        </mxCell>
+        <mxCell id="n109" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontSize=11;spacingLeft=58;spacingTop=4;" value="" vertex="1">
+          <mxGeometry height="150" width="840" x="90" y="1371" as="geometry" />
+        </mxCell>
+        <mxCell id="n110" parent="1" style="shape=note;whiteSpace=wrap;html=1;fontStyle=1;fontSize=11;align=center;verticalAlign=middle;size=8;" value="par" vertex="1">
+          <mxGeometry height="22" width="46" x="90" y="1371" as="geometry" />
+        </mxCell>
+        <mxCell id="n111" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="[Nộp bằng chứng độc lập]" vertex="1">
+          <mxGeometry height="26" width="780" x="145" y="1373" as="geometry" />
+        </mxCell>
+        <mxCell id="n112" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="1446" as="sourcePoint" />
+            <mxPoint x="930" y="1446" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n113" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="and" vertex="1">
+          <mxGeometry height="20" width="824" x="98" y="1448" as="geometry" />
+        </mxCell>
+        <mxCell id="n114" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontSize=11;spacingLeft=58;spacingTop=4;" value="" vertex="1">
+          <mxGeometry height="262" width="840" x="90" y="1646" as="geometry" />
+        </mxCell>
+        <mxCell id="n115" parent="1" style="shape=note;whiteSpace=wrap;html=1;fontStyle=1;fontSize=11;align=center;verticalAlign=middle;size=8;" value="alt" vertex="1">
+          <mxGeometry height="22" width="46" x="90" y="1646" as="geometry" />
+        </mxCell>
+        <mxCell id="n116" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="[favorBuyer = true]" vertex="1">
+          <mxGeometry height="26" width="780" x="145" y="1648" as="geometry" />
+        </mxCell>
+        <mxCell id="n117" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="1777" as="sourcePoint" />
+            <mxPoint x="930" y="1777" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n118" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="[favorBuyer = false]" vertex="1">
+          <mxGeometry height="20" width="824" x="98" y="1779" as="geometry" />
+        </mxCell>
+        <mxCell id="n119" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontSize=11;spacingLeft=58;spacingTop=4;" value="" vertex="1">
+          <mxGeometry height="642" width="1100" x="90" y="1571" as="geometry" />
+        </mxCell>
+        <mxCell id="n120" parent="1" style="shape=note;whiteSpace=wrap;html=1;fontStyle=1;fontSize=11;align=center;verticalAlign=middle;size=8;" value="alt" vertex="1">
+          <mxGeometry height="22" width="46" x="90" y="1571" as="geometry" />
+        </mxCell>
+        <mxCell id="n121" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="[Admin phân xử trước 72h]" vertex="1">
+          <mxGeometry height="26" width="1040" x="145" y="1573" as="geometry" />
+        </mxCell>
+        <mxCell id="n122" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="2000" as="sourcePoint" />
+            <mxPoint x="1190" y="2000" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n123" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="[Hết hạn 72h, Admin không xử lý]" vertex="1">
+          <mxGeometry height="20" width="1084" x="98" y="2002" as="geometry" />
+        </mxCell>
+        <mxCell id="n124" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontSize=11;spacingLeft=58;spacingTop=4;" value="" vertex="1">
+          <mxGeometry height="1411" width="1100" x="90" y="822" as="geometry" />
+        </mxCell>
+        <mxCell id="n125" parent="1" style="shape=note;whiteSpace=wrap;html=1;fontStyle=1;fontSize=11;align=center;verticalAlign=middle;size=8;" value="alt" vertex="1">
+          <mxGeometry height="22" width="46" x="90" y="822" as="geometry" />
+        </mxCell>
+        <mxCell id="n126" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="[Buyer xác nhận trong 48h (happy path)]" vertex="1">
+          <mxGeometry height="26" width="1040" x="145" y="824" as="geometry" />
+        </mxCell>
+        <mxCell id="n127" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="1021" as="sourcePoint" />
+            <mxPoint x="1190" y="1021" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n128" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="[Hết hạn 48h, Buyer không phản hồi]" vertex="1">
+          <mxGeometry height="20" width="1084" x="98" y="1023" as="geometry" />
+        </mxCell>
+        <mxCell id="n129" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="1210" as="sourcePoint" />
+            <mxPoint x="1190" y="1210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n130" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="[Buyer hoặc Shipper mở tranh chấp (trong 48h)]" vertex="1">
+          <mxGeometry height="20" width="1084" x="98" y="1212" as="geometry" />
+        </mxCell>
+        <mxCell id="n131" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fontSize=12;" value="4. Rút tiền (Pull-payment pattern)" vertex="1">
+          <mxGeometry height="30" width="1400" x="20" y="2258" as="geometry" />
+        </mxCell>
+        <mxCell id="n132" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;fontSize=11;spacingLeft=58;spacingTop=4;" value="" vertex="1">
+          <mxGeometry height="215" width="1100" x="90" y="2303" as="geometry" />
+        </mxCell>
+        <mxCell id="n133" parent="1" style="shape=note;whiteSpace=wrap;html=1;fontStyle=1;fontSize=11;align=center;verticalAlign=middle;size=8;" value="par" vertex="1">
+          <mxGeometry height="22" width="46" x="90" y="2303" as="geometry" />
+        </mxCell>
+        <mxCell id="n134" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="2378" as="sourcePoint" />
+            <mxPoint x="1190" y="2378" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n135" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="and" vertex="1">
+          <mxGeometry height="20" width="1084" x="98" y="2380" as="geometry" />
+        </mxCell>
+        <mxCell id="n136" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="2443" as="sourcePoint" />
+            <mxPoint x="1190" y="2443" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n137" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=2;" value="and" vertex="1">
+          <mxGeometry height="20" width="1084" x="98" y="2445" as="geometry" />
+        </mxCell>
+        <mxCell id="n138" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="90" as="sourcePoint" />
+            <mxPoint x="120" y="2659" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n139" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="90" as="sourcePoint" />
+            <mxPoint x="380" y="2659" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n140" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="90" as="sourcePoint" />
+            <mxPoint x="640" y="2659" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n141" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="90" as="sourcePoint" />
+            <mxPoint x="900" y="2659" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n142" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="90" as="sourcePoint" />
+            <mxPoint x="1160" y="2659" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n143" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(1) createOrder(seller, metadataURI) + gửi ETH">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="200" as="sourcePoint" />
+            <mxPoint x="900" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n144" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(2) Chốt platformFee, tạo Order (status = CREATED)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="240" />
+              <mxPoint x="970" y="266" />
+            </Array>
+            <mxPoint x="900" y="240" as="sourcePoint" />
+            <mxPoint x="900" y="266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n145" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(3) emit OrderCreated">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="282" as="sourcePoint" />
+            <mxPoint x="120" y="282" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n146" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(4) assignShipper(orderId, shipper)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="380" y="382" as="sourcePoint" />
+            <mxPoint x="900" y="382" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n147" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(5) status = ASSIGNED">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="422" />
+              <mxPoint x="970" y="448" />
+            </Array>
+            <mxPoint x="900" y="422" as="sourcePoint" />
+            <mxPoint x="900" y="448" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n148" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(6) emit ShipperAssigned">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="464" as="sourcePoint" />
+            <mxPoint x="380" y="464" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n149" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(7) acceptAssignment(orderId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="504" as="sourcePoint" />
+            <mxPoint x="900" y="504" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n150" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(8) status = IN_TRANSIT, ghi pickupTime">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="544" />
+              <mxPoint x="970" y="570" />
+            </Array>
+            <mxPoint x="900" y="544" as="sourcePoint" />
+            <mxPoint x="900" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n151" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(9) emit StatusUpdated(IN_TRANSIT)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="586" as="sourcePoint" />
+            <mxPoint x="640" y="586" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n152" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(10) markDelivered(orderId, proofHash)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="686" as="sourcePoint" />
+            <mxPoint x="900" y="686" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n153" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(11) status = DELIVERED&#xa;confirmationDeadline = now + 48h">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="726" />
+              <mxPoint x="970" y="766" />
+            </Array>
+            <mxPoint x="900" y="726" as="sourcePoint" />
+            <mxPoint x="900" y="766" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n154" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(12) emit DeliveryMarked">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="782" as="sourcePoint" />
+            <mxPoint x="640" y="782" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n155" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(13) confirmDelivery(orderId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="857" as="sourcePoint" />
+            <mxPoint x="900" y="857" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n156" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(14) status = COMPLETED">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="897" />
+              <mxPoint x="970" y="923" />
+            </Array>
+            <mxPoint x="900" y="897" as="sourcePoint" />
+            <mxPoint x="900" y="923" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n157" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(15) pendingWithdrawals[shipper] += amount">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="939" />
+              <mxPoint x="970" y="965" />
+            </Array>
+            <mxPoint x="900" y="939" as="sourcePoint" />
+            <mxPoint x="900" y="965" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n158" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(16) emit PaymentReleased">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="981" as="sourcePoint" />
+            <mxPoint x="120" y="981" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n159" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(17) claimTimeout(orderId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="1046" as="sourcePoint" />
+            <mxPoint x="900" y="1046" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n160" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(18) status = COMPLETED (auto-release)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="1086" />
+              <mxPoint x="970" y="1112" />
+            </Array>
+            <mxPoint x="900" y="1086" as="sourcePoint" />
+            <mxPoint x="900" y="1112" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n161" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(19) pendingWithdrawals[shipper] += amount">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="1128" />
+              <mxPoint x="970" y="1154" />
+            </Array>
+            <mxPoint x="900" y="1128" as="sourcePoint" />
+            <mxPoint x="900" y="1154" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n162" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(20) emit TimeoutCompleted">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="1170" as="sourcePoint" />
+            <mxPoint x="640" y="1170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n163" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(21) raiseDispute(orderId, reason) + đặt cọc 10%">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="1235" as="sourcePoint" />
+            <mxPoint x="900" y="1235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n164" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(22) status = DISPUTED&#xa;disputeDeadline = now + 72h">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="1275" />
+              <mxPoint x="970" y="1315" />
+            </Array>
+            <mxPoint x="900" y="1275" as="sourcePoint" />
+            <mxPoint x="900" y="1315" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n165" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(23) emit DisputeRaised">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="1331" as="sourcePoint" />
+            <mxPoint x="120" y="1331" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n166" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(24) submitEvidence(orderId, buyerEvidenceHash)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="1406" as="sourcePoint" />
+            <mxPoint x="900" y="1406" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n167" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(25) submitEvidence(orderId, shipperEvidenceHash)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="1471" as="sourcePoint" />
+            <mxPoint x="900" y="1471" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n168" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(26) emit EvidenceSubmitted (x2)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="1531" as="sourcePoint" />
+            <mxPoint x="1160" y="1531" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n169" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(27) resolveDispute(orderId, favorBuyer)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="1606" as="sourcePoint" />
+            <mxPoint x="900" y="1606" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n170" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(28) status = CANCELLED&#xa;pendingWithdrawals[buyer] += amount">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="1681" />
+              <mxPoint x="970" y="1721" />
+            </Array>
+            <mxPoint x="900" y="1681" as="sourcePoint" />
+            <mxPoint x="900" y="1721" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n171" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(29) emit PaymentRefunded">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="1737" as="sourcePoint" />
+            <mxPoint x="120" y="1737" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n172" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(30) status = COMPLETED&#xa;pendingWithdrawals[shipper] += amount">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="1802" />
+              <mxPoint x="970" y="1842" />
+            </Array>
+            <mxPoint x="900" y="1802" as="sourcePoint" />
+            <mxPoint x="900" y="1842" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n173" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(31) emit PaymentReleased">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="1858" as="sourcePoint" />
+            <mxPoint x="640" y="1858" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n174" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(32) Hoàn/tịch thu dispute bond theo bên thắng">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="1918" />
+              <mxPoint x="970" y="1944" />
+            </Array>
+            <mxPoint x="900" y="1918" as="sourcePoint" />
+            <mxPoint x="900" y="1944" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n175" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(33) emit DisputeResolved, DisputeBondSettled">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="1960" as="sourcePoint" />
+            <mxPoint x="1160" y="1960" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n176" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(34) claimDisputeTimeout(orderId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="2025" as="sourcePoint" />
+            <mxPoint x="900" y="2025" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n177" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(35) status = SPLIT&#xa;chia đôi amount cho buyer &amp; shipper">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="2065" />
+              <mxPoint x="970" y="2105" />
+            </Array>
+            <mxPoint x="900" y="2065" as="sourcePoint" />
+            <mxPoint x="900" y="2105" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n178" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(36) hoàn dispute bond cho ngưới mở tranh chấp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="2121" />
+              <mxPoint x="970" y="2147" />
+            </Array>
+            <mxPoint x="900" y="2121" as="sourcePoint" />
+            <mxPoint x="900" y="2147" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n179" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(37) emit DisputeTimeoutSplit">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="2163" as="sourcePoint" />
+            <mxPoint x="640" y="2163" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n180" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(38) withdraw()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="2338" as="sourcePoint" />
+            <mxPoint x="900" y="2338" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n181" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(39) withdraw()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="2403" as="sourcePoint" />
+            <mxPoint x="900" y="2403" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n182" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;" value="(40) withdraw()">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="2468" as="sourcePoint" />
+            <mxPoint x="900" y="2468" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n183" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;rounded=0;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;curved=0;" value="(41) amount = pendingWithdrawals[msg.sender]&#xa;pendingWithdrawals[msg.sender] = 0">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="2528" />
+              <mxPoint x="970" y="2568" />
+            </Array>
+            <mxPoint x="900" y="2528" as="sourcePoint" />
+            <mxPoint x="900" y="2568" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n184" edge="1" parent="1" style="endArrow=open;html=1;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;dashed=1;" value="(42) transfer ETH (nonReentrant)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="2584" as="sourcePoint" />
+            <mxPoint x="120" y="2584" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="n185" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;" value="Buyer&#xa;(Nguới mua)" vertex="1">
+          <mxGeometry height="50" width="160" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n186" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;" value="Buyer&#xa;(Nguới mua)" vertex="1">
+          <mxGeometry height="50" width="160" x="40" y="2659" as="geometry" />
+        </mxCell>
+        <mxCell id="n187" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;" value="Seller&#xa;(Nguới bán)" vertex="1">
+          <mxGeometry height="50" width="160" x="300" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n188" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;" value="Seller&#xa;(Nguới bán)" vertex="1">
+          <mxGeometry height="50" width="160" x="300" y="2659" as="geometry" />
+        </mxCell>
+        <mxCell id="n189" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;" value="Shipper&#xa;(Nguới vận chuyển)" vertex="1">
+          <mxGeometry height="50" width="160" x="560" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n190" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;" value="Shipper&#xa;(Nguới vận chuyển)" vertex="1">
+          <mxGeometry height="50" width="160" x="560" y="2659" as="geometry" />
+        </mxCell>
+        <mxCell id="n191" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;" value="DeliveryContract&#xa;(Smart Contract)" vertex="1">
+          <mxGeometry height="50" width="160" x="820" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n192" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;" value="DeliveryContract&#xa;(Smart Contract)" vertex="1">
+          <mxGeometry height="50" width="160" x="820" y="2659" as="geometry" />
+        </mxCell>
+        <mxCell id="n193" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;" value="Owner / Admin" vertex="1">
+          <mxGeometry height="50" width="160" x="1080" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="n194" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;" value="Owner / Admin" vertex="1">
+          <mxGeometry height="50" width="160" x="1080" y="2659" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

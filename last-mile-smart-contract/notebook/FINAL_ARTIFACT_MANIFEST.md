@@ -37,6 +37,8 @@ This finding drives the **FAIL** verdict on the secrets-scan checklist item belo
 
 **Repository state caveat:** the git history only goes up to the freeze commit. Everything produced by TASK 1–4 and RQ3 (`test/BaselineEquivalence_test.js`, `gas-final.json/csv`, `notebook/latency/sepolia-30-controlled/`, `scripts/rq3-reconstruct.js`, `notebook/rq3/`, plus edits to `scripts/measure-gas.js` and `scripts/measure-sepolia-latency.js`) exists only in the **working tree**, not yet committed. The contract sources themselves are unaffected (confirmed clean diff above), but if a "final artifact-complete" commit/tag is wanted for the paper, that is a separate, not-yet-taken step.
 
+**Update, 17/09/2026 (still uncommitted, per explicit instruction this session not to touch git):** `git status` now additionally shows modified `README.md`, `scripts/measure-sepolia-latency.js`, and all 5 files under `notebook/latency/sepolia-30-controlled/` (the latter is the dataset-changed-after-freeze issue in §7), plus untracked `docs/architecture-diagram.drawio` and 3 new `docs/images/*.png`. This session also regenerated (in place, uncommitted) `notebook/coverage/coverage.json`, `notebook/slither/slither-main-report.json` / `slither-full-report.json`, and re-executed `Last_Mile_Project_Report.ipynb`, plus edited `.env.example` to remove the plaintext secret from the working copy (see §9). None of this was committed.
+
 ## 2. Toolchain versions
 
 | | |
@@ -59,16 +61,16 @@ This finding drives the **FAIL** verdict on the secrets-scan checklist item belo
 | — of which `test/BaselineEquivalence_test.js` | 10 (EQ01–EQ10, TASK 1 deliverable) |
 | Coverage (authoritative, from `FREEZE_SNAPSHOT.md`, produced during the Final Protocol Audit) | Statements 100% · Branches 95.71% · Functions 100% · Lines 100% |
 
-**Known documentation gap (not re-run, per instruction not to re-run experiments):** `notebook/coverage/coverage-results.md` and `notebook/coverage/coverage.json` are stale — they describe an earlier state (47 passing, 92.86% branches, dated 28/08/2026 pre-branch-gap-closing) and were never regenerated after the 3 branch-coverage tests (TC33b/TC38b/TC23b) were added. `FREEZE_SNAPSHOT.md`'s 95.71%/100%/100%/100% figures are the correct, current, authoritative ones (produced by the same audit that froze the protocol); the notebook file should be regenerated via `npm run coverage` before manuscript submission if the exact machine-readable coverage.json is needed, but that is a coverage re-run and is out of scope for this task.
+**Documentation gap — RESOLVED 17/09/2026:** `notebook/coverage/coverage-results.md` and `notebook/coverage/coverage.json` were regenerated this session via `npm run coverage` on the frozen-final contract (60 passing) and now read 100% statements / 95.71% branches (134/140) / 100% functions / 100% lines — matching `FREEZE_SNAPSHOT.md` exactly. `notebook/tests/test-results.md`, `notebook/gas/gas-report.md`, `notebook/slither/analysis.md` and `notebook/README.md` were also regenerated/updated this session (local test/coverage/gas/Slither re-runs only — no Sepolia transactions were sent). `Last_Mile_Project_Report.ipynb` was re-executed (`Run All`) this session so its computed cells reflect current data; its hand-written markdown summary tables were manually updated to match.
 
 ## 4. Static security analysis (Slither)
 
-Source: `notebook/slither/analysis.md`, `slither-main-report.json`, `slither-full-report.json`.
+Source: `notebook/slither/analysis.md`, `slither-main-report.json`, `slither-full-report.json`. Re-run this session (`slither 0.11.6`, `--compile-force-framework hardhat`) — the previous JSON reports (14/08/2026) predated the dispute-bond/Pausable/MAX_PLATFORM_FEE patch and were missing the `raiseDispute` bond-check finding; now current.
 
 | Severity | Count | Class | Disposition |
 |---|---|---|---|
 | High | 0 | — | — |
-| Medium | 3 | `incorrect-equality` | False positive — enum-based finite state-machine comparisons (`inStatus`, `canClaimTimeout`, `canClaimDisputeTimeout`), not manipulable balance/value comparisons. Accepted, no code change. |
+| Medium | 4 | `incorrect-equality` | False positive — 3 enum-based finite state-machine comparisons (`inStatus`, `canClaimTimeout`, `canClaimDisputeTimeout`) plus 1 exact-bond-amount check (`msg.value == requiredBond` in `raiseDispute`, deterministic from `amount` computed in the same call, not an externally-driftable balance). Accepted, no code change. |
 | Low | 8 | `timestamp` | Accepted — dependencies are on 48h/72h windows; miner timestamp manipulation cannot meaningfully shift outcomes at this timescale. |
 | Informational | 1 | `low-level-calls` | Accepted — `withdraw()`'s `.call{value:}` follows pull-payment + checks-effects-interactions + `nonReentrant`; appropriate pattern. |
 
@@ -114,21 +116,23 @@ Reproduce: `npx hardhat run scripts/measure-gas.js` (local Hardhat network, dete
 | Deployment record source | `ignition/deployments/final-sepolia-20260829/{deployed_addresses.json,journal.jsonl}` |
 | Source verification (Etherscan) | **Not verified — no verification record found in this repository.** `hardhat.config.js` has an `etherscan.apiKey.sepolia` slot configured but no evidence `npx hardhat verify` was ever run (no output, no notebook note, no screenshot). Open item, not blocking technical freeze, but the manuscript should not claim Etherscan-verified source unless this is done and evidenced. |
 
-**Latency statistics** (n=30, from `notebook/latency/sepolia-30-controlled/sepolia-latency-stats.json`, independently recomputed from raw CSV, `matchesLiveInMemoryComputation: true`):
+**⚠ Data provenance note (added 17/09/2026, not present in the original 29/08/2026 manifest):** the raw files below were **regenerated on 2026-09-16** (`recomputedAtIso` inside `sepolia-latency-stats.json`), i.e. a *second* independent 30-tx Sepolia run was executed after this manifest's original freeze date, overwriting the dataset the 29/08/2026 version of this manifest cited. `git diff` confirms different block numbers (~11,717,xxx now vs ~11,586,xxx originally, consistent with ~18 days later) and different per-sample latencies. This breaks the "one frozen measurement" narrative implied by `FREEZE_SNAPSHOT.md` — **do not cite the old numbers below as still matching the files on disk; do not treat the numbers below as re-freezable either, since whoever/whatever produced this second run may run a third.** The table below reflects the CURRENT file contents as of this session; the original (29/08/2026) numbers were mean 13.696s / median 12.139s / SD 7.149s / min 3.636s / max 38.152s / p95 26.31s / outlier txNumber 5. Recommend deciding — before manuscript submission — which run is authoritative and locking `sepolia-30-controlled/` (e.g. read-only, or committed+tagged) so it cannot silently change again.
+
+**Latency statistics** (n=30, from `notebook/latency/sepolia-30-controlled/sepolia-latency-stats.json` as currently on disk, independently recomputed from raw CSV, `matchesLiveInMemoryComputation: true`):
 
 | Metric | Value |
 |---|---|
 | n / successful / failed | 30 / 30 / 0 |
-| mean / median / SD | 13.696s / 12.139s / 7.149s |
-| min / max | 3.636s / 38.152s |
-| p25 / p75 / p95 / IQR | 9.253s / 15.543s / 26.31s / 6.29s |
+| mean / median / SD | 12.046s / 10.718s / 7.203s |
+| min / max | 2.054s / 33.894s |
+| p25 / p75 / p95 / IQR | 6.932s / 14.171s / 26.84s / 7.239s |
 | Consecutive-block tx pairs | 0 / 29 |
 | Same-block tx pairs | 0 / 29 |
-| Samples within [8s,16s] block-interval band | 63.3% |
-| Outliers (\|x−mean\|>3·SD) | 1 (txNumber 5, 38.152s) |
-| Experiment span | 9,837.8s (~2.73h), expected midpoint ~9,570s |
+| Samples within [8s,16s] block-interval band | 50% (15/30) |
+| Outliers (\|x−mean\|>3·SD) | 1 (txNumber 9, 33.894s) |
+| Experiment span | 13,833.97s (~3.84h), expected midpoint ~9,570s |
 
-Raw files: `notebook/latency/sepolia-30-controlled/sepolia-latency-30.csv`, `sepolia-latency-30.json`, `sepolia-latency-stats.json` (final run); `sepolia-latency-test-2.csv/.json` (2-tx pilot, kept separate, not merged into the 30-run). Integrity re-verified this session prior to this manifest (mtimes consistent with single original write, 0 field-level mismatches CSV vs JSON).
+Raw files: `notebook/latency/sepolia-30-controlled/sepolia-latency-30.csv`, `sepolia-latency-30.json`, `sepolia-latency-stats.json` (current run, regenerated 2026-09-16 — see provenance note above); `sepolia-latency-test-2.csv/.json` (2-tx pilot, kept separate, not merged into the 30-run).
 
 Reproduce (pilot then final — **real Sepolia ETH cost, do not run casually**):
 ```
@@ -162,10 +166,10 @@ Reproduce: `npx hardhat run scripts/rq3-reconstruct.js` (no network flag — loc
 | `.env` tracked in git | Not tracked (`git ls-files` confirms absence) — correct |
 | `.gitignore` excludes `.env`, `.env.*`, keeps `.env.example` | Confirmed |
 | Mnemonic phrase references in tracked files | None found |
-| Hardcoded 64-hex private-key-shaped values in tracked source/docs | **FOUND — see CRITICAL section at top.** `.env.example` contains a real, working private key (verified offline to control the live deployer/buyer wallet) and a non-placeholder-looking Etherscan API key. Committed in `01c12885`. |
+| Hardcoded 64-hex private-key-shaped values in tracked source/docs | **Partially remediated 17/09/2026 (working tree only, not committed):** the real private key and Etherscan API key in `.env.example` were replaced with obvious placeholders (`0xYOUR_PRIVATE_KEY_HERE`, `YOUR_ETHERSCAN_API_KEY_HERE`) this session, per user instruction not to commit. **The secret is still present in git history** (commit `01c12885` onward) and in any clone/fork made before this edit — treat the wallet as compromised regardless; this file edit alone does not rotate the key or purge history. See CRITICAL section at top for the full remediation list (steps 1–5), none of which have been performed beyond step 3 (placeholder swap, uncommitted). |
 | Other 64-hex-char matches (tx hashes in latency CSV/JSON) | Reviewed — these are public Sepolia transaction hashes, not secrets; correctly excluded |
 
-**Result: FAIL**, solely due to the `.env.example` leak above. No other secret material found.
+**Result: STILL FAIL at the git-history/wallet level** — the working-tree file no longer displays the secret, but the key remains compromised (in history, and potentially reused by whatever process produced the 2026-09-16 Sepolia re-run in §7) until it is rotated and history is addressed. Do not consider this closed.
 
 ---
 
@@ -175,13 +179,14 @@ Reproduce: `npx hardhat run scripts/rq3-reconstruct.js` (no network flag — loc
 |---|---|
 | CODE FREEZE | **PASS** — `DeliveryContract.sol`/`DeliveryContractBaseline.sol` unchanged since commit `01c12885` (tag `deliveryescrow-final-protocol-v1`); bytecode fingerprint stable |
 | BASELINE FREEZE | **PASS** — 10/10 equivalence scenarios, one documented non-blocking difference |
-| TEST/SECURITY FREEZE | **PASS** — 60/60 tests passing (re-confirmed this session), coverage 100/95.71/100/100 (authoritative snapshot), Slither 0 High/Critical |
-| GAS FREEZE | **PASS** — controlled, non-averaged, reproducible benchmark, `gas-final.json/csv` present |
-| SEPOLIA/LATENCY FREEZE | **PASS** — n=30, 0 failures, 0 consecutive/same-block pairs, raw+stats files verified intact |
-| RQ3 FREEZE | **PASS** — deterministic reconstruction (2/2 runs identical), evidence-integrity MATCH/MISMATCH demonstrated, all facts classified |
+| TEST/SECURITY FREEZE | **PASS** — 60/60 tests passing (re-confirmed 17/09/2026), coverage 100/95.71/100/100 regenerated and matching (`coverage-results.md` no longer stale), Slither re-run (13 findings, 0 High/Critical) |
+| GAS FREEZE | **PASS** — controlled, non-averaged, reproducible benchmark re-run 17/09/2026, identical to `gas-final.json/csv` (unchanged, as expected — contract untouched) |
+| SEPOLIA/LATENCY FREEZE | **⚠ NOT a stable freeze — see §7 provenance note.** n=30, 0 failures both times, but the raw dataset was silently regenerated on 2026-09-16 with different numbers than the 29/08/2026 version this manifest originally cited. The experiment design still passes (0 consecutive/same-block pairs, clean data), but "frozen" no longer describes this artifact — it changed after being declared final. |
+| RQ3 FREEZE | **PASS** — deterministic reconstruction (2/2 runs identical), evidence-integrity MATCH/MISMATCH demonstrated, all facts classified (not re-run this session — local Hardhat only, no reason to expect drift, but not independently re-verified either) |
 
-All six technical gates PASS. However, the repository currently **FAILS** the secrets-scan check due to the leaked private key in `.env.example` (git history, commit `01c12885`). This does not invalidate any of the six technical results above — the experiments themselves are sound — but it is a live security exposure independent of the manuscript question.
+Five of six technical gates PASS cleanly; the Sepolia/latency gate is technically sound but not actually frozen (§7). The repository **still fails** the secrets-scan check at the git-history/wallet level — the working-tree placeholder swap (§9) is cosmetic until the key is rotated and history is addressed. Neither issue invalidates the underlying experiments, but both are open items a manuscript reviewer or auditor would flag.
 
-# TECHNICAL SYSTEM FINALIZED — SAFE TO UPDATE MANUSCRIPT
+# TECHNICAL RESULTS SOUND — TWO OPEN OPERATIONAL ITEMS BEFORE CALLING THIS "FINAL"
 
-(Content-wise. The `.env.example` secret leak above is a separate, urgent operational matter — recommend acting on it regardless of manuscript timing, since it exposes real Sepolia funds and controls the wallet documented as the contract owner throughout this study.)
+1. Rotate the leaked Sepolia key / Etherscan key and decide how to handle its git-history presence (see CRITICAL section).
+2. Decide which Sepolia latency dataset (29/08 or 16/09 numbers) is authoritative, and lock `notebook/latency/sepolia-30-controlled/` against further silent changes before citing it in a manuscript.

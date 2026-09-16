@@ -20,13 +20,15 @@ Thư mục này lưu kết quả kiểm thử, đo gas và phân tích tĩnh c�
 
 ## Môi trường đã kiểm tra
 
-- Ngày chạy: 14/08/2026
+- Ngày chạy: 17/09/2026 (đo lại trên contract frozen final — xem `FREEZE_SNAPSHOT.md` và `FINAL_ARTIFACT_MANIFEST.md`)
 - Slither: `0.11.6`
 - Solidity: `0.8.28`
 - EVM target: `paris`
 - Optimizer: bật, `200` lượt
-- Kết quả test: `35 passing`
-- Branch coverage: `108/116 (93.1%)`
+- Kết quả test: `60 passing` (50 test case `DeliveryContract_test.js` + 10 test case `BaselineEquivalence_test.js`)
+- Branch coverage: `134/140 (95.71%)`
+
+Lần đo trước (14/08/2026: 35 passing, 108/116 branch 93.1%) đo trên bản trước đợt vá dispute bond/Pausable/MAX_PLATFORM_FEE/SPLIT, giữ trong lịch sử các tệp Markdown để đối chiếu.
 
 ## Chạy lại thủ công trên Windows
 
