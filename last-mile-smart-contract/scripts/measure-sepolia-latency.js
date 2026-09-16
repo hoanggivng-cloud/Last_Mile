@@ -46,6 +46,7 @@ const SELLER_ADDRESS =
   process.env.SELLER_ADDRESS || "0x000000000000000000000000000000000000dead";
 const CONFIRMATIONS = Number(process.env.CONFIRMATIONS || 1);
 const TX_TIMEOUT_MS = Number(process.env.TX_TIMEOUT_MS || 300_000);
+const MAX_RPC_RETRIES = 3;
 // He so du phong khi uoc tinh balance toi thieu can co (gia gas co the dao
 // dong trong suot ~vai gio thi nghiem). Chi dung de CANH BAO/CHAN som,
 // khong anh huong den gas thuc te tra cho tung tx (do EIP-1559 tu dieu tiet).
@@ -57,6 +58,18 @@ if (!Number.isFinite(NUM_TX) || NUM_TX < 1) {
 if (!Number.isFinite(MIN_DELAY_SEC) || !Number.isFinite(MAX_DELAY_SEC) || MIN_DELAY_SEC < 0 || MAX_DELAY_SEC < MIN_DELAY_SEC) {
   throw new Error("MIN_DELAY_SEC/MAX_DELAY_SEC khong hop le (can 0 <= MIN <= MAX)");
 }
+
+const CSV_NUMBER_FIELDS = new Set([
+  "txNumber",
+  "nonce",
+  "blockNumber",
+  "effectiveGasPrice",
+  "confirmationsRequested",
+  "latencySeconds",
+  "submissionLatencySeconds",
+  "confirmationLatencySeconds",
+  "delayBeforeNextTx",
+]);
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -140,6 +153,7 @@ function writeCsv(filePath, rows) {
 // ke doc lap - dung lam buoc kiem chung "khong tin vao cung mot lan tinh".
 function readCsv(filePath) {
   const text = fs.readFileSync(filePath, "utf8").trim();
+  if (!text) return [];
   const lines = text.split("\n");
   const headers = lines[0].split(",");
   return lines.slice(1).map((line) => {
@@ -163,6 +177,197 @@ function readCsv(filePath) {
     headers.forEach((h, idx) => (row[h] = values[idx]));
     return row;
   });
+}
+
+function hydrateCsvRow(rawRow) {
+  return Object.fromEntries(
+    Object.entries(rawRow).map(([key, value]) => {
+      if (value === "") return [key, null];
+      if (CSV_NUMBER_FIELDS.has(key)) return [key, Number(value)];
+      return [key, value];
+    })
+  );
+}
+
+// Chi resume tu day success lien tuc TX 1..N. Cac dong failed o cuoi file
+// (vi du TX 14 bi RPC timeout) bi loai bo, de TX do duoc thu lai dung so thu tu.
+function loadResumeRows(filePath, targetSamples) {
+  const printResumeCheck = (successfulCount) => {
+    console.log("\n=== RESUME CHECK ===");
+    console.log("\nCSV:");
+    console.log(filePath);
+    console.log("\nSuccessful samples found:");
+    console.log(successfulCount);
+    console.log("\nNext transaction:");
+    console.log(
+      successfulCount < targetSamples
+        ? `${successfulCount + 1}/${targetSamples}`
+        : `none (${targetSamples}/${targetSamples} complete)`
+    );
+  };
+
+  if (!fs.existsSync(filePath)) {
+    printResumeCheck(0);
+    return [];
+  }
+
+  // Parse tren toan bo noi dung thay vi split(",") hoac split theo tung
+  // dong. Cach nay ho tro field duoc quote, dau phay, dau quote escaped
+  // ("") va ca ky tu xuong dong nam ben trong field duoc quote.
+  const text = fs.readFileSync(filePath, "utf8").replace(/^\uFEFF/, "");
+  const records = [];
+  let record = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let index = 0; index < text.length; index++) {
+    const character = text[index];
+
+    if (inQuotes) {
+      if (character === '"') {
+        if (text[index + 1] === '"') {
+          field += '"';
+          index++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += character;
+      }
+      continue;
+    }
+
+    if (character === '"') {
+      inQuotes = true;
+    } else if (character === ",") {
+      record.push(field);
+      field = "";
+    } else if (character === "\n" || character === "\r") {
+      record.push(field);
+      field = "";
+      if (record.some((value) => value !== "")) records.push(record);
+      record = [];
+      if (character === "\r" && text[index + 1] === "\n") index++;
+    } else {
+      field += character;
+    }
+  }
+
+  if (inQuotes) {
+    throw new Error("CSV resume co quoted field chua duoc dong");
+  }
+  if (field !== "" || record.length > 0) {
+    record.push(field);
+    if (record.some((value) => value !== "")) records.push(record);
+  }
+
+  if (records.length === 0) {
+    printResumeCheck(0);
+    return [];
+  }
+
+  const headers = records.shift().map((header) => header.trim());
+  const txNumberColumn = headers.indexOf("txNumber");
+  const statusColumn = headers.indexOf("status");
+  if (txNumberColumn === -1 || statusColumn === -1) {
+    throw new Error("CSV resume thieu cot txNumber hoac status");
+  }
+
+  const parsedRows = records.map((values) => {
+      const rawRow = {};
+      headers.forEach((header, index) => {
+        rawRow[header] = values[index] ?? "";
+      });
+      return hydrateCsvRow(rawRow);
+    });
+
+  // Khong tu dong gui lai mot TX da co hash nhung chua xac dinh duoc receipt.
+  // Can doi chieu hash do truoc de tranh duplicate transaction logic.
+  const unresolvedSentRow = parsedRows.find(
+    (row) =>
+      (row.status === "pending" || row.status === "incomplete") &&
+      typeof row.txHash === "string" &&
+      row.txHash.length > 0
+  );
+  if (unresolvedSentRow) {
+    throw new Error(
+      `TX ${unresolvedSentRow.txNumber} da co hash ${unresolvedSentRow.txHash} nhung chua hoan tat receipt; ` +
+        "khong resume tu dong de tranh duplicate transaction"
+    );
+  }
+
+  const successfulRows = parsedRows
+    .filter((row) => row.status === "success")
+    .filter(
+      (row) =>
+        Number.isInteger(row.txNumber) &&
+        row.txNumber >= 1 &&
+        row.txNumber <= targetSamples
+    )
+    .sort((left, right) => left.txNumber - right.txNumber);
+
+  // Chi lay day success lien tuc 1..N. Failed sample bi bo qua; duplicate
+  // success cung txNumber cung bi bo qua. Neu co success sau mot khoang
+  // trong, dung tai khoang trong de resume dung transaction con thieu.
+  const resumeRows = [];
+  let expectedTxNumber = 1;
+  for (const row of successfulRows) {
+    if (row.txNumber < expectedTxNumber) continue;
+    if (row.txNumber > expectedTxNumber) break;
+    resumeRows.push(row);
+    expectedTxNumber++;
+  }
+
+  printResumeCheck(resumeRows.length);
+  return resumeRows;
+}
+
+function errorText(error) {
+  return String(error?.shortMessage || error?.reason || error?.message || error);
+}
+
+function isTransientRpcError(error) {
+  const details = [];
+  let current = error;
+  for (let depth = 0; current && depth < 6; depth++) {
+    details.push(current.name, current.code, current.shortMessage, current.reason, current.message);
+    current = current.cause;
+  }
+  const message = details.filter(Boolean).join(" ").toLowerCase();
+  return [
+    "connecttimeouterror",
+    "connect timeout",
+    "timeout",
+    "timed out",
+    "network error",
+    "network_error",
+    "rpc unavailable",
+    "service unavailable",
+    "server_error",
+    "econnreset",
+    "econnrefused",
+    "etimedout",
+    "enetunreach",
+    "socket hang up",
+    "bad gateway",
+    "gateway timeout",
+    "502",
+    "503",
+    "504",
+  ].some((pattern) => message.includes(pattern));
+}
+
+async function retryTransientRpc(operation, label) {
+  for (let attempt = 1; attempt <= MAX_RPC_RETRIES + 1; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (!isTransientRpcError(error) || attempt > MAX_RPC_RETRIES) throw error;
+      console.log(`${label} attempt ${attempt} failed: ${errorText(error)}`);
+      console.log(`Retrying (${attempt}/${MAX_RPC_RETRIES})...`);
+    }
+  }
+  throw new Error(`${label} failed without result`);
 }
 
 function findDeployedAddress(chainId) {
@@ -235,6 +440,19 @@ async function main() {
   const network = await ethers.provider.getNetwork();
   const [buyer] = await ethers.getSigners();
 
+  // Xac dinh trang thai resume truoc khi tinh chi phi con lai. Buoc nay chi
+  // doc CSV; khong ghi lai hay "chuan hoa" du lieu experiment hien co.
+  const outDir = path.join(__dirname, "..", "notebook", "latency", "sepolia-30-controlled");
+  fs.mkdirSync(outDir, { recursive: true });
+  const suffix = NUM_TX === 30 ? "30" : `test-${NUM_TX}`;
+  const csvPath = path.join(outDir, `sepolia-latency-${suffix}.csv`);
+  const jsonPath = path.join(outDir, `sepolia-latency-${suffix}.json`);
+  const statsPath = path.join(outDir, "sepolia-latency-stats.json");
+  const rows = loadResumeRows(csvPath, NUM_TX);
+  const existingSuccessfulSamples = rows.length;
+  const startTxNumber = existingSuccessfulSamples + 1;
+  const remainingSamples = NUM_TX - existingSuccessfulSamples;
+
   const configuredAddress = process.env.LATENCY_CONTRACT_ADDRESS || process.env.CONTRACT_ADDRESS;
   const contractAddress = configuredAddress || findDeployedAddress(network.chainId.toString());
   if (!contractAddress) {
@@ -285,13 +503,13 @@ async function main() {
   const feeData = await ethers.provider.getFeeData();
   const planningGasPrice = (feeData.maxFeePerGas || feeData.gasPrice) * BigInt(BALANCE_SAFETY_MULTIPLIER);
   const estimatedCostPerTx = orderValueWei + estimatedGas * planningGasPrice;
-  const estimatedTotalCost = estimatedCostPerTx * BigInt(NUM_TX);
+  const estimatedTotalCost = estimatedCostPerTx * BigInt(remainingSamples);
 
   console.log("Uoc tinh gas / tx (estimateGas that):", estimatedGas.toString());
   console.log(
     "Uoc tinh chi phi toi thieu can co cho",
-    NUM_TX,
-    "tx (gia gas x" + BALANCE_SAFETY_MULTIPLIER + " du phong):",
+    remainingSamples,
+    "tx con lai (gia gas x" + BALANCE_SAFETY_MULTIPLIER + " du phong):",
     ethers.formatEther(estimatedTotalCost),
     "ETH"
   );
@@ -305,16 +523,18 @@ async function main() {
   }
   console.log("Balance check: DU (co du phong x" + BALANCE_SAFETY_MULTIPLIER + ")");
 
-  // ---------- Output dirs/filenames ----------
-  const outDir = path.join(__dirname, "..", "notebook", "latency", "sepolia-30-controlled");
-  fs.mkdirSync(outDir, { recursive: true });
-  const suffix = NUM_TX === 30 ? "30" : `test-${NUM_TX}`;
-  const csvPath = path.join(outDir, `sepolia-latency-${suffix}.csv`);
-  const jsonPath = path.join(outDir, `sepolia-latency-${suffix}.json`);
-
+  // ---------- Output metadata ----------
+  let originalStartedAtIso = null;
+  if (fs.existsSync(jsonPath)) {
+    try {
+      originalStartedAtIso = JSON.parse(fs.readFileSync(jsonPath, "utf8"))?.meta?.startedAtIso || null;
+    } catch (error) {
+      throw new Error(`Khong doc duoc JSON resume ${jsonPath}: ${errorText(error)}`);
+    }
+  }
   const meta = {
     experiment: "createOrder() transaction-confirmation latency, Sepolia",
-    startedAtIso: new Date().toISOString(),
+    startedAtIso: originalStartedAtIso || new Date().toISOString(),
     network: hre.network.name,
     chainId: network.chainId.toString(),
     contractAddress,
@@ -344,16 +564,53 @@ async function main() {
     },
   };
 
-  const rows = [];
+  for (const row of rows) {
+    if (String(row.chainId) !== network.chainId.toString()) {
+      throw new Error(`CSV resume thuoc chainId ${row.chainId}, khong phai ${network.chainId}`);
+    }
+    if (String(row.contractAddress).toLowerCase() !== contractAddress.toLowerCase()) {
+      throw new Error(`CSV resume thuoc contract ${row.contractAddress}, khong phai ${contractAddress}`);
+    }
+    if (String(row.buyer).toLowerCase() !== buyer.address.toLowerCase()) {
+      throw new Error(`CSV resume thuoc buyer ${row.buyer}, khong phai ${buyer.address}`);
+    }
+    if (String(row.seller).toLowerCase() !== SELLER_ADDRESS.toLowerCase()) {
+      throw new Error(`CSV resume thuoc seller ${row.seller}, khong phai ${SELLER_ADDRESS}`);
+    }
+    if (String(row.value) !== ORDER_VALUE_ETH) {
+      throw new Error(`CSV resume dung value ${row.value} ETH, khong phai ${ORDER_VALUE_ETH} ETH`);
+    }
+  }
+
   const persist = () => {
     writeCsv(csvPath, rows);
     fs.writeFileSync(jsonPath, JSON.stringify({ meta, rows }, null, 2));
   };
 
-  console.log("\n=== Bat dau do latency:", NUM_TX, "giao dich, delay ngau nhien [" + MIN_DELAY_SEC + "s," + MAX_DELAY_SEC + "s] ===\n");
+  console.log("\n==============================");
+  console.log("LATENCY EXPERIMENT STATUS");
+  console.log("==============================");
+  console.log("\nNetwork:");
+  console.log(`${hre.network.name} (chainId ${network.chainId})`);
+  console.log("\nContract:");
+  console.log(contractAddress);
+  console.log("\nTarget samples:");
+  console.log(NUM_TX);
+  console.log("\nExisting samples:");
+  console.log(`${existingSuccessfulSamples}/${NUM_TX}`);
+  console.log("\nResume point:");
+  console.log(startTxNumber <= NUM_TX ? `TX ${startTxNumber}` : "Already complete");
 
-  for (let i = 1; i <= NUM_TX; i++) {
-    console.log(`--- TX ${i}/${NUM_TX} ---`);
+  if (existingSuccessfulSamples > 0) {
+    console.log("\n=== RESUME MODE ===");
+    console.log(`Existing successful samples: ${existingSuccessfulSamples}/${NUM_TX}`);
+    if (startTxNumber <= NUM_TX) {
+      console.log(`Continue from TX ${startTxNumber}/${NUM_TX}`);
+    }
+  }
+
+  for (let i = startTxNumber; i <= NUM_TX; i++) {
+    console.log(`\n--- TX ${i}/${NUM_TX} ---`);
     const metadataId = `sepolia-latency-${suffix}-seq${i}-${Date.now()}`;
 
     // Ten field khop chinh xac yeu cau TASK 4: txNumber, txHash, nonce,
@@ -386,24 +643,52 @@ async function main() {
       errorMessage: null,
     };
 
-    const t0Ns = process.hrtime.bigint();
-    row.submittedAt = new Date().toISOString();
+    let t0Ns;
+    let t1Ns;
+    let tx = null;
+    let receipt = null;
 
     try {
-      const nonce = await ethers.provider.getTransactionCount(buyer.address, "pending");
-      row.nonce = nonce;
+      for (let attempt = 1; attempt <= MAX_RPC_RETRIES + 1; attempt++) {
+        try {
+          // Neu da co hash, lan retry chi cho lai receipt cua cung transaction;
+          // tuyet doi khong goi createOrder() lan nua.
+          if (!tx) {
+            t0Ns = process.hrtime.bigint();
+            row.submittedAt = new Date().toISOString();
 
-      const tx = await contract.createOrder(SELLER_ADDRESS, metadataId, {
-        value: orderValueWei,
-        nonce,
-      });
+            if (row.nonce === null) {
+              row.nonce = await ethers.provider.getTransactionCount(buyer.address, "pending");
+            }
 
-      const t1Ns = process.hrtime.bigint();
-      row.txHash = tx.hash;
-      row.rpcAckAt = new Date().toISOString();
-      row.submissionLatencySeconds = round(Number(t1Ns - t0Ns) / 1e9);
+            tx = await contract.createOrder(SELLER_ADDRESS, metadataId, {
+              value: orderValueWei,
+              nonce: row.nonce,
+            });
 
-      const receipt = await withTimeout(tx.wait(CONFIRMATIONS), TX_TIMEOUT_MS, `tx ${i} confirmation`);
+            t1Ns = process.hrtime.bigint();
+            row.txHash = tx.hash;
+            row.rpcAckAt = new Date().toISOString();
+            row.submissionLatencySeconds = round(Number(t1Ns - t0Ns) / 1e9);
+          }
+
+          receipt = await withTimeout(tx.wait(CONFIRMATIONS), TX_TIMEOUT_MS, `tx ${i} confirmation`);
+          console.log(`Attempt ${attempt} successful`);
+          break;
+        } catch (error) {
+          const message = errorText(error);
+          if (!isTransientRpcError(error) || attempt > MAX_RPC_RETRIES) throw error;
+
+          console.log(`Attempt ${attempt} failed: ${message}`);
+          console.log(`Retrying (${attempt}/${MAX_RPC_RETRIES})...`);
+
+          // Chua nhan hash: cho phep gui lai cung TX number va nonce. Da nhan
+          // hash: giu nguyen tx de lan lap sau chi goi tx.wait() lai.
+          if (!row.txHash) tx = null;
+        }
+      }
+
+      if (!receipt) throw new Error(`Khong nhan duoc receipt cho TX ${i}`);
 
       const t2Ns = process.hrtime.bigint();
       row.receiptAt = new Date().toISOString();
@@ -412,24 +697,48 @@ async function main() {
       row.effectiveGasPrice = round(Number(ethers.formatUnits(receipt.gasPrice ?? 0n, "gwei")), 6);
       row.status = receipt.status === 1 ? "success" : "reverted";
 
-      const block = await ethers.provider.getBlock(receipt.blockNumber);
-      row.blockTimestamp = block ? new Date(Number(block.timestamp) * 1000).toISOString() : null;
-
       row.latencySeconds = round(Number(t2Ns - t0Ns) / 1e9);
       row.confirmationLatencySeconds = round(Number(t2Ns - t1Ns) / 1e9);
 
-      const onChainCount = await contract.totalOrders();
+      if (row.status !== "success") {
+        throw new Error(`TX ${i} reverted in block ${receipt.blockNumber}`);
+      }
+
+      const block = await retryTransientRpc(
+        () => ethers.provider.getBlock(receipt.blockNumber),
+        `tx ${i} getBlock`
+      );
+      row.blockTimestamp = block ? new Date(Number(block.timestamp) * 1000).toISOString() : null;
+
+      const onChainCount = await retryTransientRpc(() => contract.totalOrders(), `tx ${i} totalOrders`);
       row.onChainOrderId = onChainCount.toString();
 
-      console.log(
-        `  OK  hash=${row.txHash}  nonce=${row.nonce}  block=${row.blockNumber}  latencySeconds=${row.latencySeconds}s  gasUsed=${row.gasUsed}  effectiveGasPrice=${row.effectiveGasPrice} gwei`
-      );
+      console.log("\nStatus:");
+      console.log(row.status.toUpperCase());
+      console.log("\nHash:");
+      console.log(row.txHash);
+      console.log("\nBlock:");
+      console.log(row.blockNumber);
+      console.log("\nGas:");
+      console.log(row.gasUsed);
+      console.log("\nLatency:");
+      console.log(`${row.latencySeconds} seconds`);
+      console.log("\nProgress:");
+      console.log(`${i}/${NUM_TX} completed`);
     } catch (error) {
-      row.errorMessage = String(error?.shortMessage || error?.reason || error?.message || error);
-      console.error(`  FAIL  tx ${i}/${NUM_TX}: ${row.errorMessage}`);
-      // KHONG bo qua trong im lang: van ghi day du row (status="failed",
-      // errorMessage khong null) roi luu ngay, sau do TIEP TUC sang tx tiep
-      // theo thay vi dung toan bo thi nghiem vi 1 loi tam thoi.
+      // Neu chua nhan duoc hash thi chua co bang chung transaction da duoc
+      // gui: khong tao row failed va dung de lan sau van resume dung TX nay.
+      if (!row.txHash) {
+        console.error(`TX ${i}/${NUM_TX} stopped before transaction hash: ${errorText(error)}`);
+        throw error;
+      }
+
+      row.errorMessage = errorText(error);
+      if (row.status === "failed") row.status = receipt ? "incomplete" : "pending";
+      rows.push(row);
+      persist();
+      console.error(`TX ${i}/${NUM_TX} stopped with status=${row.status}: ${row.errorMessage}`);
+      throw error;
     }
 
     rows.push(row);
@@ -468,7 +777,6 @@ async function main() {
   const recomputedStats = computeStats(csvLatencies);
   const statsMatchLiveComputation = JSON.stringify(recomputedStats) === JSON.stringify(totalStats);
 
-  const statsPath = path.join(outDir, "sepolia-latency-stats.json");
   fs.writeFileSync(
     statsPath,
     JSON.stringify(
@@ -488,21 +796,39 @@ async function main() {
       2
     )
   );
-  console.log("\n=== Recompute doc lap tu CSV ===");
-  console.log("Khop voi so tinh truc tiep trong phien chay:", statsMatchLiveComputation);
-  console.log("Wrote:", statsPath);
+  const projectDir = path.join(__dirname, "..");
+  const displayPath = (filePath) => path.relative(projectDir, filePath).replace(/\\/g, "/");
 
-  console.log("\n=== KET QUA (Output C - totalLatencySeconds) ===");
-  console.log(`n=${totalStats.n}  mean=${totalStats.mean}  median=${totalStats.median}  sd=${totalStats.sd}`);
-  console.log(`min=${totalStats.min}  max=${totalStats.max}  p25=${totalStats.p25}  p75=${totalStats.p75}  p95=${totalStats.p95}  iqr=${totalStats.iqr}`);
-  console.log("\n=== Output D - kiem tra chat luong mau ===");
-  console.log("Cap tx roi vao block LIEN TIEP:", quality.txPairsInConsecutiveBlocks, "/", quality.blockGapsBetweenConsecutiveTx.length);
-  console.log("Cap tx roi vao CUNG mot block:", quality.txPairsInSameBlock, "/", quality.blockGapsBetweenConsecutiveTx.length);
-  console.log("Mau nam trong [8s,16s] quanh block interval Sepolia:", quality.samplesNearSepoliaBlockIntervalPct + "%");
-  console.log("Outliers (|x-mean|>3*SD):", quality.outliers.length);
-  console.log("Thoi gian thuc te trai qua:", quality.actualExperimentSpanSeconds, "s (ky vong ~", quality.expectedExperimentSpanMidpointSeconds, "s)");
-  console.log("\nWrote:", csvPath);
-  console.log("Wrote:", jsonPath);
+  console.log("\n==============================");
+  console.log("FINAL LATENCY RESULT");
+  console.log("==============================");
+  console.log("\nSuccessful samples:");
+  console.log(`${successRows.length}/${NUM_TX}`);
+  console.log("\nFailed samples:");
+  console.log(rows.length - successRows.length);
+  console.log("\nTotal latency:\n");
+  console.log(`n = ${totalStats.n}`);
+  console.log(`mean = ${totalStats.mean}`);
+  console.log(`median = ${totalStats.median}`);
+  console.log(`std = ${totalStats.sd}`);
+  console.log(`min = ${totalStats.min}`);
+  console.log(`max = ${totalStats.max}`);
+  console.log(`p25 = ${totalStats.p25}`);
+  console.log(`p75 = ${totalStats.p75}`);
+  console.log(`p95 = ${totalStats.p95}`);
+  console.log("\nSample quality:\n");
+  console.log(
+    `Consecutive block pairs: ${quality.txPairsInConsecutiveBlocks}/${quality.blockGapsBetweenConsecutiveTx.length}`
+  );
+  console.log(`Same block transactions: ${quality.txPairsInSameBlock}/${quality.blockGapsBetweenConsecutiveTx.length}`);
+  console.log(`Outliers: ${quality.outliers.length}`);
+  console.log("\nOutput files:\n");
+  console.log("CSV:");
+  console.log(displayPath(csvPath));
+  console.log("\nJSON:");
+  console.log(displayPath(jsonPath));
+  console.log("\nStats:");
+  console.log(displayPath(statsPath));
 }
 
 if (require.main === module) {
