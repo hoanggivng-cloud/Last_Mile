@@ -36,7 +36,7 @@ State machine: `CREATED→ASSIGNED→IN_TRANSIT→DELIVERED→{COMPLETED|CANCELL
 
 ## Test result hiện tại
 
-**50 passing** (`npx hardhat test`, sau clean+compile sạch)
+**50 passing** cho `test/DeliveryContract_test.js` (`npx hardhat test`, sau clean+compile sạch). Sau khi bổ sung `test/BaselineEquivalence_test.js` (10 test, EQ01–EQ10), toàn bộ suite là **60 passing** (xác nhận lại 17/09/2026).
 
 ## Coverage hiện tại
 
@@ -50,7 +50,7 @@ State machine: `CREATED→ASSIGNED→IN_TRANSIT→DELIVERED→{COMPLETED|CANCELL
 |---|---|
 | Address | `0x81578Eb0824ba615bfA17C3d0111c2686D0BA638` |
 | chainId | 11155111 |
-| owner() | `0xd0f8B50505fb22092725a17706cA2B208e0b7F31` |
+| owner() | `0xd0f8B50505fb22092725a17706cA2B208e0b7F31` (tại thời điểm snapshot). **Cập nhật 29/09/2026:** chuyển sang `0x4a9487f6391A15fF884CC84d67D603B3b1a97f72` qua `transferOwnership` (tx `0x1f32ca96941ca17eacc829f1c470110c5ca2da7dd3715ba0848ec4225af5aaed`, block 11,808,412) do khóa cũ bị lộ. Chỉ đổi owner — bytecode/protocol không đổi. |
 | paused() | `false` |
 | totalOrders() | `0` (tại thời điểm snapshot — sẽ tăng khi bắt đầu thí nghiệm) |
 | Snapshot lúc | 2026-08-28T18:25:20.267Z |
@@ -62,7 +62,7 @@ State machine: `CREATED→ASSIGNED→IN_TRANSIT→DELIVERED→{COMPLETED|CANCELL
 ## Open issues còn lại — KHÔNG phải blocker, KHÔNG làm thay đổi protocol
 
 - **#4 (tooling)**: `npx hardhat coverage` ghi đè `artifacts/` bằng bytecode đã instrument, không tự phục hồi. Luôn `npx hardhat compile` tường minh ngay trước bất kỳ lệnh deploy nào sau khi chạy coverage.
-- **#5 (process)**: `ignition/deployments/chain-11155111/deployed_addresses.json` trỏ địa chỉ cũ (`0xf200...`), không phải địa chỉ final (`0x8157...`) vì deploy dùng `scripts/deploy.js` (factory.deploy trực tiếp), không qua Ignition. Luôn set địa chỉ contract tường minh (`CONTRACT_ADDRESS`/`PERF_CONTRACT_ADDRESS`) cho các script đo lường, không để tự động đọc từ file Ignition.
+- **#5 (process)**: `ignition/deployments/chain-11155111/deployed_addresses.json` trỏ địa chỉ cũ (`0xf200...`, bytecode cũ 11,074 byte), không phải địa chỉ final (`0x8157...`) — bản ghi deploy final nằm dưới deployment-id riêng `ignition/deployments/final-sepolia-20260829/` (journal Ignition, tx `0xa951d5c2…`, block 11,586,277). Hậu quả thực tế: lần chạy lại latency ngày 16/09/2026 đã đo nhầm trên `0xf200...` (đã tách sang `notebook/latency/sepolia-30-old-contract-0xf200-20260916/`, dữ liệu chính thức được khôi phục — xem `FINAL_ARTIFACT_MANIFEST.md` §7). Luôn set địa chỉ contract tường minh (`CONTRACT_ADDRESS`/`PERF_CONTRACT_ADDRESS`) cho các script đo lường, không để tự động đọc từ file Ignition.
 - **#6 (optional)**: `withdraw()` không emit event.
 - **#7 (optional)**: đơn hàng cực nhỏ có thể khiến `disputeBond` làm tròn về 0 — không xảy ra ở quy mô thí nghiệm thực tế.
 - **#8 (optional)**: `assignShipper` không cấm `shipper == seller` — không phải lỗ hổng, có thể là hành vi hợp lệ.

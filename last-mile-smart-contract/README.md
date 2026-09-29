@@ -21,7 +21,7 @@ Protocol đã **freeze** (không thay đổi business logic trừ khi phát hi�
 | Bytecode `keccak256` | `0xce9de5a10372263e7e7953293a51f775a30d31abb76709eebf298813df5cfb63` |
 | Kích thước bytecode | 12,506 / 24,576 byte (giới hạn EIP-170, ~51%) |
 | Sepolia address | `0x81578Eb0824ba615bfA17C3d0111c2686D0BA638` (chainId `11155111`, block 11,586,277) |
-| Owner | `0xd0f8B50505fb22092725a17706cA2B208e0b7F31` — **một EOA duy nhất** (không có Timelock/Multisig) |
+| Owner | `0x4a9487f6391A15fF884CC84d67D603B3b1a97f72` — **một EOA duy nhất** (không có Timelock/Multisig). Đổi từ deployer `0xd0f8…7F31` ngày 29/09/2026 (block 11,808,412) do khóa cũ bị lộ; logic contract không đổi |
 | Etherscan source verification | **Chưa thực hiện** |
 
 Căn cứ đóng băng và danh sách artifact: [`notebook/FREEZE_SNAPSHOT.md`](notebook/FREEZE_SNAPSHOT.md), [`notebook/FINAL_ARTIFACT_MANIFEST.md`](notebook/FINAL_ARTIFACT_MANIFEST.md).
@@ -160,7 +160,7 @@ Mọi khoản đến hạn được cộng vào `pendingWithdrawals(address)`; n
 
 ## Bảo mật & quản trị
 
-- **Quyền quản trị** (`setPlatformFeeRate`, `resolveDispute`, `pause`, `unpause`) nằm dưới `owner()` của `Ownable`. Trên bản Sepolia final, `owner()` là **EOA đơn** `0xd0f8…7F31` (xác minh on-chain: `eth_getCode` rỗng, chỉ có một event `OwnershipTransferred` lúc deploy). Cùng một khóa vừa đặt phí vừa phân xử tranh chấp — đây là giới hạn tập trung hóa của prototype.
+- **Quyền quản trị** (`setPlatformFeeRate`, `resolveDispute`, `pause`, `unpause`) nằm dưới `owner()` của `Ownable`. Trên bản Sepolia final, `owner()` là **EOA đơn**: ban đầu là deployer `0xd0f8…7F31` (trong suốt toàn bộ thí nghiệm), sau đó được chuyển sang `0x4a94…7f72` ngày 29/09/2026 bằng `transferOwnership` (tx `0x1f32ca96…af5aaed`, block 11,808,412) vì khóa cũ bị lộ trong lịch sử git. Không có Timelock/Multisig ở cả hai thời điểm. Cùng một khóa vừa đặt phí vừa phân xử tranh chấp — đây là giới hạn tập trung hóa của prototype.
 - **TimelockController / Gnosis Safe: chưa tích hợp.** `scripts/deploy-governance.js` là phương án tùy chọn (deploy timelock rồi `transferOwnership`), **chưa từng được chạy**; không có địa chỉ timelock/Safe nào. Đây là hướng phát triển (future work), không phải tính năng đã có.
 - **Slither 0.11.6**: 0 High/Critical; 13 cảnh báo đều đã phân loại — 4 Medium (`incorrect-equality`: 3 so sánh enum + 1 so sánh cọc chính xác trong `raiseDispute`, đều dương tính giả), 8 Low (`timestamp`, chấp nhận vì cửa sổ tính bằng giờ), 1 Informational (`low-level-calls` trong `withdraw`, đúng pattern pull-payment). Chi tiết: [`notebook/slither/analysis.md`](notebook/slither/analysis.md).
 - Contract **chưa được audit chuyên nghiệp hay kiểm chứng hình thức**.
@@ -175,12 +175,13 @@ Mọi khoản đến hạn được cộng vào `pendingWithdrawals(address)`; n
 | Static analysis (Slither) | 0 High/Critical, 13 cảnh báo đã phân loại | `notebook/slither/` |
 | Baseline functional equivalence | PASS, 10/10 kịch bản | `test/BaselineEquivalence_test.js` |
 | Gas benchmark (baseline vs optimized) | 9/11 hàm ghi trạng thái giảm **18.9%–43.2%**; `createOrder` +0.32%, `withdraw` 0%; deploy 6.88M → 2.82M gas | `gas-final.json`, `gas-final.csv`, `notebook/gas/gas-report.md` |
-| Sepolia latency (`createOrder`, n=30) | 30/30 thành công; mean **12.05s**, median **10.72s**, SD **7.20s**, P95 **26.84s**; 0 cặp tx cùng/liền block | `notebook/latency/sepolia-30-controlled/` |
+| Sepolia latency (`createOrder` trên contract final, n=30) | 30/30 thành công; mean **13.696s**, median **12.139s**, SD **7.149s**, P95 **26.31s**; 0 cặp tx cùng/liền block | `notebook/latency/sepolia-30-controlled/` |
 | RQ3 (reconstruction & evidence integrity) | PASS — tái tạo xác định (2/2 lần giống hệt), evidence MATCH/MISMATCH đúng | `notebook/rq3/` |
 
 Ghi chú:
 
-- **Latency** là thời gian xác nhận giao dịch quan sát được trên Sepolia (broadcast → receipt), **không** phải độ trễ thực thi nội tại của contract, và không đại diện cho Mainnet. Bộ dữ liệu hiện có được sinh ngày **16/09/2026**; lần chạy trước (29/08/2026, đã bị ghi đè) cho mean 13.70s / median 12.14s / SD 7.15s / P95 26.31s. Cần chốt một bộ dữ liệu chính thức trước khi công bố (xem manifest §7).
+- **Latency** là thời gian xác nhận giao dịch quan sát được trên Sepolia (broadcast → receipt), **không** phải độ trễ thực thi nội tại của contract, và không đại diện cho Mainnet. Thí nghiệm chính thức chạy ngày **28/08/2026** trên contract final `0x8157…A638` (block 11,586,740–11,587,540). SD là độ lệch chuẩn tổng thể (population); SD mẫu = 7.271s.
+- Một lần chạy lại ngày 16/09/2026 đo nhầm trên contract **cũ** `0xf200…` (bytecode khác bản final); dữ liệu này được tách sang `notebook/latency/sepolia-30-old-contract-0xf200-20260916/` và **không** dùng trong kết quả.
 - **Throughput không phải kết quả của đề án.** `measure-performance.js` chỉ là công cụ thăm dò.
 - RQ3 chạy trên Hardhat local (chainId 31337) với cùng source/compiler, dùng `evm_increaseTime` để vượt mốc 48h/72h. Hai khoảng trống được xác định: `platformFee` không được emit trong event, `withdraw()` không có event.
 

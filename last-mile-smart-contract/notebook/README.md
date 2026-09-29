@@ -21,6 +21,7 @@ Nguồn số liệu chính thức: [FINAL_ARTIFACT_MANIFEST.md](FINAL_ARTIFACT_M
 | Gas | [`../gas-final.json`](../gas-final.json), [`../gas-final.csv`](../gas-final.csv) | Dữ liệu gốc benchmark gas chính thức |
 | Latency | [latency/sepolia-30-controlled/](latency/sepolia-30-controlled/) | **Thí nghiệm latency chính thức** (n=30) |
 | Latency | [latency/README.md](latency/README.md) | Phương pháp đo, dữ liệu chính thức và dữ liệu thăm dò cũ |
+| Latency | [latency/sepolia-30-old-contract-0xf200-20260916/](latency/sepolia-30-old-contract-0xf200-20260916/) | Lần chạy lại trên contract cũ — lưu trữ, không dùng |
 | RQ3 | [rq3/](rq3/) | Tái tạo lifecycle từ dữ liệu on-chain và kiểm tra toàn vẹn evidence |
 | Ảnh | `screenshots/` | Nơi lưu ảnh minh chứng nếu cần |
 
@@ -33,12 +34,12 @@ Nguồn số liệu chính thức: [FINAL_ARTIFACT_MANIFEST.md](FINAL_ARTIFACT_M
 | Slither | 0 High/Critical; 4 Medium, 8 Low, 1 Informational — đã phân loại, không cần sửa mã |
 | Baseline equivalence | PASS 10/10 |
 | Gas | 9/11 hàm ghi trạng thái giảm 18.9%–43.2%; `createOrder` +0.32%, `withdraw` 0% |
-| Latency Sepolia | n=30, 30/30 thành công; mean 12.046s, median 10.718s, SD 7.203s, P95 26.84s |
+| Latency Sepolia | n=30 trên contract final, 30/30 thành công; mean 13.696s, median 12.139s, SD 7.149s (tổng thể), P95 26.31s |
 | RQ3 | PASS — tái tạo xác định, evidence MATCH/MISMATCH đúng |
 
 Throughput **không** thuộc kết quả của đề án.
 
-Về dữ liệu latency: bộ dữ liệu trong `latency/sepolia-30-controlled/` được sinh lại ngày 16/09/2026, ghi đè lần chạy 29/08/2026 (mean 13.696s, median 12.139s, SD 7.149s, P95 26.31s). Cần chốt một bộ dữ liệu chính thức trước khi công bố — xem manifest §7.
+Về dữ liệu latency: `latency/sepolia-30-controlled/` chứa thí nghiệm chính thức ngày 28/08/2026 trên contract final `0x8157…A638` (đã khôi phục từ commit `c2a54101`). Lần chạy lại ngày 16/09/2026 đo nhầm trên contract cũ `0xf200…` và được tách sang `latency/sepolia-30-old-contract-0xf200-20260916/`, không dùng trong kết quả.
 
 ## Môi trường đã kiểm tra
 
@@ -96,7 +97,7 @@ $env:NUM_TX = "30"; $env:MIN_DELAY_SEC = "60"; $env:MAX_DELAY_SEC = "600"
 npx hardhat run scripts/measure-sepolia-latency.js --network sepolia
 ```
 
-Kết quả ghi vào `notebook/latency/sepolia-30-controlled/`. Chạy lại sẽ **tiếp tục/ghi đè** bộ dữ liệu hiện có — sao lưu thư mục này trước nếu muốn giữ bản đang dùng.
+Kết quả ghi vào `notebook/latency/sepolia-30-controlled/`. Chạy lại sẽ **tiếp tục/ghi đè** bộ dữ liệu chính thức — luôn sao lưu thư mục này trước, và chỉ chạy khi thực sự muốn thay thế kết quả.
 
 ## Quy ước cập nhật
 
