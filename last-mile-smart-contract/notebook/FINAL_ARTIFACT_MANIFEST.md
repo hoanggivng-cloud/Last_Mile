@@ -17,7 +17,17 @@ This key is compromised the moment it is committed to git, regardless of reposit
 4. Rotate the Etherscan API key.
 5. Because the key is already in git history, editing the file alone does not remove it from history — history rewrite (`git filter-repo`/BFG) or treating the repo as needing a fresh history is a separate decision; I have not touched git history and will not without explicit instruction.
 
-This finding drives the **FAIL** verdict on the secrets-scan checklist item below. Everything else in this manifest is otherwise accurate and independent of this issue.
+**Remediation status (updated 29/09/2026):**
+
+| Step | Status |
+|---|---|
+| 1. Move remaining ETH | **Done.** Pending fees withdrawn from the final contract (tx `0x52e2e68d…d82690f`, block 11,808,409) and from the old contract `0xf200…` (tx `0x7a44d911…3b0e00942`, block 11,808,410); 0.048133 ETH swept to the new wallet (tx `0xf7aa249e…45a712b0`, block 11,808,414). Old wallet left with ~0.000065 ETH dust. |
+| 2. New keypair | **Done.** New wallet `0x4a9487f6391A15fF884CC84d67D603B3b1a97f72`, generated locally, key stored only in the gitignored `.env`. `owner()` of the final contract transferred to it (tx `0x1f32ca96941ca17eacc829f1c470110c5ca2da7dd3715ba0848ec4225af5aaed`, block 11,808,412; verified on-chain). |
+| 3. Placeholders in `.env.example` | **Done** — working copy matches the committed placeholder version. |
+| 4. Rotate Etherscan API key | **Done (new key)** — new key stored only in `.env`; `.env` no longer contains the leaked key. The leaked key must also be **deleted in the Etherscan dashboard** for it to be revoked. |
+| 5. Git history | **Open** — the old private key and old Etherscan key remain in history from `01c12885`. The old wallet is emptied and no longer owns the contract; once the old Etherscan key is deleted, a history rewrite is optional hygiene rather than a security requirement. |
+
+This finding drove the **FAIL** verdict on the secrets-scan checklist item below; with steps 1–4 done the residual risk is limited to the (now worthless) old credentials remaining in git history. Everything else in this manifest is otherwise accurate and independent of this issue.
 
 ---
 
@@ -112,27 +122,28 @@ Reproduce: `npx hardhat run scripts/measure-gas.js` (local Hardhat network, dete
 | chainId | 11,155,111 (Sepolia) |
 | Deployment tx hash | `0xa951d5c2552ed5ddb911f8365c8adc0ec927b0db9e46ad2fc076c8e7cfbc764a` |
 | Deployment block | 11,586,277 |
-| Deployer/owner | `0xd0f8B50505fb22092725a17706cA2B208e0b7F31` (see the CRITICAL section above — this wallet's key is leaked) |
+| Deployer | `0xd0f8B50505fb22092725a17706cA2B208e0b7F31` (owner during all experiments; key leaked — see CRITICAL section) |
+| Current owner | `0x4a9487f6391A15fF884CC84d67D603B3b1a97f72` since 29/09/2026 (`transferOwnership`, block 11,808,412) |
 | Deployment record source | `ignition/deployments/final-sepolia-20260829/{deployed_addresses.json,journal.jsonl}` |
 | Source verification (Etherscan) | **Not verified — no verification record found in this repository.** `hardhat.config.js` has an `etherscan.apiKey.sepolia` slot configured but no evidence `npx hardhat verify` was ever run (no output, no notebook note, no screenshot). Open item, not blocking technical freeze, but the manuscript should not claim Etherscan-verified source unless this is done and evidenced. |
 
-**⚠ Data provenance note (added 17/09/2026, not present in the original 29/08/2026 manifest):** the raw files below were **regenerated on 2026-09-16** (`recomputedAtIso` inside `sepolia-latency-stats.json`), i.e. a *second* independent 30-tx Sepolia run was executed after this manifest's original freeze date, overwriting the dataset the 29/08/2026 version of this manifest cited. `git diff` confirms different block numbers (~11,717,xxx now vs ~11,586,xxx originally, consistent with ~18 days later) and different per-sample latencies. This breaks the "one frozen measurement" narrative implied by `FREEZE_SNAPSHOT.md` — **do not cite the old numbers below as still matching the files on disk; do not treat the numbers below as re-freezable either, since whoever/whatever produced this second run may run a third.** The table below reflects the CURRENT file contents as of this session; the original (29/08/2026) numbers were mean 13.696s / median 12.139s / SD 7.149s / min 3.636s / max 38.152s / p95 26.31s / outlier txNumber 5. Recommend deciding — before manuscript submission — which run is authoritative and locking `sepolia-30-controlled/` (e.g. read-only, or committed+tagged) so it cannot silently change again.
+**Data provenance (resolved 29/09/2026):** on 2026-09-16 a second 30-tx run overwrote `sepolia-30-controlled/`. That re-run was sent to the **old contract** `0xf20030705792600068ecc46F6f951c37FEDc030d` (11,074-byte bytecode, a pre-freeze version — not the final 12,506-byte contract), so it does not measure the published protocol. It has been moved to `notebook/latency/sepolia-30-old-contract-0xf200-20260916/` (archived, not cited). The authoritative dataset — the original run on the final contract `0x81578Eb0…A638`, 28/08/2026 19:00–21:45 UTC, blocks 11,586,740–11,587,540 — was restored into `sepolia-30-controlled/` from commit `c2a54101`. All 30 rows target the final contract; statistics were independently recomputed from the restored CSV and match `sepolia-latency-stats.json` exactly; tx #1 was spot-checked on-chain (receipt `to` = final contract, block 11,586,740, gasUsed 271,939).
 
-**Latency statistics** (n=30, from `notebook/latency/sepolia-30-controlled/sepolia-latency-stats.json` as currently on disk, independently recomputed from raw CSV, `matchesLiveInMemoryComputation: true`):
+**Latency statistics** (n=30, final contract, from `notebook/latency/sepolia-30-controlled/sepolia-latency-stats.json`, independently recomputed from raw CSV, `matchesLiveInMemoryComputation: true`):
 
 | Metric | Value |
 |---|---|
 | n / successful / failed | 30 / 30 / 0 |
-| mean / median / SD | 12.046s / 10.718s / 7.203s |
-| min / max | 2.054s / 33.894s |
-| p25 / p75 / p95 / IQR | 6.932s / 14.171s / 26.84s / 7.239s |
+| mean / median / SD | 13.696s / 12.139s / 7.149s (population SD; sample SD = 7.271s) |
+| min / max | 3.636s / 38.152s |
+| p25 / p75 / p95 / IQR | 9.253s / 15.543s / 26.31s / 6.29s |
 | Consecutive-block tx pairs | 0 / 29 |
 | Same-block tx pairs | 0 / 29 |
-| Samples within [8s,16s] block-interval band | 50% (15/30) |
-| Outliers (\|x−mean\|>3·SD) | 1 (txNumber 9, 33.894s) |
-| Experiment span | 13,833.97s (~3.84h), expected midpoint ~9,570s |
+| Samples within [8s,16s] block-interval band | 63.3% (19/30) |
+| Outliers (\|x−mean\|>3·SD) | 1 (txNumber 5, 38.152s) |
+| Experiment span | 9,837.77s (~2.73h), expected midpoint ~9,570s |
 
-Raw files: `notebook/latency/sepolia-30-controlled/sepolia-latency-30.csv`, `sepolia-latency-30.json`, `sepolia-latency-stats.json` (current run, regenerated 2026-09-16 — see provenance note above); `sepolia-latency-test-2.csv/.json` (2-tx pilot, kept separate, not merged into the 30-run).
+Raw files: `notebook/latency/sepolia-30-controlled/sepolia-latency-30.csv`, `sepolia-latency-30.json`, `sepolia-latency-stats.json` (authoritative run, 28/08/2026, final contract); `sepolia-latency-test-2.csv/.json` (2-tx pilot on the final contract, kept separate, not merged into the 30-run). Re-running `measure-sepolia-latency.js` writes into this folder — back it up first and always pass `CONTRACT_ADDRESS` explicitly.
 
 Reproduce (pilot then final — **real Sepolia ETH cost, do not run casually**):
 ```
@@ -181,12 +192,12 @@ Reproduce: `npx hardhat run scripts/rq3-reconstruct.js` (no network flag — loc
 | BASELINE FREEZE | **PASS** — 10/10 equivalence scenarios, one documented non-blocking difference |
 | TEST/SECURITY FREEZE | **PASS** — 60/60 tests passing (re-confirmed 17/09/2026), coverage 100/95.71/100/100 regenerated and matching (`coverage-results.md` no longer stale), Slither re-run (13 findings, 0 High/Critical) |
 | GAS FREEZE | **PASS** — controlled, non-averaged, reproducible benchmark re-run 17/09/2026, identical to `gas-final.json/csv` (unchanged, as expected — contract untouched) |
-| SEPOLIA/LATENCY FREEZE | **⚠ NOT a stable freeze — see §7 provenance note.** n=30, 0 failures both times, but the raw dataset was silently regenerated on 2026-09-16 with different numbers than the 29/08/2026 version this manifest originally cited. The experiment design still passes (0 consecutive/same-block pairs, clean data), but "frozen" no longer describes this artifact — it changed after being declared final. |
+| SEPOLIA/LATENCY FREEZE | **PASS (restored 29/09/2026)** — n=30 on the final contract, 0 failures, 0 consecutive/same-block pairs. The 16/09 overwrite (old contract `0xf200…`) was archived separately and the authoritative 28/08 dataset restored from commit `c2a54101` (§7). Commit the restored folder to lock it. |
 | RQ3 FREEZE | **PASS** — deterministic reconstruction (2/2 runs identical), evidence-integrity MATCH/MISMATCH demonstrated, all facts classified (not re-run this session — local Hardhat only, no reason to expect drift, but not independently re-verified either) |
 
-Five of six technical gates PASS cleanly; the Sepolia/latency gate is technically sound but not actually frozen (§7). The repository **still fails** the secrets-scan check at the git-history/wallet level — the working-tree placeholder swap (§9) is cosmetic until the key is rotated and history is addressed. Neither issue invalidates the underlying experiments, but both are open items a manuscript reviewer or auditor would flag.
+All six technical gates PASS; the Sepolia/latency dataset was restored to the final-contract run (§7) and should be committed to lock it. The repository **still fails** the secrets-scan check at the git-history/wallet level — the working-tree placeholder swap (§9) is cosmetic until the key is rotated and history is addressed. Neither issue invalidates the underlying experiments, but both are open items a manuscript reviewer or auditor would flag.
 
 # TECHNICAL RESULTS SOUND — TWO OPEN OPERATIONAL ITEMS BEFORE CALLING THIS "FINAL"
 
 1. Rotate the leaked Sepolia key / Etherscan key and decide how to handle its git-history presence (see CRITICAL section).
-2. Decide which Sepolia latency dataset (29/08 or 16/09 numbers) is authoritative, and lock `notebook/latency/sepolia-30-controlled/` against further silent changes before citing it in a manuscript.
+2. ~~Decide which Sepolia latency dataset is authoritative~~ — resolved 29/09/2026: the 28/08 run on the final contract (mean 13.696s) is authoritative and restored; commit `notebook/latency/sepolia-30-controlled/` and the archived `sepolia-30-old-contract-0xf200-20260916/` so the dataset cannot silently change again.
