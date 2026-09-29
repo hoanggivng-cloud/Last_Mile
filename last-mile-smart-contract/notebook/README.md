@@ -1,38 +1,58 @@
 # Hồ sơ kiểm thử và phân tích hợp đồng
 
-Thư mục này lưu kết quả kiểm thử, đo gas và phân tích tĩnh của dự án `last-mile-smart-contract`. Các tệp JSON là kết quả gốc do công cụ tạo ra; các tệp Markdown là bản tóm tắt để đọc và đưa vào báo cáo.
+Thư mục này lưu toàn bộ kết quả đánh giá của `DeliveryContract.sol` (bản frozen `deliveryescrow-final-protocol-v1`): kiểm thử, coverage, phân tích tĩnh, gas, latency Sepolia và RQ3. Các tệp JSON/CSV là đầu ra gốc do công cụ tạo ra; các tệp Markdown là bản tóm tắt để đọc và đưa vào báo cáo.
+
+Nguồn số liệu chính thức: [FINAL_ARTIFACT_MANIFEST.md](FINAL_ARTIFACT_MANIFEST.md) và [FREEZE_SNAPSHOT.md](FREEZE_SNAPSHOT.md).
 
 ## Mục lục
 
 | Nhóm | Tệp | Nội dung |
 | --- | --- | --- |
-| Notebook | [Last_Mile_Project_Report.ipynb](Last_Mile_Project_Report.ipynb) | Tổng hợp toàn bộ mã nguồn và bảng kết quả |
-| Slither | [slither/analysis.md](slither/analysis.md) | Kết luận và giải thích cảnh báo |
-| Slither | [slither/slither-main-report.json](slither/slither-main-report.json) | Kết quả cho hợp đồng chính, đã loại baseline |
-| Slither | [slither/slither-full-report.json](slither/slither-full-report.json) | Kết quả toàn bộ, gồm cả baseline |
-| Test | [tests/test-results.md](tests/test-results.md) | Kết quả 35 ca kiểm thử Hardhat |
+| Tổng hợp | [FINAL_ARTIFACT_MANIFEST.md](FINAL_ARTIFACT_MANIFEST.md) | Danh sách artifact cuối, kết quả từng hạng mục, các vấn đề còn mở |
+| Tổng hợp | [FREEZE_SNAPSHOT.md](FREEZE_SNAPSHOT.md) | Định danh bytecode, tham số protocol, địa chỉ Sepolia final |
+| Notebook | [Last_Mile_Project_Report.ipynb](Last_Mile_Project_Report.ipynb) | Tổng hợp mã nguồn và bảng kết quả |
+| Test | [tests/test-results.md](tests/test-results.md) | 60 ca kiểm thử Hardhat (50 contract chính + 10 baseline-equivalence) |
 | Coverage | [coverage/coverage-results.md](coverage/coverage-results.md) | Tóm tắt độ phủ mã nguồn |
 | Coverage | [coverage/coverage.json](coverage/coverage.json) | Kết quả coverage nguyên bản |
-| Gas | [gas/gas-report.md](gas/gas-report.md) | Chi phí gas trung bình của các hàm |
-| Latency | [latency/README.md](latency/README.md) | Cách đo 30-50 mẫu, dữ liệu gốc và bảng phân vị |
-| Latency | [latency/analysis.md](latency/analysis.md) | Diễn giải phiên Sepolia 50 lần thử và kết luận |
+| Slither | [slither/analysis.md](slither/analysis.md) | Kết luận và giải thích 13 cảnh báo |
+| Slither | [slither/slither-main-report.json](slither/slither-main-report.json) | Kết quả cho hợp đồng chính, đã loại baseline |
+| Slither | [slither/slither-full-report.json](slither/slither-full-report.json) | Kết quả toàn bộ, gồm cả baseline |
+| Gas | [gas/gas-report.md](gas/gas-report.md) | Gas theo hàm (gas-reporter) và benchmark baseline vs optimized |
+| Gas | [`../gas-final.json`](../gas-final.json), [`../gas-final.csv`](../gas-final.csv) | Dữ liệu gốc benchmark gas chính thức |
+| Latency | [latency/sepolia-30-controlled/](latency/sepolia-30-controlled/) | **Thí nghiệm latency chính thức** (n=30) |
+| Latency | [latency/README.md](latency/README.md) | Phương pháp đo, dữ liệu chính thức và dữ liệu thăm dò cũ |
+| RQ3 | [rq3/](rq3/) | Tái tạo lifecycle từ dữ liệu on-chain và kiểm tra toàn vẹn evidence |
 | Ảnh | `screenshots/` | Nơi lưu ảnh minh chứng nếu cần |
+
+## Kết quả chính
+
+| Hạng mục | Kết quả |
+| --- | --- |
+| Test | `60 passing` (50 `DeliveryContract_test.js` + 10 `BaselineEquivalence_test.js`) |
+| Coverage | Statements 100% · Branches 95.71% (134/140) · Functions 100% · Lines 100% |
+| Slither | 0 High/Critical; 4 Medium, 8 Low, 1 Informational — đã phân loại, không cần sửa mã |
+| Baseline equivalence | PASS 10/10 |
+| Gas | 9/11 hàm ghi trạng thái giảm 18.9%–43.2%; `createOrder` +0.32%, `withdraw` 0% |
+| Latency Sepolia | n=30, 30/30 thành công; mean 12.046s, median 10.718s, SD 7.203s, P95 26.84s |
+| RQ3 | PASS — tái tạo xác định, evidence MATCH/MISMATCH đúng |
+
+Throughput **không** thuộc kết quả của đề án.
+
+Về dữ liệu latency: bộ dữ liệu trong `latency/sepolia-30-controlled/` được sinh lại ngày 16/09/2026, ghi đè lần chạy 29/08/2026 (mean 13.696s, median 12.139s, SD 7.149s, P95 26.31s). Cần chốt một bộ dữ liệu chính thức trước khi công bố — xem manifest §7.
 
 ## Môi trường đã kiểm tra
 
-- Ngày chạy: 17/09/2026 (đo lại trên contract frozen final — xem `FREEZE_SNAPSHOT.md` và `FINAL_ARTIFACT_MANIFEST.md`)
-- Slither: `0.11.6`
-- Solidity: `0.8.28`
-- EVM target: `paris`
-- Optimizer: bật, `200` lượt
-- Kết quả test: `60 passing` (50 test case `DeliveryContract_test.js` + 10 test case `BaselineEquivalence_test.js`)
-- Branch coverage: `134/140 (95.71%)`
+- Ngày chạy lại: 17/09/2026 (trên contract frozen final)
+- Solidity `0.8.28`, optimizer bật `200` lượt, `viaIR = true`, EVM target `paris`
+- Hardhat `2.28.6`, ethers `6.16.0`, OpenZeppelin `5.6.1`, solidity-coverage `0.8.17`
+- Slither `0.11.6`
+- Node.js `v24.15.0`
 
-Lần đo trước (14/08/2026: 35 passing, 108/116 branch 93.1%) đo trên bản trước đợt vá dispute bond/Pausable/MAX_PLATFORM_FEE/SPLIT, giữ trong lịch sử các tệp Markdown để đối chiếu.
+Lần đo 14/08/2026 (35 passing, branch 108/116 = 93.1%) chạy trên bản trước đợt vá dispute bond/Pausable/MAX_PLATFORM_FEE/SPLIT và được giữ trong lịch sử các tệp Markdown chỉ để đối chiếu.
 
 ## Chạy lại thủ công trên Windows
 
-Mở PowerShell tại thư mục `last-mile-smart-contract`, sau đó chạy lần lượt:
+Mở PowerShell tại thư mục `last-mile-smart-contract`:
 
 ```powershell
 pip install slither-analyzer
@@ -47,48 +67,37 @@ New-Item -ItemType Directory -Path .slither-home -Force | Out-Null
 $env:VIRTUAL_ENV = (Resolve-Path .slither-home).Path
 ```
 
-Phân tích hợp đồng chính và bỏ qua hợp đồng baseline:
+Slither — hợp đồng chính (bỏ qua baseline) và toàn bộ:
 
 ```powershell
-slither . --filter-paths "DeliveryContractBaseline.sol|node_modules|frontend|ignition|artifacts|cache" --json notebook/slither/slither-main-report.json
+slither . --compile-force-framework hardhat --filter-paths "DeliveryContractBaseline.sol|node_modules|frontend|ignition|artifacts|cache" --json notebook/slither/slither-main-report.json
+slither . --compile-force-framework hardhat --filter-paths "node_modules|frontend|ignition|artifacts|cache" --json notebook/slither/slither-full-report.json
 ```
 
-Phân tích toàn bộ hợp đồng:
+Slither trả mã thoát `1` khi có cảnh báo — không có nghĩa là công cụ lỗi; đọc JSON hoặc `analysis.md`.
 
-```powershell
-slither . --filter-paths "node_modules|frontend|ignition|artifacts|cache" --json notebook/slither/slither-full-report.json
-```
-
-Chạy kiểm thử:
+Kiểm thử, coverage, gas, RQ3 (đều chạy local, không tốn phí):
 
 ```powershell
 npm test
-```
-
-Đo coverage và xem bản tóm tắt:
-
-```powershell
 npm run coverage
 npm run coverage:summary
+npx hardhat compile        # coverage ghi đè artifacts/, compile lại trước khi đo gas/deploy
+npm run measure:gas
+npx hardhat run scripts/rq3-reconstruct.js
 ```
 
-Đo độ trễ trên Sepolia với 50 mẫu gửi giãn cách:
+Latency Sepolia chính thức (**tốn Sepolia ETH thật**; điền `SEPOLIA_RPC_URL`, `SEPOLIA_PRIVATE_KEY` trong `.env`):
 
 ```powershell
 Copy-Item .env.example .env
-# Điền SEPOLIA_RPC_URL và SEPOLIA_PRIVATE_KEY trong .env
-npm run measure:latency:sepolia
+$env:CONTRACT_ADDRESS = "0x81578Eb0824ba615bfA17C3d0111c2686D0BA638"
+$env:NUM_TX = "30"; $env:MIN_DELAY_SEC = "60"; $env:MAX_DELAY_SEC = "600"
+npx hardhat run scripts/measure-sepolia-latency.js --network sepolia
 ```
 
-Script mặc định nghỉ 60 giây với jitter `+/- 15` giây giữa các mẫu, lưu tiến
-độ sau từng giao dịch và tiếp tục nếu một mẫu lỗi. Kết quả mới nhất nằm trong
-`notebook/latency/latency-report.md`, `latency-latest.json` và
-`latency-latest.csv`. Xem toàn bộ biến cấu hình tại `notebook/latency/README.md`.
-Nếu RPC ngắt giữa phiên, chạy lại cùng lệnh; script mặc định tiếp tục từ mẫu
-kế tiếp thay vì đo lại các mẫu đã lưu.
-
-Lưu ý: Slither trả mã thoát `1` khi phát hiện cảnh báo. Điều này không có nghĩa là công cụ chạy lỗi; hãy mở JSON hoặc đọc phần `analysis.md` để xem kết quả.
+Kết quả ghi vào `notebook/latency/sepolia-30-controlled/`. Chạy lại sẽ **tiếp tục/ghi đè** bộ dữ liệu hiện có — sao lưu thư mục này trước nếu muốn giữ bản đang dùng.
 
 ## Quy ước cập nhật
 
-Mỗi lần đánh giá lại, cập nhật ngày chạy, phiên bản công cụ và kết quả trong các tệp Markdown. Có thể ghi đè các tệp JSON vì chúng là đầu ra tự động. Không lưu `node_modules/`, `artifacts/`, `cache/` hoặc `.slither-home/` vào thư mục này.
+Mỗi lần đánh giá lại, cập nhật ngày chạy, phiên bản công cụ và kết quả trong các tệp Markdown, đồng thời cập nhật `FINAL_ARTIFACT_MANIFEST.md`. Có thể ghi đè các tệp JSON của công cụ, nhưng **không** ghi đè dữ liệu thí nghiệm đã chốt để công bố. Không lưu `node_modules/`, `artifacts/`, `cache/` hoặc `.slither-home/` vào thư mục này.

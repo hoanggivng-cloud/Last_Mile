@@ -1,94 +1,87 @@
-# Đo độ trễ giao dịch
+# Đo độ trễ giao dịch Sepolia
 
-Phần này đo độ trễ end-to-end của `DeliveryContract.createOrder`: từ lúc script
-bắt đầu gửi giao dịch đến khi nhận receipt đủ số confirmation đã cấu hình.
+Thư mục này chứa dữ liệu độ trễ xác nhận giao dịch của `DeliveryContract.createOrder()` trên Ethereum Sepolia.
 
-## Thiết lập khuyến nghị
+> Chỉ thư mục **`sepolia-30-controlled/`** là kết quả chính thức của đề án. Các tệp còn lại ở thư mục này là dữ liệu **thăm dò cũ** của `measure-performance.js`, giữ để đối chiếu, **không** dùng trong kết quả. Throughput không thuộc phạm vi đánh giá.
 
-| Thuộc tính | Giá trị mặc định | Ý nghĩa |
-| --- | ---: | --- |
-| Số mẫu | 50 | Đáp ứng yêu cầu `n >= 30` |
-| Khoảng nghỉ | 60.000 ms | Không gửi dồn giao dịch |
-| Jitter | +/- 15.000 ms | Phân tán thời điểm gửi |
-| Confirmation | 1 | So sánh nhất quán giữa các mẫu |
-| Timeout mỗi bước | 300.000 ms | Một mẫu treo không giữ cả phiên vô hạn |
-| Giá trị mỗi mẫu | 0.000001 ETH | Giảm lượng test ETH bị giữ trong escrow |
+## Thí nghiệm chính thức — `sepolia-30-controlled/`
 
-Với 50 mẫu, phiên đo thường kéo dài khoảng 50-60 phút. Không thao tác ví hoặc
-đổi RPC giữa phiên đo.
+Script: `scripts/measure-sepolia-latency.js`.
 
-## Cách chạy trên Sepolia
+| Thiết lập | Giá trị |
+| --- | --- |
+| Contract | `0x81578Eb0824ba615bfA17C3d0111c2686D0BA638` (Sepolia final) |
+| Số mẫu | n = 30 giao dịch `createOrder()` |
+| Cách gửi | Tuần tự (chờ receipt rồi mới gửi tx kế tiếp — cùng một ví, cùng chuỗi nonce) |
+| Khoảng nghỉ | Ngẫu nhiên đều trong [60 s, 600 s] (1–10 phút) giữa hai giao dịch |
+| Confirmation | 1 |
 
-Tại thư mục `last-mile-smart-contract`:
+Mỗi mẫu ghi 3 mốc thời gian: `t0` (trước khi gửi) → `t1` (RPC trả tx hash) → `t2` (nhận receipt).
 
-```powershell
-Copy-Item .env.example .env
+- `totalLatencySeconds = t2 − t0` — **metric chính** (broadcast → inclusion + receipt)
+- `submissionLatencySeconds = t1 − t0` — round-trip client ↔ RPC
+- `confirmationLatencySeconds = t2 − t1` — chờ mempool + vào block
+
+### Kết quả (bộ dữ liệu hiện có, sinh ngày 16/09/2026)
+
+| Metric | Total latency |
+| --- | ---: |
+| n / thành công / lỗi | 30 / 30 / 0 |
+| Mean | 12.046 s |
+| Median | 10.718 s |
+| SD | 7.203 s |
+| Min / Max | 2.054 s / 33.894 s |
+| P25 / P75 / P95 | 6.932 s / 14.171 s / 26.84 s |
+| Cặp tx cùng block / liền block | 0 / 0 (trên 29 cặp) |
+
+Submission latency trung bình 1.094 s; confirmation latency trung bình 10.952 s.
+
+Lần chạy trước (29/08/2026, đã bị ghi đè): mean 13.696 s, median 12.139 s, SD 7.149 s, min 3.636 s, max 38.152 s, P95 26.31 s. Cần chốt một bộ dữ liệu chính thức trước khi công bố (xem `../FINAL_ARTIFACT_MANIFEST.md` §7).
+
+Các số liệu này phản ánh **hành vi xác nhận giao dịch quan sát được trên Sepolia**, không phải độ trễ thực thi nội tại của contract, và không đại diện cho Mainnet.
+
+### Tệp dữ liệu
+
+| Tệp | Nội dung |
+| --- | --- |
+| `sepolia-latency-30.csv` / `.json` | Từng mẫu: thời điểm, tx hash, block, latency, gas, delay kế tiếp |
+| `sepolia-latency-stats.json` | Thống kê tính lại độc lập từ CSV (`matchesLiveInMemoryComputation: true`) |
+| `sepolia-latency-test-2.csv` / `.json` | Pilot 2 giao dịch, tách riêng, không gộp vào n=30 |
+
+### Chạy lại
+
+Tại thư mục `last-mile-smart-contract`, điền `SEPOLIA_RPC_URL` và `SEPOLIA_PRIVATE_KEY` (ví testnet) trong `.env`. Phép đo **tốn Sepolia ETH thật**; script tự kiểm tra số dư trước khi chạy. Luôn đặt `CONTRACT_ADDRESS` tường minh — nếu không, script đọc `ignition/deployments/chain-11155111/`, nơi đang trỏ tới một địa chỉ cũ.
+
+```bash
+# pilot
+CONTRACT_ADDRESS=0x81578Eb0824ba615bfA17C3d0111c2686D0BA638 NUM_TX=2 MIN_DELAY_SEC=5 MAX_DELAY_SEC=10 \
+  npx hardhat run scripts/measure-sepolia-latency.js --network sepolia
+
+# chính thức
+CONTRACT_ADDRESS=0x81578Eb0824ba615bfA17C3d0111c2686D0BA638 NUM_TX=30 MIN_DELAY_SEC=60 MAX_DELAY_SEC=600 \
+  npx hardhat run scripts/measure-sepolia-latency.js --network sepolia
 ```
 
-Mở `.env`, điền hai giá trị sau bằng RPC và ví testnet của bạn:
+Script ghi CSV/JSON ngay sau mỗi giao dịch và tiếp tục từ các mẫu đã có trong `sepolia-30-controlled/`. **Sao lưu thư mục này trước khi chạy lại** nếu muốn giữ bộ dữ liệu hiện tại.
 
-```dotenv
-SEPOLIA_RPC_URL=https://...
-SEPOLIA_PRIVATE_KEY=0x...
+Biến cấu hình khác: `ORDER_VALUE_ETH`, `SELLER_ADDRESS`, `CONFIRMATIONS`, `TX_TIMEOUT_MS`, `BALANCE_SAFETY_MULTIPLIER`.
+
+Dry-run an toàn trên mạng local (không tốn phí):
+
+```bash
+NUM_TX=3 MIN_DELAY_SEC=1 MAX_DELAY_SEC=2 npx hardhat run scripts/measure-sepolia-latency.js
 ```
 
-Sau đó chạy:
+## Dữ liệu thăm dò cũ (không dùng trong kết quả)
 
-```powershell
-npm run measure:latency:sepolia
-```
+| Tệp | Nguồn |
+| --- | --- |
+| `latency-latest.csv` / `.json`, `latency-report.md` | Phiên `measure-performance.js` ngày 15/08/2026 |
+| `sepolia-2026-08-15T17-00-48-406Z*.{csv,json}` | Cùng phiên trên |
+| `analysis.md` | Diễn giải phiên thăm dò trên |
 
-Script tự tìm địa chỉ `DeliveryContract` trong
-`ignition/deployments/chain-11155111/deployed_addresses.json`. Chỉ đặt
-`PERF_CONTRACT_ADDRESS` khi cần đo một bản triển khai khác.
-
-## Biến cấu hình
-
-| Biến | Mặc định | Ví dụ |
-| --- | ---: | --- |
-| `PERF_LATENCY_SAMPLES` | 50 | `30` hoặc `50` |
-| `PERF_LATENCY_INTERVAL_MS` | 60000 | `120000` |
-| `PERF_LATENCY_JITTER_MS` | 15000 | `30000` |
-| `PERF_TX_TIMEOUT_MS` | 300000 | `600000` |
-| `RPC_TIMEOUT_MS` | 120000 | `180000` |
-| `PERF_CONFIRMATIONS` | 1 | `2` |
-| `PERF_AMOUNT_ETH` | 0.000001 | `0.000002` |
-| `PERF_CONTRACT_ADDRESS` | địa chỉ Ignition | `0x...` |
-| `PERF_SELLER_ADDRESS` | tài khoản local thứ hai hoặc địa chỉ benchmark | `0x...` |
-| `PERF_OUTPUT_DIR` | `notebook/latency` | `performance-data/smoke` |
-| `PERF_RESUME` | `true` | `false` để bắt đầu phiên mới |
-
-Ví dụ đổi thành 30 mẫu, nghỉ khoảng 90 giây:
-
-```powershell
-$env:PERF_LATENCY_SAMPLES = "30"
-$env:PERF_LATENCY_INTERVAL_MS = "90000"
-$env:PERF_LATENCY_JITTER_MS = "15000"
-npm run measure:latency:sepolia
-```
-
-## Đầu ra
-
-Script lưu sau từng mẫu nên dữ liệu đã hoàn thành vẫn còn nếu mạng lỗi:
-
-- `<network>-<timestamp>.json`: dữ liệu đầy đủ của từng phiên.
-- `<network>-<timestamp>-latency.csv`: từng mẫu của phiên.
-- `latency-latest.json`: bản JSON mới nhất để notebook đọc tự động.
-- `latency-latest.csv`: bảng mẫu mới nhất.
-- `latency-report.md`: báo cáo đọc nhanh.
-
-Mỗi dòng CSV có thời điểm bắt đầu, thời điểm RPC nhận giao dịch, thời điểm nhận
-receipt, transaction hash, block, latency, gas, thời gian nghỉ kế tiếp và lỗi
-nếu có. Thống kê chỉ dùng mẫu thành công, gồm min, average, median/P50, P75,
-P90, P95, P99, max, độ lệch chuẩn và tỷ lệ thành công.
-
-Nếu RPC mất kết nối và tiến trình dừng, chạy lại cùng lệnh. Mặc định
-`PERF_RESUME=true`, script kiểm tra mạng, contract, buyer, seller và cấu hình;
-nếu trùng khớp, phiên sẽ tiếp tục từ mẫu kế tiếp trong `latency-latest.json`.
+Phiên này dùng `measure-performance.js` (`npm run measure:latency:sepolia`, nghỉ 60 s ± 15 s) trên một địa chỉ contract cũ, trước bản frozen final. Nó được thay thế bởi thí nghiệm có kiểm soát ở trên.
 
 ## Lưu ý về ETH testnet
 
-Luồng hiện tại chưa cho hủy order ở trạng thái `CREATED`. Vì phép đo chỉ gọi
-`createOrder`, phần ETH của các order benchmark sẽ nằm trong escrow. Với mặc
-định 50 mẫu x 0.000001 ETH, tổng giá trị gửi là 0.00005 ETH, chưa tính gas.
-Không chạy phép đo này trên mainnet.
+Contract không cho hủy order ở trạng thái `CREATED`, nên ETH của các order benchmark nằm lại trong escrow. Không chạy phép đo này trên mainnet.

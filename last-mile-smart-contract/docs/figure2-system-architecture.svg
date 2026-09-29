@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1050" viewBox="0 0 1520 1050" font-family="Arial, Helvetica, sans-serif"><rect width="1520" height="1050" fill="#fff"/><defs>
+<marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker>
+<marker id="inh" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#1a1a1a" stroke-width="1.2"/></marker>
+</defs><rect x="30" y="162" width="1050" height="168" rx="6" fill="#f3f4f6" stroke="#333" stroke-width="1.2"/>
+<rect x="30" y="350" width="1050" height="130" rx="6" fill="#f3f4f6" stroke="#333" stroke-width="1.2"/>
+<rect x="30" y="500" width="1050" height="150" rx="6" fill="#f3f4f6" stroke="#333" stroke-width="1.2"/>
+<rect x="30" y="680" width="1050" height="225" rx="6" fill="#f3f4f6" stroke="#333" stroke-width="1.2"/>
+<rect x="30" y="930" width="1050" height="100" rx="6" fill="#f3f4f6" stroke="#333" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="1150" y="68" width="340" height="962" rx="6" fill="#f3f4f6" stroke="#333" stroke-width="1.2"/>
+<rect x="1170" y="900" width="300" height="110" rx="4" fill="#fff" stroke="#999" stroke-width="1"/>
+<path d="M170,126 L170,146" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<path d="M425,126 L425,146" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<path d="M680,126 L680,146" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<path d="M935,126 L935,146" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<path d="M170,146 L935,146" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<path d="M850,146 L850,200" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M680,256 L620,256" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600,312 L600,380" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M600,440 L600,535" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M330,312 L330,535" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M335,630 L335,718" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M860,630 L860,718" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M250,830 L250,800" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#inh)"/>
+<path d="M780,830 L780,800" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M470,800 L470,960" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<path d="M1170,582 L1060,582" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1320,630 L1320,675" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1184,944 L1234,944" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M1184,968 L1234,968" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#inh)"/>
+<rect x="10" y="10" width="1500" height="1030" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="760.0" y="44" font-size="20" text-anchor="middle" font-weight="bold" fill="#111">LAST-MILE DELIVERY ESCROW — SYSTEM ARCHITECTURE (DEPLOYED PROTOTYPE)</text>
+<rect x="60" y="68" width="220" height="58" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="170.0" y="93.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Buyer</text>
+<text x="170.0" y="110.5" font-size="12" text-anchor="middle" fill="#111">locks fee · confirms · disputes</text>
+<rect x="315" y="68" width="220" height="58" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="425.0" y="93.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Seller</text>
+<text x="425.0" y="110.5" font-size="12" text-anchor="middle" fill="#111">assigns shipper (no payout)</text>
+<rect x="570" y="68" width="220" height="58" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="680.0" y="93.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Shipper</text>
+<text x="680.0" y="110.5" font-size="12" text-anchor="middle" fill="#111">delivers · receives payout</text>
+<rect x="825" y="68" width="220" height="58" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="935.0" y="93.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Platform Admin</text>
+<text x="935.0" y="110.5" font-size="12" text-anchor="middle" fill="#111">owner() — single EOA</text>
+<text x="46" y="183" font-size="13" text-anchor="start" font-weight="bold" fill="#111">CLIENT LAYER — frontend/ (React 19 + Vite + TypeScript SPA)</text>
+<rect x="50" y="200" width="570" height="112" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="335.0" y="236.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">viem client layer</text>
+<text x="335.0" y="253.5" font-size="12" text-anchor="middle" fill="#111">hooks: useDeliveryContract · useRole</text>
+<text x="335.0" y="269.5" font-size="12" text-anchor="middle" fill="#111">publicClient (reads) + walletClient (writes)</text>
+<text x="335.0" y="285.5" font-size="12" text-anchor="middle" fill="#111">target: chainId 31337, contract 0x5FbD…0aa3 (hard-coded)</text>
+<rect x="680" y="200" width="380" height="112" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="870.0" y="236.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Role-based UI screens</text>
+<text x="870.0" y="253.5" font-size="12" text-anchor="middle" fill="#111">Connect · Buyer · Seller · Shipper · Admin</text>
+<text x="870.0" y="269.5" font-size="12" text-anchor="middle" fill="#111">role derived on-chain: owner(),</text>
+<text x="870.0" y="285.5" font-size="12" text-anchor="middle" fill="#111">order.buyer / order.seller / order.shipper</text>
+<text x="650" y="249" font-size="11" text-anchor="middle" fill="#111">calls</text>
+<text x="46" y="371" font-size="13" text-anchor="start" font-weight="bold" fill="#111">WALLET LAYER</text>
+<rect x="580" y="380" width="330" height="60" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="745.0" y="406.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Browser wallet — MetaMask</text>
+<text x="745.0" y="423.5" font-size="12" text-anchor="middle" fill="#111">EIP-1193 injected provider (window.ethereum)</text>
+<text x="610" y="372" font-size="11" text-anchor="start" fill="#111">eth_requestAccounts · sign tx</text>
+<text x="610" y="466" font-size="11" text-anchor="start" fill="#111">signed tx (eth_sendTransaction)</text>
+<text x="342" y="398" font-size="11" text-anchor="start" font-weight="bold" fill="#111">publicClient reads:</text>
+<text x="342" y="413" font-size="11" text-anchor="start" fill="#111">readContract,</text>
+<text x="342" y="428" font-size="11" text-anchor="start" fill="#111">waitForTransactionReceipt</text>
+<text x="342" y="443" font-size="11" text-anchor="start" fill="#111">(HTTP JSON-RPC 127.0.0.1:8545)</text>
+<text x="46" y="521" font-size="13" text-anchor="start" font-weight="bold" fill="#111">BLOCKCHAIN NETWORKS (JSON-RPC)</text>
+<rect x="50" y="535" width="570" height="95" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="335.0" y="571.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Hardhat Network — chainId 31337 (local)</text>
+<text x="335.0" y="588.0" font-size="12" text-anchor="middle" fill="#111">npx hardhat node @ 127.0.0.1:8545 / in-process network</text>
+<text x="335.0" y="604.0" font-size="12" text-anchor="middle" fill="#111">frontend demo · tests · coverage · gas benchmark · RQ3</text>
+<rect x="660" y="535" width="400" height="95" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="860.0" y="563.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Ethereum Sepolia — chainId 11155111</text>
+<text x="860.0" y="580.0" font-size="12" text-anchor="middle" fill="#111">final deployment 0x81578Eb0…A638</text>
+<text x="860.0" y="596.0" font-size="12" text-anchor="middle" fill="#111">owner() = deployer EOA 0xd0f8…7F31</text>
+<text x="860.0" y="612.0" font-size="12" text-anchor="middle" fill="#111">latency experiment: 30 × createOrder()</text>
+<text x="597" y="670" font-size="11" text-anchor="middle" font-style="italic" fill="#111">same frozen bytecode executes on-chain</text>
+<text x="46" y="701" font-size="13" text-anchor="start" font-weight="bold" fill="#111">ON-CHAIN SMART CONTRACT</text>
+<rect x="200" y="718" width="760" height="82" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="580.0" y="747.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">DeliveryContract.sol  (Solidity 0.8.28, frozen protocol v1)</text>
+<text x="580.0" y="764.5" font-size="12" text-anchor="middle" fill="#111">order FSM · delivery-fee escrow · platform fee · dispute bond · 48 h / 72 h timeouts</text>
+<text x="580.0" y="780.5" font-size="12" text-anchor="middle" fill="#111">pull-payment withdraw() · evidence references stored as strings (URI / hash)</text>
+<rect x="50" y="830" width="400" height="60" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="250.0" y="856.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">OpenZeppelin Contracts v5</text>
+<text x="250.0" y="873.5" font-size="12" text-anchor="middle" fill="#111">Ownable · Pausable · ReentrancyGuard</text>
+<rect x="490" y="830" width="570" height="60" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="775.0" y="856.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Admin access: owner() = single EOA (no Timelock / Multisig)</text>
+<text x="775.0" y="873.5" font-size="12" text-anchor="middle" fill="#111">onlyOwner: setPlatformFeeRate · resolveDispute · pause · unpause</text>
+<text x="262" y="820" font-size="11" text-anchor="start" fill="#111">inherits</text>
+<text x="792" y="820" font-size="11" text-anchor="start" fill="#111">onlyOwner</text>
+<text x="482" y="922" font-size="11" text-anchor="start" fill="#111">reference strings only (metadataURI, proofHash, evidenceHash)</text>
+<text x="46" y="951" font-size="13" text-anchor="start" font-weight="bold" fill="#111">OFF-CHAIN EVIDENCE — OUTSIDE PROTOTYPE SCOPE</text>
+<rect x="200" y="960" width="760" height="58" rx="4" fill="#fafafa" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="580.0" y="985.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Off-chain evidence files (no storage / encryption implemented)</text>
+<text x="580.0" y="1002.5" font-size="12" text-anchor="middle" fill="#111">demo uses placeholder ipfs:// URIs; RQ3 checks keccak256(local evidence JSON) vs on-chain evidenceHash</text>
+<text x="1166" y="89" font-size="13" text-anchor="start" font-weight="bold" fill="#111">DEV &amp; EVALUATION TOOLING</text>
+<rect x="1170" y="105" width="300" height="72" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1320.0" y="129.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Hardhat 2.28 + ethers v6</text>
+<text x="1320.0" y="146.5" font-size="12" text-anchor="middle" fill="#111">compile · 60 Mocha / Chai tests</text>
+<text x="1320.0" y="162.5" font-size="12" text-anchor="middle" fill="#111">Ignition + deploy.js deployment</text>
+<rect x="1170" y="192" width="300" height="56" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1320.0" y="216.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">solidity-coverage</text>
+<text x="1320.0" y="233.5" font-size="12" text-anchor="middle" fill="#111">100% statements · 95.71% branches</text>
+<rect x="1170" y="263" width="300" height="56" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1320.0" y="287.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Slither 0.11.6</text>
+<text x="1320.0" y="304.5" font-size="12" text-anchor="middle" fill="#111">0 High / Critical findings</text>
+<rect x="1170" y="334" width="300" height="96" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1320.0" y="362.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Gas benchmark</text>
+<text x="1320.0" y="379.5" font-size="12" text-anchor="middle" fill="#111">hardhat-gas-reporter + measure-gas.js</text>
+<text x="1320.0" y="395.5" font-size="12" text-anchor="middle" fill="#111">vs DeliveryContractBaseline.sol</text>
+<text x="1320.0" y="411.5" font-size="12" text-anchor="middle" fill="#111">(unoptimized; local Hardhat only)</text>
+<rect x="1170" y="447" width="300" height="72" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1320.0" y="471.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">RQ3 reconstruction</text>
+<text x="1320.0" y="488.5" font-size="12" text-anchor="middle" fill="#111">rq3-reconstruct.js on local Hardhat</text>
+<text x="1320.0" y="504.5" font-size="12" text-anchor="middle" fill="#111">(evm_increaseTime for 48 h / 72 h)</text>
+<rect x="1170" y="535" width="300" height="95" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1320.0" y="563.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Sepolia deployment &amp; latency</text>
+<text x="1320.0" y="580.0" font-size="12" text-anchor="middle" fill="#111">Ignition DeliveryContractModule</text>
+<text x="1320.0" y="596.0" font-size="12" text-anchor="middle" fill="#111">measure-sepolia-latency.js (n = 30)</text>
+<text x="1320.0" y="612.0" font-size="12" text-anchor="middle" fill="#111">createOrder() at random 1–10 min</text>
+<text x="1115" y="568" font-size="11" text-anchor="middle" fill="#111">--network</text>
+<text x="1115" y="602" font-size="11" text-anchor="middle" fill="#111">sepolia</text>
+<text x="1330" y="657" font-size="11" text-anchor="start" fill="#111">CSV / JSON raw data</text>
+<rect x="1170" y="675" width="300" height="72" rx="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1320.0" y="699.5" font-size="14" text-anchor="middle" font-weight="bold" fill="#111">Jupyter notebook</text>
+<text x="1320.0" y="716.5" font-size="12" text-anchor="middle" fill="#111">Last_Mile_Project_Report.ipynb</text>
+<text x="1320.0" y="732.5" font-size="12" text-anchor="middle" fill="#111">gas · latency · RQ3 · coverage</text>
+<text x="1184" y="922" font-size="12" text-anchor="start" font-weight="bold" fill="#111">Legend</text>
+<text x="1246" y="948" font-size="11" text-anchor="start" fill="#111">call / data flow</text>
+<text x="1246" y="972" font-size="11" text-anchor="start" fill="#111">inheritance</text>
+<rect x="1184" y="984" width="50" height="16" rx="2" fill="#fafafa" stroke="#555" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="1246" y="996" font-size="11" text-anchor="start" fill="#111">outside prototype scope</text></svg>
