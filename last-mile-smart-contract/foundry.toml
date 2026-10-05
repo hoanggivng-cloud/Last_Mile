@@ -13,7 +13,21 @@ evm_version = "paris"
 via_ir = true
 optimizer = true
 optimizer_runs = 200
+# Cho phep afterInvariant ghi thong ke do phu ra CSV.
+fs_permissions = [{ access = "read-write", path = "./performance-data/foundry" }]
 
-# Chay: forge test --match-contract DeliveryContractFuzzTest -vvv
+# Fuzz/invariant: seed co dinh de tai lap ket qua (seed dung chung cho fuzz va invariant).
+[profile.default.fuzz]
+runs = 1000
+seed = "0x4c4d"
+
+[profile.default.invariant]
+runs = 256
+depth = 100
+fail_on_revert = true
+
+# Chay:
+#   forge test --match-contract DeliveryContractFuzzTest -vvv
+#   forge test --match-contract DeliveryContractInvariantTest -vv
 # forge-std va contracts da co san trong node_modules (dung chung voi Hardhat),
 # khong can `forge install` them.

@@ -11,10 +11,8 @@ pragma solidity ^0.8.19;
 //  tham so fuzz va tu dong "shrink" ve truong hop toi thieu khi tim thay
 //  vi pham, manh hon nhieu so vi vong lap JS co dinh so lan lap.
 //
-//  Moi truong chay Hien tai KHONG co san `forge` (Foundry CLI) - file nay
-//  da duoc bien soan can than theo dung API cua contracts/DeliveryContract.sol
-//  va OpenZeppelin 5.x, nhung CHUA duoc thuc thi trong phien lam viec nay.
-//  Cai Foundry (https://getfoundry.sh) roi chay:
+//  Da chay voi forge 1.5.1 (1000 runs, seed 0x4c4d - xem foundry.toml);
+//  ket qua luu tai performance-data/foundry/fuzz-run.log. Chay:
 //    forge test --match-contract DeliveryContractFuzzTest -vvv
 //
 //  Cac bat bien duoc kiem chung:

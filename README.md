@@ -101,7 +101,10 @@ Final Sepolia deployment:
 ```text
 Network:   Ethereum Sepolia (chainId 11155111)
 Contract:  0x81578Eb0824ba615bfA17C3d0111c2686D0BA638
-Owner:     0xd0f8B50505fb22092725a17706cA2B208e0b7F31 (single EOA)
+Owner:     0x4a9487f6391A15fF884CC84d67D603B3b1a97f72 (single EOA)
+           transferred on 29 Sep 2026 (block 11,808,412) from the original
+           deployer 0xd0f8B50505fb22092725a17706cA2B208e0b7F31, whose key leaked;
+           all experiments ran under the original deployer; contract logic unchanged
 Record:    ignition/deployments/final-sepolia-20260829/
 ```
 
@@ -152,16 +155,16 @@ Raw data: `gas-final.csv`, `gas-final.json`.
 
 ### Sepolia latency
 
-30 `createOrder()` transactions were submitted sequentially at randomized 1–10 minute intervals (current dataset, 16 Sep 2026):
+30 `createOrder()` transactions were submitted sequentially to the final contract `0x81578Eb0…A638` at randomized 1–10 minute intervals (28 Aug 2026):
 
 ```text
-Mean:    12.046 s
-Median:  10.718 s
-SD:       7.203 s
-P95:     26.84 s
+Mean:    13.696 s
+Median:  12.139 s
+SD:       7.149 s   (population SD; sample SD = 7.271 s)
+P95:     26.31 s
 ```
 
-An earlier run (29 Aug 2026, overwritten on disk) gave mean 13.696 s / median 12.139 s / SD 7.149 s / P95 26.31 s. Choose and lock one dataset before publication.
+A later re-run (16 Sep 2026) was accidentally executed against an older contract (`0xf200…`, different bytecode). It is archived in `notebook/latency/sepolia-30-old-contract-0xf200-20260916/` and is **not** part of the results.
 
 These values represent **observed Sepolia transaction-confirmation behavior**, not intrinsic smart-contract execution latency.
 
