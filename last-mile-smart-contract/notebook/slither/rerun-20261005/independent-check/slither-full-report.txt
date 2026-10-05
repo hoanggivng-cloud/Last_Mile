@@ -1,0 +1,135 @@
+'npx hardhat clean' running (wd: E:\lastmile\Last_Mile\last-mile-smart-contract)
+'npx hardhat clean --global' running (wd: E:\lastmile\Last_Mile\last-mile-smart-contract)
+'npx hardhat compile --force' running (wd: E:\lastmile\Last_Mile\last-mile-smart-contract)
+
+Detector: incorrect-equality
+DeliveryContract.canClaimDisputeTimeout(uint256) (contracts/DeliveryContract.sol#359-362) uses a dangerous strict equality:
+	- o.status == OrderStatus.DISPUTED && block.timestamp > o.disputeDeadline (contracts/DeliveryContract.sol#361)
+DeliveryContract.canClaimTimeout(uint256) (contracts/DeliveryContract.sol#355-358) uses a dangerous strict equality:
+	- o.status == OrderStatus.DELIVERED && block.timestamp > o.confirmationDeadline (contracts/DeliveryContract.sol#357)
+DeliveryContract.inStatus(uint256,DeliveryContract.OrderStatus) (contracts/DeliveryContract.sol#126-129) uses a dangerous strict equality:
+	- require(bool,string)(orders[orderId].status == expected,Order: sai trang thai) (contracts/DeliveryContract.sol#127)
+DeliveryContract.raiseDispute(uint256,string) (contracts/DeliveryContract.sol#241-260) uses a dangerous strict equality:
+	- require(bool,string)(msg.value == requiredBond,raiseDispute: sai muc coc) (contracts/DeliveryContract.sol#250)
+DeliveryContractBaseline.canClaimDisputeTimeout(uint256) (contracts/DeliveryContractBaseline.sol#320-324) uses a dangerous strict equality:
+	- o.status == OrderStatus.DISPUTED && block.timestamp > o.disputeDeadline (contracts/DeliveryContractBaseline.sol#323)
+DeliveryContractBaseline.canClaimTimeout(uint256) (contracts/DeliveryContractBaseline.sol#315-319) uses a dangerous strict equality:
+	- o.status == OrderStatus.DELIVERED && block.timestamp > o.confirmationDeadline (contracts/DeliveryContractBaseline.sol#318)
+DeliveryContractBaseline.confirmDelivery(uint256) (contracts/DeliveryContractBaseline.sol#165-178) uses a dangerous strict equality:
+	- require(bool,string)(orders[orderId].status == OrderStatus.DELIVERED,Order: invalid status) (contracts/DeliveryContractBaseline.sol#168)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+
+Detector: uninitialized-local
+DeliveryContractBaseline.createOrder(address,string).o (contracts/DeliveryContractBaseline.sol#102) is a local variable never initialized
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-local-variables
+
+Detector: timestamp
+DeliveryContract.assignShipper(uint256,address) (contracts/DeliveryContract.sol#182-191) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(shipperAddr != orders[orderId].buyer,assignShipper: shipper != buyer) (contracts/DeliveryContract.sol#186)
+DeliveryContract.confirmDelivery(uint256) (contracts/DeliveryContract.sol#214-223) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp <= orders[orderId].confirmationDeadline,confirmDelivery: het han 48h) (contracts/DeliveryContract.sol#217)
+DeliveryContract.claimTimeout(uint256) (contracts/DeliveryContract.sol#225-234) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp > orders[orderId].confirmationDeadline,claimTimeout: chua het 48h) (contracts/DeliveryContract.sol#228)
+DeliveryContract.raiseDispute(uint256,string) (contracts/DeliveryContract.sol#241-260) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == o.buyer || msg.sender == o.shipper,raiseDispute: chi buyer/shipper) (contracts/DeliveryContract.sol#245)
+	- require(bool,string)(block.timestamp <= o.confirmationDeadline,raiseDispute: het han 48h) (contracts/DeliveryContract.sol#246)
+	- require(bool,string)(msg.value == requiredBond,raiseDispute: sai muc coc) (contracts/DeliveryContract.sol#250)
+DeliveryContract.submitEvidence(uint256,string) (contracts/DeliveryContract.sol#268-284) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == o.buyer || msg.sender == o.shipper,submitEvidence: chi buyer/shipper) (contracts/DeliveryContract.sol#272-275)
+DeliveryContract.claimDisputeTimeout(uint256) (contracts/DeliveryContract.sol#322-339) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp > orders[orderId].disputeDeadline,claimDisputeTimeout: chua het 72h) (contracts/DeliveryContract.sol#325)
+DeliveryContract.canClaimTimeout(uint256) (contracts/DeliveryContract.sol#355-358) uses timestamp for comparisons
+	Dangerous comparisons:
+	- o.status == OrderStatus.DELIVERED && block.timestamp > o.confirmationDeadline (contracts/DeliveryContract.sol#357)
+DeliveryContract.canClaimDisputeTimeout(uint256) (contracts/DeliveryContract.sol#359-362) uses timestamp for comparisons
+	Dangerous comparisons:
+	- o.status == OrderStatus.DISPUTED && block.timestamp > o.disputeDeadline (contracts/DeliveryContract.sol#361)
+DeliveryContractBaseline.assignShipper(uint256,address) (contracts/DeliveryContractBaseline.sol#118-132) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#119)
+	- require(bool,string)(msg.sender == orders[orderId].seller,Order: seller only) (contracts/DeliveryContractBaseline.sol#120)
+	- require(bool,string)(orders[orderId].status == OrderStatus.CREATED,Order: invalid status) (contracts/DeliveryContractBaseline.sol#121)
+	- require(bool,string)(shipperAddr != orders[orderId].buyer,assignShipper: shipper != buyer) (contracts/DeliveryContractBaseline.sol#123)
+DeliveryContractBaseline.acceptAssignment(uint256) (contracts/DeliveryContractBaseline.sol#134-145) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#135)
+	- require(bool,string)(msg.sender == orders[orderId].shipper,Order: shipper only) (contracts/DeliveryContractBaseline.sol#136)
+	- require(bool,string)(orders[orderId].status == OrderStatus.ASSIGNED,Order: invalid status) (contracts/DeliveryContractBaseline.sol#137)
+DeliveryContractBaseline.markDelivered(uint256,string) (contracts/DeliveryContractBaseline.sol#147-163) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#148)
+	- require(bool,string)(msg.sender == orders[orderId].shipper,Order: shipper only) (contracts/DeliveryContractBaseline.sol#149)
+	- require(bool,string)(orders[orderId].status == OrderStatus.IN_TRANSIT,Order: invalid status) (contracts/DeliveryContractBaseline.sol#150)
+DeliveryContractBaseline.confirmDelivery(uint256) (contracts/DeliveryContractBaseline.sol#165-178) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#166)
+	- require(bool,string)(msg.sender == orders[orderId].buyer,Order: buyer only) (contracts/DeliveryContractBaseline.sol#167)
+	- require(bool,string)(orders[orderId].status == OrderStatus.DELIVERED,Order: invalid status) (contracts/DeliveryContractBaseline.sol#168)
+	- require(bool,string)(block.timestamp <= orders[orderId].confirmationDeadline,confirmDelivery: 48h window expired) (contracts/DeliveryContractBaseline.sol#169)
+DeliveryContractBaseline.claimTimeout(uint256) (contracts/DeliveryContractBaseline.sol#180-192) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#181)
+	- require(bool,string)(orders[orderId].status == OrderStatus.DELIVERED,Order: invalid status) (contracts/DeliveryContractBaseline.sol#182)
+	- require(bool,string)(block.timestamp > orders[orderId].confirmationDeadline,claimTimeout: 48h window not elapsed) (contracts/DeliveryContractBaseline.sol#183)
+DeliveryContractBaseline.raiseDispute(uint256,string) (contracts/DeliveryContractBaseline.sol#195-219) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#196)
+	- require(bool,string)(msg.sender == orders[orderId].buyer || msg.sender == orders[orderId].shipper,raiseDispute: buyer/shipper only) (contracts/DeliveryContractBaseline.sol#197-200)
+	- require(bool,string)(orders[orderId].status == OrderStatus.DELIVERED,Order: invalid status) (contracts/DeliveryContractBaseline.sol#201)
+	- require(bool,string)(block.timestamp <= orders[orderId].confirmationDeadline,raiseDispute: 48h window expired) (contracts/DeliveryContractBaseline.sol#202)
+DeliveryContractBaseline.disputeBond(uint256) (contracts/DeliveryContractBaseline.sol#221-224) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#222)
+DeliveryContractBaseline.submitEvidence(uint256,string) (contracts/DeliveryContractBaseline.sol#226-245) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#227)
+	- require(bool,string)(orders[orderId].status == OrderStatus.DISPUTED,Order: invalid status) (contracts/DeliveryContractBaseline.sol#228)
+DeliveryContractBaseline.resolveDispute(uint256,bool) (contracts/DeliveryContractBaseline.sol#247-276) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#248)
+	- require(bool,string)(orders[orderId].status == OrderStatus.DISPUTED,Order: invalid status) (contracts/DeliveryContractBaseline.sol#249)
+DeliveryContractBaseline.claimDisputeTimeout(uint256) (contracts/DeliveryContractBaseline.sol#278-297) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#279)
+	- require(bool,string)(orders[orderId].status == OrderStatus.DISPUTED,Order: invalid status) (contracts/DeliveryContractBaseline.sol#280)
+	- require(bool,string)(block.timestamp > orders[orderId].disputeDeadline,claimDisputeTimeout: 72h window not elapsed) (contracts/DeliveryContractBaseline.sol#281)
+DeliveryContractBaseline.getOrder(uint256) (contracts/DeliveryContractBaseline.sol#307-310) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#308)
+DeliveryContractBaseline.getOrderStatus(uint256) (contracts/DeliveryContractBaseline.sol#311-314) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#312)
+DeliveryContractBaseline.canClaimTimeout(uint256) (contracts/DeliveryContractBaseline.sol#315-319) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#316)
+	- o.status == OrderStatus.DELIVERED && block.timestamp > o.confirmationDeadline (contracts/DeliveryContractBaseline.sol#318)
+DeliveryContractBaseline.canClaimDisputeTimeout(uint256) (contracts/DeliveryContractBaseline.sol#320-324) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(orders[orderId].buyer != address(0),Order: does not exist) (contracts/DeliveryContractBaseline.sol#321)
+	- o.status == OrderStatus.DISPUTED && block.timestamp > o.disputeDeadline (contracts/DeliveryContractBaseline.sol#323)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Detector: solc-version
+Version constraint ^0.8.19 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.19 (contracts/DeliveryContract.sol#2)
+	- ^0.8.19 (contracts/DeliveryContractBaseline.sol#2)
+	- ^0.8.19 (contracts/GovernanceImports.sol#2)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+
+Detector: low-level-calls
+Low level call in DeliveryContract.withdraw() (contracts/DeliveryContract.sol#341-347):
+	- (ok,None) = address(msg.sender).call{value: amount}() (contracts/DeliveryContract.sol#345)
+Low level call in DeliveryContractBaseline.withdraw() (contracts/DeliveryContractBaseline.sol#299-305):
+	- (ok,None) = address(msg.sender).call{value: amount}() (contracts/DeliveryContractBaseline.sol#303)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+. analyzed (19 contracts with 102 detectors), 33 result(s) found

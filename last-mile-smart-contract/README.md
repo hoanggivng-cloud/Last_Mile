@@ -44,7 +44,7 @@ Bản vector: [`docs/figure2-system-architecture.pdf`](docs/figure2-system-archi
 - `solidity-coverage 0.8.17`, `hardhat-gas-reporter`, Slither `0.11.6`
 - React 19 + Vite + viem trong `frontend/`
 - Jupyter notebook tổng hợp kết quả trong `notebook/`
-- Foundry fuzz test (`test/DeliveryContract.t.sol`) — **đã viết nhưng chưa chạy** (môi trường không có `forge` CLI), không thuộc kết quả đã công bố
+- Foundry `1.5.1`: fuzz test (`test/DeliveryContract.t.sol`, 1000 runs) và invariant test cho 6 bất biến (`test/DeliveryContract.invariant.t.sol`, 256 runs × depth 100, seed `0x4c4d`) — lệnh, log và kết quả tại `performance-data/foundry/`
 
 ## Cấu trúc project
 
@@ -56,7 +56,8 @@ contracts/
 test/
   DeliveryContract_test.js      # 50 test: lifecycle, dispute, timeout, phân quyền, biên, pause, bảo toàn quỹ
   BaselineEquivalence_test.js   # 10 test (EQ01–EQ10): baseline tương đương chức năng với contract chính
-  DeliveryContract.t.sol        # fuzz test Foundry (chưa chạy)
+  DeliveryContract.t.sol        # fuzz test Foundry (stateless, 3 test)
+  DeliveryContract.invariant.t.sol # invariant test Foundry (handler + 6 bất biến INV1–INV6)
 scripts/
   deploy.js                     # deploy trực tiếp bằng factory, ghi deployed.json
   measure-gas.js                # gas từng hàm, baseline vs optimized -> gas-final.json/csv
