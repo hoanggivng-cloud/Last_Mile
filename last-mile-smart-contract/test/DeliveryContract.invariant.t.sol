@@ -9,6 +9,9 @@ pragma solidity ^0.8.19;
 //    INV4  Escrow conservation          - balance == tong pending + tong tien dang khoa
 //    INV5  Single withdrawal            - moi khoan pending chi rut duoc dung 1 lan, dung so tien
 //    INV6  Dispute liveness             - don DISPUTED luon dong duoc (admin hoac timeout), ke ca khi pause
+//    INV7  Order liveness (v1.1)        - MOI don chua ket thuc deu co loi thoat ve trang thai ket thuc
+//                                         sau khi het timeout, ke ca khi pause (cancelOrder/claimTimeout/
+//                                         claimDisputeTimeout)
 //
 //  Fuzzer goi ngau nhien cac ham cua DeliveryHandler (createOrder ... withdraw, warp)
 //  voi caller ngau nhien trong 5 actor (4 EOA + admin). Handler dung try/catch nen
@@ -144,16 +147,17 @@ contract DeliveryHandler is Test {
     function createOrder(uint256 bSeed, uint256 sSeed, uint256 amount) external {
         address buyer = _any(bSeed);
         address seller = _any(sSeed);
-        amount = bound(amount, 1, 100 ether);
+        amount = bound(amount, dc.MIN_ORDER_AMOUNT(), 100 ether);
         vm.deal(buyer, buyer.balance + amount);
         uint256[] memory before = _pending();
+        bool wasPaused = dc.paused();
 
         vm.prank(buyer);
         try dc.createOrder{value: amount}(seller, "ipfs://meta") returns (uint256 id) {
             okCalls["createOrder"]++;
             totalDeposited += amount;
             _credit(before); // phi platform -> pendingWithdrawals[admin]
-            if (seller == buyer || _status(id) != CREATED) unauthorizedTransitions++;
+            if (wasPaused || seller == buyer || _status(id) != CREATED) unauthorizedTransitions++;
             ghostStatus[id] = CREATED;
         } catch {}
     }
@@ -164,11 +168,12 @@ contract DeliveryHandler is Test {
         DeliveryContract.Order memory o = dc.getOrder(id);
         address caller = _pick(cSeed, o.seller);
         address shipperAddr = _any(shSeed);
+        bool wasPaused = dc.paused();
 
         vm.prank(caller);
         try dc.assignShipper(id, shipperAddr) {
             _onSuccess("assignShipper", id, uint8(o.status));
-            bool allowed = uint8(o.status) == CREATED && caller == o.seller && shipperAddr != o.buyer;
+            bool allowed = !wasPaused && uint8(o.status) == CREATED && caller == o.seller && shipperAddr != o.buyer;
             _transition(id, allowed, ASSIGNED);
         } catch {}
     }
@@ -259,7 +264,8 @@ contract DeliveryHandler is Test {
         vm.prank(caller);
         try dc.submitEvidence(id, "ipfs://evidence") {
             _onSuccess("submitEvidence", id, uint8(o.status));
-            bool allowed = uint8(o.status) == DISPUTED && (caller == o.buyer || caller == o.shipper);
+            bool allowed = uint8(o.status) == DISPUTED && (caller == o.buyer || caller == o.shipper)
+                && block.timestamp <= o.disputeDeadline;
             _transition(id, allowed, DISPUTED);
         } catch {}
     }
@@ -274,7 +280,9 @@ contract DeliveryHandler is Test {
         vm.prank(caller);
         try dc.resolveDispute(id, favorBuyer) {
             _onSuccess("resolveDispute", id, uint8(o.status));
-            _transition(id, uint8(o.status) == DISPUTED && caller == admin, favorBuyer ? CANCELLED : COMPLETED);
+            bool inWindow = block.timestamp >= o.disputeDeadline - dc.DISPUTE_TIMEOUT() + dc.EVIDENCE_WINDOW()
+                && block.timestamp <= o.disputeDeadline;
+            _transition(id, uint8(o.status) == DISPUTED && caller == admin && inWindow, favorBuyer ? CANCELLED : COMPLETED);
             _settled(id, before, o.amount + o.disputeBond);
         } catch {}
     }
@@ -292,6 +300,34 @@ contract DeliveryHandler is Test {
             _transition(id, uint8(o.status) == DISPUTED && block.timestamp > o.disputeDeadline, SPLIT);
             _settled(id, before, o.amount + o.disputeBond);
         } catch {}
+    }
+
+    function cancelOrder(uint256 oSeed, uint256 cSeed) external {
+        uint256 n = dc.totalOrders();
+        if (n == 0) return;
+        uint256 id = _orderIn(oSeed, uint8((oSeed >> 32) % 3)); // CREATED / ASSIGNED / IN_TRANSIT
+        DeliveryContract.Order memory o = dc.getOrder(id);
+        address caller = _any(cSeed);
+        uint256[] memory before = _pending();
+
+        vm.prank(caller);
+        try dc.cancelOrder(id) {
+            _onSuccess("cancelOrder", id, uint8(o.status));
+            uint8 s = uint8(o.status);
+            bool allowed = (s == CREATED && (caller == o.buyer || caller == o.seller))
+                || (s == ASSIGNED && block.timestamp > o.assignedAt + dc.ACCEPT_TIMEOUT())
+                || (s == IN_TRANSIT && block.timestamp > o.pickupTime + dc.DELIVERY_TIMEOUT());
+            _transition(id, allowed, CANCELLED);
+            _settled(id, before, o.amount);
+        } catch {}
+    }
+
+    function togglePause() external {
+        bool wasPaused = dc.paused(); // doc truoc: vm.prank ap cho call ke tiep, ke ca view
+        vm.prank(admin);
+        if (wasPaused) dc.unpause();
+        else dc.pause();
+        okCalls["togglePause"]++;
     }
 
     function withdraw(uint256 cSeed) external {
@@ -338,7 +374,7 @@ contract DeliveryContractInvariantTest is Test {
         eoas[3] = makeAddr("dave");
         handler = new DeliveryHandler(dc, admin, eoas);
 
-        bytes4[] memory selectors = new bytes4[](12);
+        bytes4[] memory selectors = new bytes4[](14);
         selectors[0] = DeliveryHandler.createOrder.selector;
         selectors[1] = DeliveryHandler.assignShipper.selector;
         selectors[2] = DeliveryHandler.acceptAssignment.selector;
@@ -351,6 +387,8 @@ contract DeliveryContractInvariantTest is Test {
         selectors[9] = DeliveryHandler.claimDisputeTimeout.selector;
         selectors[10] = DeliveryHandler.withdraw.selector;
         selectors[11] = DeliveryHandler.warp.selector;
+        selectors[12] = DeliveryHandler.cancelOrder.selector;
+        selectors[13] = DeliveryHandler.togglePause.selector;
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
         targetContract(address(handler));
     }
@@ -434,24 +472,66 @@ contract DeliveryContractInvariantTest is Test {
             if (uint8(dc.getOrderStatus(id)) != 6) continue;
             DeliveryContract.Order memory o = dc.getOrder(id);
 
-            uint256 snap = vm.snapshotState();
-            vm.prank(admin);
-            dc.pause();
-
-            // (a) admin phan xu
-            vm.prank(admin);
-            dc.resolveDispute(id, true);
-            assertEq(uint8(dc.getOrderStatus(id)), 7, "INV6: admin cannot resolve dispute");
-            vm.revertToState(snap);
+            uint256 snap;
+            // (a) admin phan xu - chi khi chua qua disputeDeadline (v1.1: sau do chi con timeout)
+            if (block.timestamp <= o.disputeDeadline) {
+                snap = vm.snapshotState();
+                if (!dc.paused()) {
+                    vm.prank(admin);
+                    dc.pause();
+                }
+                uint256 openAt = o.disputeDeadline - dc.DISPUTE_TIMEOUT() + dc.EVIDENCE_WINDOW();
+                if (block.timestamp < openAt) vm.warp(openAt);
+                vm.prank(admin);
+                dc.resolveDispute(id, true);
+                assertEq(uint8(dc.getOrderStatus(id)), 7, "INV6: admin cannot resolve dispute");
+                vm.revertToState(snap);
+            }
 
             // (b) timeout permissionless
             snap = vm.snapshotState();
-            vm.prank(admin);
-            dc.pause();
-            vm.warp(o.disputeDeadline + 1);
+            if (!dc.paused()) {
+                vm.prank(admin);
+                dc.pause();
+            }
+            if (block.timestamp <= o.disputeDeadline) vm.warp(o.disputeDeadline + 1);
             vm.prank(stranger);
             dc.claimDisputeTimeout(id);
             assertEq(uint8(dc.getOrderStatus(id)), 8, "INV6: dispute stuck after timeout");
+            vm.revertToState(snap);
+        }
+    }
+
+    /// INV7: moi don chua ket thuc deu co loi thoat permissionless ve trang thai ket thuc sau khi
+    /// het moi timeout, ke ca khi contract dang pause - khong don nao bi khoa tien vinh vien.
+    function invariant_orderLiveness() public {
+        uint256 n = dc.totalOrders();
+        for (uint256 id = 1; id <= n; id++) {
+            uint8 s = uint8(dc.getOrderStatus(id));
+            if (_isTerminal(s)) continue;
+            DeliveryContract.Order memory o = dc.getOrder(id);
+
+            uint256 snap = vm.snapshotState();
+            if (!dc.paused()) {
+                vm.prank(admin);
+                dc.pause();
+            }
+            vm.warp(block.timestamp + dc.DELIVERY_TIMEOUT() + dc.DISPUTE_TIMEOUT() + 1);
+
+            if (s == 0) {
+                vm.prank(o.buyer);
+                dc.cancelOrder(id);
+            } else if (s == 1 || s == 2) {
+                vm.prank(stranger);
+                dc.cancelOrder(id);
+            } else if (s == 3) {
+                vm.prank(stranger);
+                dc.claimTimeout(id);
+            } else {
+                vm.prank(stranger);
+                dc.claimDisputeTimeout(id);
+            }
+            assertTrue(_isTerminal(uint8(dc.getOrderStatus(id))), "INV7: order stuck in non-terminal state");
             vm.revertToState(snap);
         }
     }

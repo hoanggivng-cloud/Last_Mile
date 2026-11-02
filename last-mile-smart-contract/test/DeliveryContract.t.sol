@@ -75,7 +75,7 @@ contract DeliveryContractFuzzTest is Test {
         bool favorBuyer,
         bool initiatorIsBuyer
     ) public {
-        uint256 amount = bound(amountSeed, 1, 1_000 ether);
+        uint256 amount = bound(amountSeed, delivery.MIN_ORDER_AMOUNT(), 1_000 ether);
         uint256 orderId = _createToDelivered(amount);
 
         DeliveryContract.Order memory order = delivery.getOrder(orderId);
@@ -89,6 +89,7 @@ contract DeliveryContractFuzzTest is Test {
 
         uint256 contractBalanceBefore = address(delivery).balance;
 
+        vm.warp(block.timestamp + delivery.EVIDENCE_WINDOW()); // v1.1: cua so nop bang chung
         delivery.resolveDispute(orderId, favorBuyer); // test contract la owner()
 
         // I1: khong ETH nao bien mat khoi contract truoc khi ai do rut ra.
@@ -121,7 +122,7 @@ contract DeliveryContractFuzzTest is Test {
 
     /// I6: claimDisputeTimeout luon chia amount thanh hai phan cong dung lai bang amount goc.
     function testFuzz_ClaimDisputeTimeoutConservesFunds(uint256 amountSeed, bool initiatorIsBuyer) public {
-        uint256 amount = bound(amountSeed, 1, 1_000 ether);
+        uint256 amount = bound(amountSeed, delivery.MIN_ORDER_AMOUNT(), 1_000 ether);
         uint256 orderId = _createToDelivered(amount);
         DeliveryContract.Order memory order = delivery.getOrder(orderId);
 
@@ -148,7 +149,7 @@ contract DeliveryContractFuzzTest is Test {
 
     /// I1: happy-path (khong dispute) cung phai bao toan quy - shipper nhan dung amount, khong hon khong kem.
     function testFuzz_HappyPathConservesFunds(uint256 amountSeed) public {
-        uint256 amount = bound(amountSeed, 1, 1_000 ether);
+        uint256 amount = bound(amountSeed, delivery.MIN_ORDER_AMOUNT(), 1_000 ether);
         uint256 orderId = _createToDelivered(amount);
         DeliveryContract.Order memory order = delivery.getOrder(orderId);
 

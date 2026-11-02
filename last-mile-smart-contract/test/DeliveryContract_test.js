@@ -73,6 +73,11 @@ describe("DeliveryContract", function () {
     await ethers.provider.send("evm_mine", []);
   }
 
+  // v1.1: resolveDispute chi goi duoc sau EVIDENCE_WINDOW (24h) tinh tu luc mo tranh chap.
+  async function passEvidenceWindow() {
+    await increaseTime(24 * 3600);
+  }
+
   it("TC01 - deploy thanh cong, contract co dia chi hop le", async function () {
     expect(await contract.getAddress()).to.match(/^0x[0-9a-fA-F]{40}$/);
   });
@@ -89,10 +94,14 @@ describe("DeliveryContract", function () {
     expect(await contract.totalOrders()).to.equal(1n);
   });
 
-  it("TC03 - revert neu value = 0", async function () {
-    await expectTx(
-      contract.connect(buyer).createOrder(seller.address, META, { value: 0n }),
-    ).to.be.revertedWith("createOrder: phai gui ETH");
+  it("TC03 - revert neu value = 0 hoac duoi MIN_ORDER_AMOUNT", async function () {
+    const min = await contract.MIN_ORDER_AMOUNT();
+    for (const value of [0n, min - 1n]) {
+      await expectTx(
+        contract.connect(buyer).createOrder(seller.address, META, { value }),
+      ).to.be.revertedWith("createOrder: duoi muc toi thieu");
+    }
+    await contract.connect(buyer).createOrder(seller.address, META, { value: min });
   });
 
   it("TC04 - revert neu buyer trung voi seller", async function () {
@@ -238,6 +247,7 @@ describe("DeliveryContract", function () {
     const id = await getToDelivered();
     const bond = await contract.disputeBond(id);
     await raiseDispute(id, buyer, "Hang bi hong");
+    await passEvidenceWindow();
     await contract.connect(owner).resolveDispute(id, true);
 
     expect((await contract.getOrder(id)).status).to.equal(Status.CANCELLED);
@@ -252,6 +262,7 @@ describe("DeliveryContract", function () {
     const id = await getToDelivered();
     const bond = await contract.disputeBond(id);
     await raiseDispute(id, buyer, "Khieu nai vo can cu");
+    await passEvidenceWindow();
     await contract.connect(owner).resolveDispute(id, false); // favor shipper
 
     expect((await contract.getOrder(id)).status).to.equal(Status.COMPLETED);
@@ -266,6 +277,7 @@ describe("DeliveryContract", function () {
     const id = await getToDelivered();
     const bond = await contract.disputeBond(id);
     await raiseDispute(id, shipper, "Buyer tu choi xac nhan sai su that");
+    await passEvidenceWindow();
     await contract.connect(owner).resolveDispute(id, false); // favor shipper = initiator thang
 
     expect(await contract.pendingWithdrawals(shipper.address)).to.equal(
@@ -277,6 +289,7 @@ describe("DeliveryContract", function () {
     const id = await getToDelivered();
     const bond = await contract.disputeBond(id);
     await raiseDispute(id, shipper, "Tranh chap khong co can cu");
+    await passEvidenceWindow();
     await contract.connect(owner).resolveDispute(id, true); // favor buyer
 
     expect(await contract.pendingWithdrawals(buyer.address)).to.equal(
@@ -462,6 +475,7 @@ describe("DeliveryContract", function () {
 
   it("TC28 - resolveDispute hai lan bi tu choi va khong cong tien lap", async function () {
     const id = await getToDisputed();
+    await passEvidenceWindow();
     await contract.connect(owner).resolveDispute(id, false);
 
     expect(await contract.getOrderStatus(id)).to.equal(Status.COMPLETED);
@@ -605,22 +619,16 @@ describe("DeliveryContract", function () {
     ).to.be.revertedWith("createOrder: seller khong hop le");
   });
 
-  it("TC38b - khi pause: chan ca acceptAssignment va markDelivered", async function () {
+  it("TC38b - khi pause: shipper VAN acceptAssignment va markDelivered duoc (cancelOrder timeout van chay)", async function () {
     const id = await createOrder();
     await contract.connect(seller).assignShipper(id, shipper.address);
     await contract.connect(owner).pause();
 
-    await expectTx(
-      contract.connect(shipper).acceptAssignment(id),
-    ).to.be.revertedWithCustomError(contract, "EnforcedPause");
-
-    await contract.connect(owner).unpause();
     await contract.connect(shipper).acceptAssignment(id);
-    await contract.connect(owner).pause();
+    expect(await contract.getOrderStatus(id)).to.equal(Status.IN_TRANSIT);
 
-    await expectTx(
-      contract.connect(shipper).markDelivered(id, PROOF),
-    ).to.be.revertedWithCustomError(contract, "EnforcedPause");
+    await contract.connect(shipper).markDelivered(id, PROOF);
+    expect(await contract.getOrderStatus(id)).to.equal(Status.DELIVERED);
   });
 
   it("TC23b - confirmDelivery revert neu goi sau khi het han 48h", async function () {
@@ -659,7 +667,7 @@ describe("DeliveryContract", function () {
       expect(await contract.paused()).to.equal(false);
     });
 
-    it("TC37 - khi pause: chan cac hanh dong tao rui ro moi (createOrder, assign, accept, markDelivered, raiseDispute, submitEvidence)", async function () {
+    it("TC37 - khi pause: chi chan tiep nhan don moi (createOrder, assignShipper); raiseDispute/submitEvidence van mo", async function () {
       const id = await getToDelivered();
       await contract.connect(owner).pause();
 
@@ -678,32 +686,42 @@ describe("DeliveryContract", function () {
         contract.connect(seller).assignShipper(freshId, shipper.address),
       ).to.be.revertedWithCustomError(contract, "EnforcedPause");
 
-      const bond = await contract.disputeBond(id);
-      await expectTx(
-        contract.connect(buyer).raiseDispute(id, "test", { value: bond }),
-      ).to.be.revertedWithCustomError(contract, "EnforcedPause");
-      await expectTx(
-        contract.connect(buyer).submitEvidence(id, "ipfs://x"),
-      ).to.be.revertedWithCustomError(contract, "EnforcedPause");
+      // Pause-fairness: buyer van tu bao ve duoc trong khi confirmationDeadline dang chay.
+      await raiseDispute(id, buyer, "test");
+      expect(await contract.getOrderStatus(id)).to.equal(Status.DISPUTED);
+      await contract.connect(buyer).submitEvidence(id, "ipfs://x");
+      expect((await contract.getOrder(id)).buyerEvidenceHash).to.equal("ipfs://x");
     });
 
-    it("TC38 - khi pause: withdraw/claimTimeout/claimDisputeTimeout/resolveDispute van hoat dong (loi thoat)", async function () {
-      const disputedId = await getToDisputed();
+    it("TC38 - khi pause: withdraw/claimTimeout/claimDisputeTimeout/resolveDispute/cancelOrder van hoat dong (loi thoat)", async function () {
+      const resolvedId = await getToDisputed();
+      const splitId = await getToDisputed();
       const timeoutId = await getToDelivered();
+      const cancelId = await createOrder();
 
       await contract.connect(buyer).confirmDelivery(await getToDelivered());
       const withdrawBuyerBefore = await ethers.provider.getBalance(buyer.address);
 
       await contract.connect(owner).pause();
 
-      // resolveDispute van chay duoc de khong lam ket dong tranh chap dang mo
-      await contract.connect(owner).resolveDispute(disputedId, true);
-      expect(await contract.getOrderStatus(disputedId)).to.equal(Status.CANCELLED);
+      // cancelOrder van chay duoc (don CREATED)
+      await contract.connect(buyer).cancelOrder(cancelId);
+      expect(await contract.getOrderStatus(cancelId)).to.equal(Status.CANCELLED);
 
-      // claimTimeout van chay duoc
-      await increaseTime(49 * 3600);
+      // resolveDispute van chay duoc (sau cua so bang chung) de khong lam ket dong tranh chap dang mo
+      await passEvidenceWindow();
+      await contract.connect(owner).resolveDispute(resolvedId, true);
+      expect(await contract.getOrderStatus(resolvedId)).to.equal(Status.CANCELLED);
+
+      // claimTimeout van chay duoc (24h + 25h = 49h > 48h)
+      await increaseTime(25 * 3600);
       await contract.connect(other).claimTimeout(timeoutId);
       expect(await contract.getOrderStatus(timeoutId)).to.equal(Status.COMPLETED);
+
+      // claimDisputeTimeout van chay duoc (49h + 24h = 73h > 72h)
+      await increaseTime(24 * 3600);
+      await contract.connect(other).claimDisputeTimeout(splitId);
+      expect(await contract.getOrderStatus(splitId)).to.equal(Status.SPLIT);
 
       // withdraw van chay duoc
       await contract.connect(buyer).withdraw();
@@ -732,6 +750,7 @@ describe("DeliveryContract", function () {
           await contract.getAddress(),
         );
 
+        await passEvidenceWindow();
         await contract.connect(owner).resolveDispute(id, favorBuyer);
 
         const buyerPending = await contract.pendingWithdrawals(buyer.address);

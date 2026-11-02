@@ -375,6 +375,9 @@ function runControlledGasSuite(contractName) {
           // J. RESOLVE DISPUTE
           // ==================================================
 
+          // v1.1: resolveDispute chi goi duoc sau EVIDENCE_WINDOW (24h)
+          await increaseTime(24 * 3600);
+
           await (
             await contract
               .connect(owner)

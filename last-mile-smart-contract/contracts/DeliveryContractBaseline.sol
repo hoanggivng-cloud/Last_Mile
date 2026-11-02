@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.19;
+pragma solidity 0.8.28;
 
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/utils/Pausable.sol";
@@ -30,6 +30,10 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable, Pausable {
     uint256 public constant DISPUTE_TIMEOUT       = 72 hours;
     uint256 public constant MAX_PLATFORM_FEE      = 500; // 5%
     uint256 public constant DISPUTE_BOND_BPS      = 1000; // 10%
+    uint256 public constant EVIDENCE_WINDOW       = 24 hours;
+    uint256 public constant ACCEPT_TIMEOUT        = 24 hours;
+    uint256 public constant DELIVERY_TIMEOUT      = 7 days;
+    uint256 public constant MIN_ORDER_AMOUNT      = 10_000;
 
     enum OrderStatus {
         CREATED, ASSIGNED, IN_TRANSIT, DELIVERED, CONFIRMED, COMPLETED, DISPUTED, CANCELLED, SPLIT
@@ -43,6 +47,7 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable, Pausable {
         uint256     amount;
         uint256     platformFee;
         OrderStatus status;
+        uint64      assignedAt;
         string      proofHash;
         string      metadataURI;
         string      disputeReason;
@@ -87,11 +92,15 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable, Pausable {
         _unpause();
     }
 
+    function renounceOwnership() public pure override {
+        revert("renounceOwnership: disabled");
+    }
+
     // --- naive: string memory, full struct build is unavoidable on create ---
     function createOrder(address sellerAddr, string memory metadataURI)
         external payable nonReentrant whenNotPaused returns (uint256 orderId)
     {
-        require(msg.value > 0,            "createOrder: ETH required");
+        require(msg.value >= MIN_ORDER_AMOUNT, "createOrder: below minimum amount");
         require(sellerAddr != address(0), "createOrder: invalid seller");
         require(sellerAddr != msg.sender, "createOrder: buyer != seller");
 
@@ -123,15 +132,16 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable, Pausable {
         require(shipperAddr != orders[orderId].buyer,      "assignShipper: shipper != buyer");
 
         Order memory o = orders[orderId];   // full copy
-        o.shipper = shipperAddr;
-        o.status  = OrderStatus.ASSIGNED;
+        o.shipper    = shipperAddr;
+        o.status     = OrderStatus.ASSIGNED;
+        o.assignedAt = uint64(block.timestamp);
         orders[orderId] = o;                // full write-back
 
         emit ShipperAssigned(orderId, shipperAddr);
         emit StatusUpdated(orderId, OrderStatus.ASSIGNED, block.timestamp);
     }
 
-    function acceptAssignment(uint256 orderId) external whenNotPaused {
+    function acceptAssignment(uint256 orderId) external {
         require(orders[orderId].buyer != address(0),        "Order: does not exist");
         require(msg.sender == orders[orderId].shipper,      "Order: shipper only");
         require(orders[orderId].status == OrderStatus.ASSIGNED, "Order: invalid status");
@@ -144,7 +154,7 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable, Pausable {
         emit StatusUpdated(orderId, OrderStatus.IN_TRANSIT, block.timestamp);
     }
 
-    function markDelivered(uint256 orderId, string memory proofHash) external whenNotPaused {
+    function markDelivered(uint256 orderId, string memory proofHash) external {
         require(orders[orderId].buyer != address(0),         "Order: does not exist");
         require(msg.sender == orders[orderId].shipper,       "Order: shipper only");
         require(orders[orderId].status == OrderStatus.IN_TRANSIT, "Order: invalid status");
@@ -191,8 +201,33 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable, Pausable {
         emit StatusUpdated(orderId, OrderStatus.COMPLETED, block.timestamp);
     }
 
+    function cancelOrder(uint256 orderId) external {
+        require(orders[orderId].buyer != address(0), "Order: does not exist");
+        if (orders[orderId].status == OrderStatus.CREATED) {
+            require(
+                msg.sender == orders[orderId].buyer || msg.sender == orders[orderId].seller,
+                "cancelOrder: buyer/seller only"
+            );
+        } else if (orders[orderId].status == OrderStatus.ASSIGNED) {
+            require(block.timestamp > orders[orderId].assignedAt + ACCEPT_TIMEOUT, "cancelOrder: 24h accept window not elapsed");
+        } else if (orders[orderId].status == OrderStatus.IN_TRANSIT) {
+            require(block.timestamp > orders[orderId].pickupTime + DELIVERY_TIMEOUT, "cancelOrder: 7d delivery window not elapsed");
+        } else {
+            revert("Order: invalid status");
+        }
+
+        Order memory o = orders[orderId];
+        o.status = OrderStatus.CANCELLED;
+        orders[orderId] = o;
+        pendingWithdrawals[o.buyer] += o.amount;
+
+        emit PaymentRefunded(orderId, o.buyer, o.amount);
+        emit OrderCancelled(orderId, "Undelivered order cancelled: refund to buyer");
+        emit StatusUpdated(orderId, OrderStatus.CANCELLED, block.timestamp);
+    }
+
     // naive: tinh bond truc tiep tu mapping thay vi goi lai ham view disputeBond()
-    function raiseDispute(uint256 orderId, string memory reason) external payable whenNotPaused {
+    function raiseDispute(uint256 orderId, string memory reason) external payable {
         require(orders[orderId].buyer != address(0),         "Order: does not exist");
         require(
             msg.sender == orders[orderId].buyer || msg.sender == orders[orderId].shipper,
@@ -223,9 +258,10 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable, Pausable {
         return (orders[orderId].amount * DISPUTE_BOND_BPS) / 10_000;
     }
 
-    function submitEvidence(uint256 orderId, string memory evidenceHash) external whenNotPaused {
+    function submitEvidence(uint256 orderId, string memory evidenceHash) external {
         require(orders[orderId].buyer != address(0),         "Order: does not exist");
         require(orders[orderId].status == OrderStatus.DISPUTED, "Order: invalid status");
+        require(block.timestamp <= orders[orderId].disputeDeadline, "submitEvidence: 72h window expired");
 
         Order memory o = orders[orderId];
         require(
@@ -247,6 +283,11 @@ contract DeliveryContractBaseline is ReentrancyGuard, Ownable, Pausable {
     function resolveDispute(uint256 orderId, bool favorBuyer) external onlyOwner nonReentrant {
         require(orders[orderId].buyer != address(0),         "Order: does not exist");
         require(orders[orderId].status == OrderStatus.DISPUTED, "Order: invalid status");
+        require(
+            block.timestamp >= orders[orderId].disputeDeadline - DISPUTE_TIMEOUT + EVIDENCE_WINDOW,
+            "resolveDispute: 24h evidence window not elapsed"
+        );
+        require(block.timestamp <= orders[orderId].disputeDeadline, "resolveDispute: 72h elapsed, use claimDisputeTimeout");
 
         Order memory o = orders[orderId];
         address winner;

@@ -80,6 +80,7 @@ async function measure(contractName, signers) {
     c.connect(buyer).submitEvidence(3n, "ipfs://buyer-evidence")
   );
   await c.connect(shipper).submitEvidence(3n, "ipfs://shipper-evidence");
+  await increaseTime(24 * HOUR); // v1.1: EVIDENCE_WINDOW truoc khi phan xu
   g.resolveDispute = await gasOf(c.connect(owner).resolveDispute(3n, false));
 
   // --- claimDisputeTimeout path (order 4)

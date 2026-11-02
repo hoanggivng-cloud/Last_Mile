@@ -149,6 +149,7 @@ async function runScenarios() {
     evidenceTxHash = evReceipt.hash;
 
     await (await contract.connect(shipperA).submitEvidence(orderId, "shipper-side-note:goi hang da niem phong khi giao")).wait();
+    await increaseTime(24 * 3600); // v1.1: EVIDENCE_WINDOW truoc khi phan xu
     await (await contract.connect(owner).resolveDispute(orderId, true)).wait(); // favorBuyer = true -> initiator (buyer) wins
     await (await contract.connect(buyer).withdraw()).wait();
     scenarioMeta.scenarios.push({
@@ -171,6 +172,7 @@ async function runScenarios() {
     const bond = await contract.disputeBond(orderId);
     await (await contract.connect(buyer).raiseDispute(orderId, "Nghi ngo giao sai dia chi", { value: bond })).wait();
     await (await contract.connect(shipperA).submitEvidence(orderId, "shipper-side-note:GPS log khop dia chi don")).wait();
+    await increaseTime(24 * 3600); // v1.1: EVIDENCE_WINDOW truoc khi phan xu
     await (await contract.connect(owner).resolveDispute(orderId, false)).wait(); // favorBuyer = false -> shipper wins, buyer(initiator) loses bond
     await (await contract.connect(shipperA).withdraw()).wait();
     scenarioMeta.scenarios.push({
