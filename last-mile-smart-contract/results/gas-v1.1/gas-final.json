@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "contract": "DeliveryContract",
+    "solc": "0.8.28",
+    "optimized": {
+      "optimizer": true,
+      "runs": 200,
+      "viaIR": true
+    },
+    "baseline": "DeliveryContractBaseline.sol (naive: full-struct write-back, memory params)",
+    "note": "Both compiled with the same solc settings; only the source patterns differ."
+  },
+  "deploymentGas": {
+    "optimized": 3110145,
+    "baseline": 7732989
+  },
+  "rows": [
+    {
+      "function": "createOrder",
+      "baselineGas": 260883,
+      "optimizedGas": 261744,
+      "difference": 861,
+      "changePct": 0.33
+    },
+    {
+      "function": "assignShipper",
+      "baselineGas": 116442,
+      "optimizedGas": 77005,
+      "difference": -39437,
+      "changePct": -33.87
+    },
+    {
+      "function": "acceptAssignment",
+      "baselineGas": 94843,
+      "optimizedGas": 55451,
+      "difference": -39392,
+      "changePct": -41.53
+    },
+    {
+      "function": "markDelivered",
+      "baselineGas": 138546,
+      "optimizedGas": 103661,
+      "difference": -34885,
+      "changePct": -25.18
+    },
+    {
+      "function": "confirmDelivery",
+      "baselineGas": 99610,
+      "optimizedGas": 62310,
+      "difference": -37300,
+      "changePct": -37.45
+    },
+    {
+      "function": "claimTimeout",
+      "baselineGas": 101579,
+      "optimizedGas": 64271,
+      "difference": -37308,
+      "changePct": -36.73
+    },
+    {
+      "function": "raiseDispute",
+      "baselineGas": 158995,
+      "optimizedGas": 128451,
+      "difference": -30544,
+      "changePct": -19.21
+    },
+    {
+      "function": "submitEvidence",
+      "baselineGas": 94306,
+      "optimizedGas": 54655,
+      "difference": -39651,
+      "changePct": -42.05
+    },
+    {
+      "function": "resolveDispute",
+      "baselineGas": 91887,
+      "optimizedGas": 58469,
+      "difference": -33418,
+      "changePct": -36.37
+    },
+    {
+      "function": "claimDisputeTimeout",
+      "baselineGas": 111556,
+      "optimizedGas": 78476,
+      "difference": -33080,
+      "changePct": -29.65
+    },
+    {
+      "function": "withdraw",
+      "baselineGas": 30994,
+      "optimizedGas": 30994,
+      "difference": 0,
+      "changePct": 0
+    }
+  ]
+}

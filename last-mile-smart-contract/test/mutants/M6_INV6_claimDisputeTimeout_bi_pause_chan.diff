@@ -1,0 +1,11 @@
+--- a/contracts/DeliveryContract.sol
++++ b/contracts/DeliveryContract.sol
+@@ -373,7 +373,7 @@
+     /// CHIA DOI giua buyer va shipper thay vi hoan toan bo cho buyer. Coc luon duoc hoan lai cho
+     /// nguoi da mo tranh chap vi khong co ket luan ve loi.
+     function claimDisputeTimeout(uint256 orderId)
+-        external nonReentrant orderExists(orderId) inStatus(orderId, OrderStatus.DISPUTED)
++        external nonReentrant whenNotPaused orderExists(orderId) inStatus(orderId, OrderStatus.DISPUTED)
+     {
+         require(block.timestamp > orders[orderId].disputeDeadline, "claimDisputeTimeout: chua het 72h");
+         Order storage o = orders[orderId];

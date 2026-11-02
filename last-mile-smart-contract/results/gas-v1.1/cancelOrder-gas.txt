@@ -1,0 +1,3 @@
+CREATED     baseline 118207n optimized 76805n saved% 35.02
+ASSIGNED    baseline 84247n optimized 42534n saved% 49.51
+IN_TRANSIT  baseline 84449n optimized 44642n saved% 47.14

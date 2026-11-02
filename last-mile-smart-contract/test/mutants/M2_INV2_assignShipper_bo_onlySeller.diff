@@ -1,0 +1,11 @@
+--- a/contracts/DeliveryContract.sol
++++ b/contracts/DeliveryContract.sol
+@@ -199,7 +199,7 @@
+     }
+ 
+     function assignShipper(uint256 orderId, address shipperAddr)
+-        external whenNotPaused orderExists(orderId) onlySeller(orderId) inStatus(orderId, OrderStatus.CREATED)
++        external whenNotPaused orderExists(orderId) inStatus(orderId, OrderStatus.CREATED)
+     {
+         require(shipperAddr != address(0),            "assignShipper: khong hop le");
+         require(shipperAddr != orders[orderId].buyer, "assignShipper: shipper != buyer");

@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "contract": "DeliveryContract",
+    "solc": "0.8.28",
+    "optimized": {
+      "optimizer": true,
+      "runs": 200,
+      "viaIR": true
+    },
+    "baseline": "DeliveryContractBaseline.sol (naive: full-struct write-back, memory params)",
+    "note": "Both compiled with the same solc settings; only the source patterns differ."
+  },
+  "rows": [
+    {
+      "function": "createOrder",
+      "baseline": 260765,
+      "optimized": 261605,
+      "saved": -840,
+      "savedPct": -0.32
+    },
+    {
+      "function": "assignShipper",
+      "baseline": 116260,
+      "optimized": 76937,
+      "saved": 39323,
+      "savedPct": 33.82
+    },
+    {
+      "function": "acceptAssignment",
+      "baseline": 96867,
+      "optimized": 57559,
+      "saved": 39308,
+      "savedPct": 40.58
+    },
+    {
+      "function": "markDelivered",
+      "baseline": 140572,
+      "optimized": 105769,
+      "saved": 34803,
+      "savedPct": 24.76
+    },
+    {
+      "function": "confirmDelivery",
+      "baseline": 99416,
+      "optimized": 62200,
+      "saved": 37216,
+      "savedPct": 37.43
+    },
+    {
+      "function": "claimTimeout",
+      "baseline": 101429,
+      "optimized": 64205,
+      "saved": 37224,
+      "savedPct": 36.7
+    },
+    {
+      "function": "raiseDispute",
+      "baseline": 161019,
+      "optimized": 130559,
+      "saved": 30460,
+      "savedPct": 18.92
+    },
+    {
+      "function": "submitEvidence",
+      "baseline": 96118,
+      "optimized": 54614,
+      "saved": 41504,
+      "savedPct": 43.18
+    },
+    {
+      "function": "resolveDispute",
+      "baseline": 91349,
+      "optimized": 56253,
+      "saved": 35096,
+      "savedPct": 38.42
+    },
+    {
+      "function": "claimDisputeTimeout",
+      "baseline": 111406,
+      "optimized": 78410,
+      "saved": 32996,
+      "savedPct": 29.62
+    },
+    {
+      "function": "withdraw",
+      "baseline": 30994,
+      "optimized": 30994,
+      "saved": 0,
+      "savedPct": 0
+    }
+  ]
+}

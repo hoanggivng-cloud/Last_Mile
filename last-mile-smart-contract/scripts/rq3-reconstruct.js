@@ -36,7 +36,11 @@ const hre = require("hardhat");
 const { ethers } = hre;
 
 const SCRIPT_VERSION = "rq3-reconstruct.js v1.0.0";
-const OUT_DIR = path.join(__dirname, "..", "notebook", "rq3");
+// RQ3_OUT_DIR cho phep ghi ket qua ra thu muc khac (vd results/rq3-v1.1) ma khong ghi de
+// artifacts v1 da luu; thu muc do phai chua san evidence-original.json va evidence-altered.json.
+const OUT_DIR = process.env.RQ3_OUT_DIR
+  ? path.resolve(process.env.RQ3_OUT_DIR)
+  : path.join(__dirname, "..", "notebook", "rq3");
 
 const WITHDRAW_SELECTOR = ethers.id("withdraw()").slice(0, 10); // 0x3ccfd60b
 

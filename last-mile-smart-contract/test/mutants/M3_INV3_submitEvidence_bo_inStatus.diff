@@ -1,0 +1,11 @@
+--- a/contracts/DeliveryContract.sol
++++ b/contracts/DeliveryContract.sol
+@@ -310,7 +310,7 @@
+ 
+     // Buyer va Shipper nop bang chung RIENG BIET, den het disputeDeadline
+     function submitEvidence(uint256 orderId, string calldata evidenceHash)
+-        external orderExists(orderId) inStatus(orderId, OrderStatus.DISPUTED)
++        external orderExists(orderId)
+     {
+         Order storage o = orders[orderId];
+         require(
