@@ -1,0 +1,10 @@
+--- a/contracts/DeliveryContract.sol
++++ b/contracts/DeliveryContract.sol
+@@ -383,7 +383,6 @@
+         uint256 buyerShare   = o.amount - shipperShare; // giu phan du (lam tron) cho buyer
+         pendingWithdrawals[o.buyer]   += buyerShare;
+         pendingWithdrawals[o.shipper] += shipperShare;
+-        pendingWithdrawals[o.disputeInitiator] += o.disputeBond;
+ 
+         emit DisputeTimeoutSplit(orderId, buyerShare, shipperShare);
+         emit DisputeBondSettled(orderId, o.disputeInitiator, o.disputeBond, false);

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.19;
+pragma solidity 0.8.28;
 
 // File chi de ep Hardhat bien dich va sinh artifact cho TimelockController cua
 // OpenZeppelin, dung boi scripts/deploy-governance.js de lam owner() cua

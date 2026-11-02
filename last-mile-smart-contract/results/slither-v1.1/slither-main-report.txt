@@ -1,0 +1,59 @@
+'npx hardhat clean' running (wd: E:\lastmile\Last_Mile\last-mile-smart-contract)
+'npx hardhat clean --global' running (wd: E:\lastmile\Last_Mile\last-mile-smart-contract)
+'npx hardhat compile --force' running (wd: E:\lastmile\Last_Mile\last-mile-smart-contract)
+
+Detector: incorrect-equality
+DeliveryContract.canClaimDisputeTimeout(uint256) (contracts/DeliveryContract.sol#412-415) uses a dangerous strict equality:
+	- o.status == OrderStatus.DISPUTED && block.timestamp > o.disputeDeadline (contracts/DeliveryContract.sol#414)
+DeliveryContract.canClaimTimeout(uint256) (contracts/DeliveryContract.sol#408-411) uses a dangerous strict equality:
+	- o.status == OrderStatus.DELIVERED && block.timestamp > o.confirmationDeadline (contracts/DeliveryContract.sol#410)
+DeliveryContract.inStatus(uint256,DeliveryContract.OrderStatus) (contracts/DeliveryContract.sol#136-139) uses a dangerous strict equality:
+	- require(bool,string)(orders[orderId].status == expected,Order: sai trang thai) (contracts/DeliveryContract.sol#137)
+DeliveryContract.raiseDispute(uint256,string) (contracts/DeliveryContract.sol#285-304) uses a dangerous strict equality:
+	- require(bool,string)(msg.value == requiredBond,raiseDispute: sai muc coc) (contracts/DeliveryContract.sol#294)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+
+Detector: timestamp
+DeliveryContract.assignShipper(uint256,address) (contracts/DeliveryContract.sol#201-211) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(shipperAddr != orders[orderId].buyer,assignShipper: shipper != buyer) (contracts/DeliveryContract.sol#205)
+DeliveryContract.confirmDelivery(uint256) (contracts/DeliveryContract.sol#234-243) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp <= orders[orderId].confirmationDeadline,confirmDelivery: het han 48h) (contracts/DeliveryContract.sol#237)
+DeliveryContract.claimTimeout(uint256) (contracts/DeliveryContract.sol#245-254) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp > orders[orderId].confirmationDeadline,claimTimeout: chua het 48h) (contracts/DeliveryContract.sol#248)
+DeliveryContract.cancelOrder(uint256) (contracts/DeliveryContract.sol#260-278) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == o.buyer || msg.sender == o.seller,cancelOrder: chi buyer/seller) (contracts/DeliveryContract.sol#264)
+	- require(bool,string)(block.timestamp > o.assignedAt + ACCEPT_TIMEOUT,cancelOrder: chua het 24h nhan don) (contracts/DeliveryContract.sol#266)
+	- require(bool,string)(block.timestamp > o.pickupTime + DELIVERY_TIMEOUT,cancelOrder: chua het 7 ngay giao hang) (contracts/DeliveryContract.sol#268)
+DeliveryContract.raiseDispute(uint256,string) (contracts/DeliveryContract.sol#285-304) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == o.buyer || msg.sender == o.shipper,raiseDispute: chi buyer/shipper) (contracts/DeliveryContract.sol#289)
+	- require(bool,string)(block.timestamp <= o.confirmationDeadline,raiseDispute: het han 48h) (contracts/DeliveryContract.sol#290)
+	- require(bool,string)(msg.value == requiredBond,raiseDispute: sai muc coc) (contracts/DeliveryContract.sol#294)
+DeliveryContract.submitEvidence(uint256,string) (contracts/DeliveryContract.sol#312-329) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == o.buyer || msg.sender == o.shipper,submitEvidence: chi buyer/shipper) (contracts/DeliveryContract.sol#316-319)
+	- require(bool,string)(block.timestamp <= o.disputeDeadline,submitEvidence: het han 72h) (contracts/DeliveryContract.sol#321)
+DeliveryContract.resolveDispute(uint256,bool) (contracts/DeliveryContract.sol#336-370) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp >= deadline - DISPUTE_TIMEOUT + EVIDENCE_WINDOW,resolveDispute: chua het 24h nop bang chung) (contracts/DeliveryContract.sol#341-344)
+	- require(bool,string)(block.timestamp <= deadline,resolveDispute: qua 72h, dung claimDisputeTimeout) (contracts/DeliveryContract.sol#345)
+DeliveryContract.claimDisputeTimeout(uint256) (contracts/DeliveryContract.sol#375-392) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp > orders[orderId].disputeDeadline,claimDisputeTimeout: chua het 72h) (contracts/DeliveryContract.sol#378)
+DeliveryContract.canClaimTimeout(uint256) (contracts/DeliveryContract.sol#408-411) uses timestamp for comparisons
+	Dangerous comparisons:
+	- o.status == OrderStatus.DELIVERED && block.timestamp > o.confirmationDeadline (contracts/DeliveryContract.sol#410)
+DeliveryContract.canClaimDisputeTimeout(uint256) (contracts/DeliveryContract.sol#412-415) uses timestamp for comparisons
+	Dangerous comparisons:
+	- o.status == OrderStatus.DISPUTED && block.timestamp > o.disputeDeadline (contracts/DeliveryContract.sol#414)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Detector: low-level-calls
+Low level call in DeliveryContract.withdraw() (contracts/DeliveryContract.sol#394-400):
+	- (ok,None) = address(msg.sender).call{value: amount}() (contracts/DeliveryContract.sol#398)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+. analyzed (21 contracts with 102 detectors), 15 result(s) found

@@ -1,0 +1,11 @@
+--- a/contracts/DeliveryContract.sol
++++ b/contracts/DeliveryContract.sol
+@@ -263,7 +263,7 @@
+         if (s == OrderStatus.CREATED) {
+             require(msg.sender == o.buyer || msg.sender == o.seller, "cancelOrder: chi buyer/seller");
+         } else if (s == OrderStatus.ASSIGNED) {
+-            require(block.timestamp > o.assignedAt + ACCEPT_TIMEOUT, "cancelOrder: chua het 24h nhan don");
++            require(block.timestamp < o.assignedAt + ACCEPT_TIMEOUT, "cancelOrder: chua het 24h nhan don");
+         } else if (s == OrderStatus.IN_TRANSIT) {
+             require(block.timestamp > o.pickupTime + DELIVERY_TIMEOUT, "cancelOrder: chua het 7 ngay giao hang");
+         } else {

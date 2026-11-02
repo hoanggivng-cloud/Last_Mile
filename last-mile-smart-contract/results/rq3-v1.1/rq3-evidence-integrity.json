@@ -1,0 +1,29 @@
+{
+  "scriptVersion": "rq3-reconstruct.js v1.0.0",
+  "generatedAtIso": "2026-11-02T17:54:11.093Z",
+  "network": {
+    "name": "hardhat",
+    "chainId": 31337
+  },
+  "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "orderId": 3,
+  "digestAlgorithm": "keccak256 (native EVM hash; contract does not mandate an algorithm - evidenceHash/proofHash are free-form `string` fields per NatSpec 'commitment hash' convention; keccak256 chosen as the project convention since it is EVM-native and cheapest to verify on-chain if ever needed)",
+  "onChainRecordedDigest": "0x5d1362ee1bdf89a5b3c02d853dcd85fa6b24db1c0b688132891765f5b92e53c5",
+  "onChainRecordTxHash": "0x6d69574aba9b5e300ff7833806443d533e799a16f9b8f74f5bd55c5c1fcbfa03",
+  "originalEvidence": {
+    "file": "evidence-original.json",
+    "keccak256": "0x5d1362ee1bdf89a5b3c02d853dcd85fa6b24db1c0b688132891765f5b92e53c5",
+    "sha256_forHumanCrossCheck": "0x1314bf4b784d87050cd5cecdf1817ce0f654402a9bc88c49b072deb2f7bd86ac"
+  },
+  "alteredEvidence": {
+    "file": "evidence-altered.json",
+    "keccak256": "0x1b5a26247b2819f25a4547e10db7a48da33d2aaffa3fbb52db543a3d06d6794d",
+    "sha256_forHumanCrossCheck": "0x927b7517e7be3ddfb3d290c7db627162af686ad5273fa575767c0c3451484d98",
+    "alteredField": "note"
+  },
+  "verification": {
+    "originalVsOnChain": "MATCH",
+    "alteredVsOnChain": "MISMATCH"
+  },
+  "interpretationNote": "MATCH on the original file and MISMATCH on the 1-field-altered file demonstrate that the on-chain digest can detect later tampering of an AVAILABLE off-chain artifact. This does NOT prove the artifact's content is truthful, nor that any physical delivery event described in it actually occurred - see THREAT_MODEL."
+}

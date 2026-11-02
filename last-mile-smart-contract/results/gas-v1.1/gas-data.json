@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "contract": "DeliveryContract",
+    "solc": "0.8.28",
+    "optimized": {
+      "optimizer": true,
+      "runs": 200,
+      "viaIR": true
+    },
+    "baseline": "DeliveryContractBaseline.sol (naive: full-struct write-back, memory params)",
+    "note": "Both compiled with the same solc settings; only the source patterns differ."
+  },
+  "rows": [
+    {
+      "function": "createOrder",
+      "baseline": 260883,
+      "optimized": 261744,
+      "saved": -861,
+      "savedPct": -0.33
+    },
+    {
+      "function": "assignShipper",
+      "baseline": 116442,
+      "optimized": 77005,
+      "saved": 39437,
+      "savedPct": 33.87
+    },
+    {
+      "function": "acceptAssignment",
+      "baseline": 94843,
+      "optimized": 55451,
+      "saved": 39392,
+      "savedPct": 41.53
+    },
+    {
+      "function": "markDelivered",
+      "baseline": 138546,
+      "optimized": 103661,
+      "saved": 34885,
+      "savedPct": 25.18
+    },
+    {
+      "function": "confirmDelivery",
+      "baseline": 99610,
+      "optimized": 62310,
+      "saved": 37300,
+      "savedPct": 37.45
+    },
+    {
+      "function": "claimTimeout",
+      "baseline": 101579,
+      "optimized": 64271,
+      "saved": 37308,
+      "savedPct": 36.73
+    },
+    {
+      "function": "raiseDispute",
+      "baseline": 158995,
+      "optimized": 128451,
+      "saved": 30544,
+      "savedPct": 19.21
+    },
+    {
+      "function": "submitEvidence",
+      "baseline": 94306,
+      "optimized": 54655,
+      "saved": 39651,
+      "savedPct": 42.05
+    },
+    {
+      "function": "resolveDispute",
+      "baseline": 91887,
+      "optimized": 58469,
+      "saved": 33418,
+      "savedPct": 36.37
+    },
+    {
+      "function": "claimDisputeTimeout",
+      "baseline": 111556,
+      "optimized": 78476,
+      "saved": 33080,
+      "savedPct": 29.65
+    },
+    {
+      "function": "withdraw",
+      "baseline": 30994,
+      "optimized": 30994,
+      "saved": 0,
+      "savedPct": 0
+    }
+  ]
+}
