@@ -196,6 +196,7 @@ describe("BASELINE_EQUIVALENCE", function () {
     const id = await toDeliveredBoth();
     const bond = await raiseDisputeBoth(id, "buyer", "Hang bi hong");
 
+    await increaseTime(24 * 3600); // v1.1: EVIDENCE_WINDOW
     for (const name of CONTRACTS) {
       await instances[name].connect(owner).resolveDispute(id, true);
     }
@@ -210,6 +211,7 @@ describe("BASELINE_EQUIVALENCE", function () {
     const id = await toDeliveredBoth();
     const bond = await raiseDisputeBoth(id, "buyer", "Khieu nai vo can cu");
 
+    await increaseTime(24 * 3600); // v1.1: EVIDENCE_WINDOW
     for (const name of CONTRACTS) {
       await instances[name].connect(owner).resolveDispute(id, false);
     }
@@ -240,6 +242,7 @@ describe("BASELINE_EQUIVALENCE", function () {
     const id = await toDeliveredBoth();
     const bond = await raiseDisputeBoth(id, "shipper", "Tranh chap khong co can cu");
 
+    await increaseTime(24 * 3600); // v1.1: EVIDENCE_WINDOW
     for (const name of CONTRACTS) {
       await instances[name].connect(owner).resolveDispute(id, true); // favor buyer = shipper (initiator) thua
     }
@@ -314,13 +317,15 @@ describe("BASELINE_EQUIVALENCE", function () {
   });
 
   // ── SCENARIO 10: pause / emergency behavior ─────────────────────
-  it("EQ10 - pause: cung chan createOrder/assignShipper/raiseDispute, cung cho phep withdraw/claimTimeout khi pause", async function () {
+  it("EQ10 - pause: cung chan createOrder, cung cho phep raiseDispute/withdraw/claimTimeout khi pause", async function () {
     const id = await toDeliveredBoth();
     for (const name of CONTRACTS) {
       await instances[name].connect(buyer).confirmDelivery(id);
     }
-    // Tao mot don thu hai de test timeout-khi-pause
+    // Tao mot don thu hai de test timeout-khi-pause, va don thu ba de test dispute-khi-pause
     const timeoutId = await toDeliveredBoth();
+    const disputeId = await toDeliveredBoth();
+    const bond = await disputeBondBoth(instances, disputeId);
 
     for (const name of CONTRACTS) {
       await instances[name].connect(owner).pause();
@@ -331,6 +336,14 @@ describe("BASELINE_EQUIVALENCE", function () {
     });
     expectSameRevertOutcome(results, "EQ10 createOrder khi pause");
     expect(results["DeliveryContract"].reverted, "EQ10: createOrder phai bi chan khi pause").to.equal(true);
+
+    // v1.1 pause-fairness: buyer van mo tranh chap duoc trong khi confirmationDeadline dang chay
+    results = await callBoth(instances, "buyer", signersByName, "raiseDispute", [disputeId, "Hang bi hong"], {
+      value: bond,
+    });
+    expectSameRevertOutcome(results, "EQ10 raiseDispute khi pause");
+    expect(results["DeliveryContract"].reverted, "EQ10: raiseDispute KHONG duoc bi chan khi pause").to.equal(false);
+    await expectSameStatus(instances, disputeId, "EQ10 sau raiseDispute khi pause");
 
     // Emergency exit: withdraw va claimTimeout van hoat dong khi pause tren CA HAI contract
     results = await callBoth(instances, "shipper", signersByName, "withdraw", []);
@@ -345,5 +358,60 @@ describe("BASELINE_EQUIVALENCE", function () {
     for (const name of CONTRACTS) {
       await instances[name].connect(owner).unpause();
     }
+  });
+
+  // ── SCENARIO 11: cancelOrder (v1.1) ─────────────────────────────
+  it("EQ11 - cancelOrder: CREATED/ASSIGNED/IN_TRANSIT cung guard thoi gian, cung hoan tien buyer", async function () {
+    const createdId = await createOrderBoth();
+    const assignedId = await createOrderBoth();
+    const transitId = await createOrderBoth();
+    for (const name of CONTRACTS) {
+      await instances[name].connect(seller).assignShipper(assignedId, shipper.address);
+      await instances[name].connect(seller).assignShipper(transitId, shipper.address);
+      await instances[name].connect(shipper).acceptAssignment(transitId);
+    }
+
+    let results = await callBoth(instances, "other", signersByName, "cancelOrder", [createdId]);
+    expectSameRevertOutcome(results, "EQ11 nguoi ngoai huy don CREATED");
+    expect(results["DeliveryContract"].reverted).to.equal(true);
+    results = await callBoth(instances, "seller", signersByName, "cancelOrder", [createdId]);
+    expectSameRevertOutcome(results, "EQ11 seller huy don CREATED");
+    expect(results["DeliveryContract"].reverted).to.equal(false);
+
+    results = await callBoth(instances, "other", signersByName, "cancelOrder", [assignedId]);
+    expectSameRevertOutcome(results, "EQ11 huy ASSIGNED truoc 24h");
+    expect(results["DeliveryContract"].reverted).to.equal(true);
+    await increaseTime(25 * 3600);
+    results = await callBoth(instances, "other", signersByName, "cancelOrder", [assignedId]);
+    expectSameRevertOutcome(results, "EQ11 huy ASSIGNED sau 24h");
+    expect(results["DeliveryContract"].reverted).to.equal(false);
+
+    results = await callBoth(instances, "other", signersByName, "cancelOrder", [transitId]);
+    expectSameRevertOutcome(results, "EQ11 huy IN_TRANSIT truoc 7 ngay");
+    expect(results["DeliveryContract"].reverted).to.equal(true);
+    await increaseTime(7 * 24 * 3600);
+    results = await callBoth(instances, "other", signersByName, "cancelOrder", [transitId]);
+    expectSameRevertOutcome(results, "EQ11 huy IN_TRANSIT sau 7 ngay");
+    expect(results["DeliveryContract"].reverted).to.equal(false);
+
+    for (const id of [createdId, assignedId, transitId]) await expectSameStatus(instances, id, "EQ11 sau cancelOrder");
+    const buyerPending = await expectSamePending(instances, buyer.address, "EQ11 buyer pending");
+    expect(buyerPending).to.equal(ethers.parseEther("0.99") * 3n);
+  });
+
+  // ── SCENARIO 12: cua so phan xu (v1.1) ──────────────────────────
+  it("EQ12 - resolveDispute: cung chan truoc 24h va sau 72h", async function () {
+    const id = await toDeliveredBoth();
+    await raiseDisputeBoth(id, "buyer");
+
+    let results = await callBoth(instances, "owner", signersByName, "resolveDispute", [id, true]);
+    expectSameRevertOutcome(results, "EQ12 resolve ngay sau khi mo tranh chap");
+    expect(results["DeliveryContract"].reverted).to.equal(true);
+
+    await increaseTime(73 * 3600);
+    results = await callBoth(instances, "owner", signersByName, "resolveDispute", [id, true]);
+    expectSameRevertOutcome(results, "EQ12 resolve sau 72h");
+    expect(results["DeliveryContract"].reverted).to.equal(true);
+    await expectSameStatus(instances, id, "EQ12 van DISPUTED");
   });
 });

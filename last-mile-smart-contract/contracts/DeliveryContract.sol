@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.19;
+pragma solidity 0.8.28;
 
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/utils/Pausable.sol";
@@ -47,6 +47,15 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
     /// @notice Ty le coc tranh chap tren o.amount, tinh theo basis points. Bi tich thu neu tranh chap vo can cu.
     uint256 public constant DISPUTE_BOND_BPS = 1000; // 10%
 
+    /// @notice Thoi gian toi thieu tu luc mo tranh chap den khi owner duoc phan xu - cua so nop bang chung.
+    uint256 public constant EVIDENCE_WINDOW  = 24 hours;
+    /// @notice ASSIGNED qua lau ma shipper khong nhan don -> bat ky ai cung huy duoc, tien ve buyer.
+    uint256 public constant ACCEPT_TIMEOUT   = 24 hours;
+    /// @notice IN_TRANSIT qua lau (tinh tu pickupTime) ma chua markDelivered -> bat ky ai cung huy duoc.
+    uint256 public constant DELIVERY_TIMEOUT = 7 days;
+    /// @notice Gia tri don toi thieu (wei): dam bao phi (khi rate >= 1 bps) va coc tranh chap khong lam tron ve 0.
+    uint256 public constant MIN_ORDER_AMOUNT = 10_000;
+
     enum OrderStatus {
         CREATED,     // 0
         ASSIGNED,    // 1
@@ -70,6 +79,7 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
         uint256     amount;
         uint256     platformFee;
         OrderStatus status;
+        uint64      assignedAt;           // Dong goi cung slot voi status - moc cho ACCEPT_TIMEOUT
         string      proofHash;
         string      metadataURI;
         string      disputeReason;
@@ -130,9 +140,11 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
 
     constructor() Ownable(msg.sender) {}
 
-    /// @notice Tam dung cac hanh dong TAO rui ro tai chinh moi (nap tien, chuyen trang thai, mo tranh chap).
-    /// @dev Co tinh KHONG khoa withdraw/claimTimeout/claimDisputeTimeout/resolveDispute/confirmDelivery -
-    /// day la "loi thoat" de nguoi dung luon rut duoc tien da thuoc ve ho ke ca khi contract dang pause.
+    /// @notice Tam dung TIEP NHAN don moi (createOrder, assignShipper).
+    /// @dev Pause-fairness: KHONG khoa bat ky ham nao ma mot ben can de tu bao ve trong khi co deadline
+    /// dang chay (acceptAssignment, markDelivered, confirmDelivery, raiseDispute, submitEvidence) va
+    /// KHONG khoa cac loi thoat (claimTimeout, claimDisputeTimeout, cancelOrder, resolveDispute, withdraw).
+    /// Neu khoa mot phia trong khi deadline van chay, phia con lai co the doi het han de lay tien.
     function pause() external onlyOwner {
         _pause();
     }
@@ -141,10 +153,16 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
         _unpause();
     }
 
+    /// @notice Vo hieu hoa: neu owner tu bo quyen, khong ai phan xu duoc tranh chap va phi platform
+    /// bi ghi co cho address(0).
+    function renounceOwnership() public pure override {
+        revert("renounceOwnership: bi vo hieu hoa");
+    }
+
     function createOrder(address sellerAddr, string calldata metadataURI)
         external payable nonReentrant whenNotPaused returns (uint256 orderId)
     {
-        require(msg.value > 0,            "createOrder: phai gui ETH");
+        require(msg.value >= MIN_ORDER_AMOUNT, "createOrder: duoi muc toi thieu");
         require(sellerAddr != address(0), "createOrder: seller khong hop le");
         require(sellerAddr != msg.sender, "createOrder: buyer != seller");
 
@@ -161,6 +179,7 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
             amount:               msg.value - fee,
             platformFee:          fee,
             status:               OrderStatus.CREATED,
+            assignedAt:           0,
             proofHash:            "",
             metadataURI:          metadataURI,
             disputeReason:        "",
@@ -184,14 +203,15 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
     {
         require(shipperAddr != address(0),            "assignShipper: khong hop le");
         require(shipperAddr != orders[orderId].buyer, "assignShipper: shipper != buyer");
-        orders[orderId].shipper = shipperAddr;
-        orders[orderId].status  = OrderStatus.ASSIGNED;
+        orders[orderId].shipper    = shipperAddr;
+        orders[orderId].status     = OrderStatus.ASSIGNED;
+        orders[orderId].assignedAt = uint64(block.timestamp);
         emit ShipperAssigned(orderId, shipperAddr);
         emit StatusUpdated(orderId, OrderStatus.ASSIGNED, block.timestamp);
     }
 
     function acceptAssignment(uint256 orderId)
-        external whenNotPaused orderExists(orderId) onlyShipper(orderId) inStatus(orderId, OrderStatus.ASSIGNED)
+        external orderExists(orderId) onlyShipper(orderId) inStatus(orderId, OrderStatus.ASSIGNED)
     {
         orders[orderId].status     = OrderStatus.IN_TRANSIT;
         orders[orderId].pickupTime = block.timestamp;
@@ -199,7 +219,7 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
     }
 
     function markDelivered(uint256 orderId, string calldata proofHash)
-        external whenNotPaused orderExists(orderId) onlyShipper(orderId) inStatus(orderId, OrderStatus.IN_TRANSIT)
+        external orderExists(orderId) onlyShipper(orderId) inStatus(orderId, OrderStatus.IN_TRANSIT)
     {
         require(bytes(proofHash).length > 0, "markDelivered: proofHash trong");
         uint256 ts = block.timestamp;
@@ -233,13 +253,37 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
         emit StatusUpdated(orderId, OrderStatus.COMPLETED, block.timestamp);
     }
 
+    /// @notice Loi thoat cho don chua giao: tien (o.amount) LUON hoan ve buyer, phi platform khong hoan.
+    ///   CREATED    - buyer hoac seller huy bat ky luc nao.
+    ///   ASSIGNED   - bat ky ai, sau ACCEPT_TIMEOUT tinh tu assignedAt (shipper khong nhan don).
+    ///   IN_TRANSIT - bat ky ai, sau DELIVERY_TIMEOUT tinh tu pickupTime (shipper khong giao).
+    function cancelOrder(uint256 orderId) external orderExists(orderId) {
+        Order storage o = orders[orderId];
+        OrderStatus s = o.status;
+        if (s == OrderStatus.CREATED) {
+            require(msg.sender == o.buyer || msg.sender == o.seller, "cancelOrder: chi buyer/seller");
+        } else if (s == OrderStatus.ASSIGNED) {
+            require(block.timestamp > o.assignedAt + ACCEPT_TIMEOUT, "cancelOrder: chua het 24h nhan don");
+        } else if (s == OrderStatus.IN_TRANSIT) {
+            require(block.timestamp > o.pickupTime + DELIVERY_TIMEOUT, "cancelOrder: chua het 7 ngay giao hang");
+        } else {
+            revert("Order: sai trang thai");
+        }
+
+        o.status = OrderStatus.CANCELLED;
+        pendingWithdrawals[o.buyer] += o.amount;
+        emit PaymentRefunded(orderId, o.buyer, o.amount);
+        emit OrderCancelled(orderId, "Huy don chua giao: hoan tien buyer");
+        emit StatusUpdated(orderId, OrderStatus.CANCELLED, block.timestamp);
+    }
+
     /// @notice Mo tranh chap. Ca buyer LAN shipper co the goi (khong con doc quyen cua buyer).
     /// Nguoi mo PHAI dat coc dung `disputeBond(orderId)` wei - coc nay se bi tich thu cho phia
     /// con lai neu resolveDispute ket luan tranh chap la vo can cu, hoac duoc hoan lai neu:
     ///   (a) nguoi mo tranh chap thang, hoac
     ///   (b) admin khong xu ly kip va claimDisputeTimeout duoc kich hoat (khong ai bi quy loi).
     function raiseDispute(uint256 orderId, string calldata reason)
-        external payable whenNotPaused orderExists(orderId) inStatus(orderId, OrderStatus.DELIVERED)
+        external payable orderExists(orderId) inStatus(orderId, OrderStatus.DELIVERED)
     {
         Order storage o = orders[orderId];
         require(msg.sender == o.buyer || msg.sender == o.shipper, "raiseDispute: chi buyer/shipper");
@@ -264,9 +308,9 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
         return (orders[orderId].amount * DISPUTE_BOND_BPS) / 10_000;
     }
 
-    // Buyer va Shipper nop bang chung RIENG BIET
+    // Buyer va Shipper nop bang chung RIENG BIET, den het disputeDeadline
     function submitEvidence(uint256 orderId, string calldata evidenceHash)
-        external whenNotPaused orderExists(orderId) inStatus(orderId, OrderStatus.DISPUTED)
+        external orderExists(orderId) inStatus(orderId, OrderStatus.DISPUTED)
     {
         Order storage o = orders[orderId];
         require(
@@ -274,6 +318,7 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
             "submitEvidence: chi buyer/shipper"
         );
         require(bytes(evidenceHash).length > 0, "submitEvidence: hash trong");
+        require(block.timestamp <= o.disputeDeadline, "submitEvidence: het han 72h");
 
         if (msg.sender == o.buyer) {
             o.buyerEvidenceHash = evidenceHash;
@@ -286,10 +331,18 @@ contract DeliveryContract is ReentrancyGuard, Ownable, Pausable {
     /// @notice Phan xu tranh chap. onlyOwner - TRONG PRODUCTION owner() phai la Multisig/Timelock
     /// (xem NatSpec dau file va scripts/deploy-governance.js) de tranh mot EOA don le vua dat phi
     /// vua phan xu, gay xung dot loi ich.
+    /// Chi phan xu duoc trong [mo tranh chap + EVIDENCE_WINDOW, disputeDeadline]: hai ben luon co it
+    /// nhat 24h nop bang chung; sau disputeDeadline chi con claimDisputeTimeout (khong chong lan).
     function resolveDispute(uint256 orderId, bool favorBuyer)
         external onlyOwner nonReentrant orderExists(orderId) inStatus(orderId, OrderStatus.DISPUTED)
     {
         Order storage o = orders[orderId];
+        uint256 deadline = o.disputeDeadline;
+        require(
+            block.timestamp >= deadline - DISPUTE_TIMEOUT + EVIDENCE_WINDOW,
+            "resolveDispute: chua het 24h nop bang chung"
+        );
+        require(block.timestamp <= deadline, "resolveDispute: qua 72h, dung claimDisputeTimeout");
         address winner;
         if (favorBuyer) {
             o.status = OrderStatus.CANCELLED;
