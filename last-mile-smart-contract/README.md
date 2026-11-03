@@ -99,13 +99,13 @@ Kết quả đánh giá v1.1, chạy local ngày 03/11/2026; dữ liệu và cá
 
 | Hạng mục | Kết quả |
 |---|---|
-| Hardhat | 92 test đạt: 74 functional (50 hợp đồng chính, 24 hồi quy v1.1), 12 tương đương baseline, 6 tái hiện lỗi v1 |
+| Hardhat | 96 test đạt: 78 functional (50 hợp đồng chính, 28 hồi quy v1.1), 12 tương đương baseline, 6 tái hiện lỗi v1 |
 | Foundry | 3 fuzz và 7 invariant đạt |
-| Coverage hợp đồng chính | Lines 135/135 (100%); Statements 94/94; Functions 28/28; Branches 147/154 (95.45%) |
+| Coverage hợp đồng chính | Lines 135/135 (100%); Statements 94/94; Functions 28/28; Branches 153/154 (99.35%) |
 | Mutation | 8/8 mutant bị bắt: 6 mutant phá INV1–INV6, 2 mutant gỡ guard mới |
 | Slither | 15 finding chạm hợp đồng chính: 4 Medium, 10 Low, 1 Informational; 0 High/Critical |
 | Gas | 9/11 hàm vẫn giảm 19.2%–42.1%; chênh lệch so với v1 dưới khoảng 2.300 gas mỗi hàm |
-| RQ3 | Ma trận 96 dòng, nội dung giống hệt v1; kiểm tra toàn vẹn bằng chứng đạt |
+| RQ3 | Ma trận 153 dòng (thêm kịch bản E hủy đơn); 96 dòng A–D giữ nguyên so với v1; kiểm tra toàn vẹn bằng chứng đạt |
 | Kích thước | Bản tối ưu 13.829 byte, dưới giới hạn EIP-170; baseline 35.205 byte |
 
 Chưa làm lại cho v1.1: triển khai và đo latency Sepolia, phân loại từng finding Slither, cập nhật ABI frontend.
