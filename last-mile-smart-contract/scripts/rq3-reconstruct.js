@@ -35,7 +35,7 @@ const crypto = require("crypto");
 const hre = require("hardhat");
 const { ethers } = hre;
 
-const SCRIPT_VERSION = "rq3-reconstruct.js v1.0.0";
+const SCRIPT_VERSION = "rq3-reconstruct.js v1.1.0";
 // RQ3_OUT_DIR cho phep ghi ket qua ra thu muc khac (vd results/rq3-v1.1) ma khong ghi de
 // artifacts v1 da luu; thu muc do phai chua san evidence-original.json va evidence-altered.json.
 const OUT_DIR = process.env.RQ3_OUT_DIR
@@ -59,7 +59,7 @@ function sha256Hex(buf) {
 }
 
 // ───────────────────────────────────────────────────────────────
-// EXECUTION PHASE — runs controlled scenarios A, B, C1, C2, D on a fresh
+// EXECUTION PHASE — runs controlled scenarios A, B, C1, C2, D, E1-E3 on a fresh
 // deployment of the frozen contract. Everything here is "ground truth setup"
 // only; the reconstruction phase below must not read from this phase's
 // closures/variables — only from what it independently queries on-chain.
@@ -208,6 +208,42 @@ async function runScenarios() {
     });
   }
 
+  // ---- Scenario E (v1.1): cancelOrder() cho don chua giao, orders 6-8 ----
+  //   E1: CREATED, buyer huy ngay.
+  //   E2: ASSIGNED, shipper khong nhan don qua ACCEPT_TIMEOUT (24h) -> bystander huy.
+  //   E3: IN_TRANSIT, shipper khong giao qua DELIVERY_TIMEOUT (7 ngay) -> bystander huy.
+  {
+    await (await contract.connect(buyer).createOrder(seller.address, META, { value: AMOUNT })).wait();
+    await (await contract.connect(buyer).cancelOrder(6n)).wait();
+    scenarioMeta.scenarios.push({
+      name: "E1_cancel_CREATED",
+      orderId: 6,
+      participants: { buyer: buyer.address, seller: seller.address, cancelCaller: buyer.address },
+    });
+
+    await (await contract.connect(buyer).createOrder(seller.address, META, { value: AMOUNT })).wait();
+    await (await contract.connect(seller).assignShipper(7n, shipperA.address)).wait();
+    await increaseTime(25 * 3600); // > ACCEPT_TIMEOUT (24h)
+    await (await contract.connect(bystander).cancelOrder(7n)).wait();
+    scenarioMeta.scenarios.push({
+      name: "E2_cancel_ASSIGNED_timeout",
+      orderId: 7,
+      participants: { buyer: buyer.address, seller: seller.address, shipper: shipperA.address, cancelCaller: bystander.address },
+    });
+
+    await (await contract.connect(buyer).createOrder(seller.address, META, { value: AMOUNT })).wait();
+    await (await contract.connect(seller).assignShipper(8n, shipperB.address)).wait();
+    await (await contract.connect(shipperB).acceptAssignment(8n)).wait();
+    await increaseTime(8 * 24 * 3600); // > DELIVERY_TIMEOUT (7 ngay)
+    await (await contract.connect(bystander).cancelOrder(8n)).wait();
+    await (await contract.connect(buyer).withdraw()).wait();
+    scenarioMeta.scenarios.push({
+      name: "E3_cancel_IN_TRANSIT_timeout",
+      orderId: 8,
+      participants: { buyer: buyer.address, seller: seller.address, shipper: shipperB.address, cancelCaller: bystander.address },
+    });
+  }
+
   // ---- Global: owner sweeps accumulated platform fees (not tied to a single order) ----
   {
     const feeWithdrawTx = await contract.connect(owner).withdraw();
@@ -349,8 +385,18 @@ async function reconstructFromChain(provider, contractAddress, abi, fromBlock, t
         : "confirmDelivery() -> shipper paid (normal path)";
     } else if (timeoutCompleted) {
       settlementPath = "claimTimeout() -> shipper paid (confirmation-timeout path)";
-    } else if (paymentRefunded) {
+    } else if (paymentRefunded && disputeRaised) {
       settlementPath = "resolveDispute(favorBuyer=true) -> buyer refunded";
+    } else if (paymentRefunded) {
+      // v1.1: PaymentRefunded khong co DisputeRaised = cancelOrder(). Trang thai truoc khi huy lay tu
+      // StatusUpdated lien truoc (createOrder khong phat StatusUpdated, nen khong co = CREATED).
+      const prior = statusUpdates.filter((e) => e.blockNumber < paymentRefunded.blockNumber).pop();
+      const priorStatus = prior ? Number(prior.args.status) : 0;
+      settlementPath = {
+        0: "cancelOrder() from CREATED by buyer/seller -> buyer refunded",
+        1: "cancelOrder() after ACCEPT_TIMEOUT (ASSIGNED, timeout) -> buyer refunded",
+        2: "cancelOrder() after DELIVERY_TIMEOUT (IN_TRANSIT, timeout) -> buyer refunded",
+      }[priorStatus] || `cancelOrder() from status ${priorStatus} -> buyer refunded`;
     } else if (disputeTimeoutSplit) {
       settlementPath = "claimDisputeTimeout() -> SPLIT between buyer/shipper";
     }
@@ -366,6 +412,7 @@ async function reconstructFromChain(provider, contractAddress, abi, fromBlock, t
         amount: state.amount.toString(),
         platformFee: state.platformFee.toString(),
         status: Number(state.status),
+        assignedAt: state.assignedAt.toString(),
         proofHash: state.proofHash,
         metadataURI: state.metadataURI,
         disputeReason: state.disputeReason,
@@ -539,7 +586,7 @@ async function main() {
     scenario: "GLOBAL (spans all orders)",
     orderId: null,
     reconstructable: "NO (in general) / PARTIAL (in this controlled run)",
-    source: "No event distinguishes a fee-withdrawal from any other pendingWithdrawals withdrawal by the same address; reconstructable here only because we controlled the experiment and know owner() withdrew exactly once, after all 5 orders' fees had accrued, with no other credits to owner() in between",
+    source: "No event distinguishes a fee-withdrawal from any other pendingWithdrawals withdrawal by the same address; reconstructable here only because we controlled the experiment and know owner() withdrew exactly once, after all orders' fees had accrued, with no other credits to owner() in between",
     deterministic: false,
     limitation: "In a real deployment where the owner's pendingWithdrawals balance is shared across every order's fee AND the owner never plays any other role, a single withdraw() call cannot be decomposed back into 'which orders' fees' were swept, or when each individual order's fee was actually paid out, from on-chain data alone - the mapping is fungible (a running balance), not per-order-tagged",
   });

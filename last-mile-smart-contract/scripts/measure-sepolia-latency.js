@@ -51,6 +51,16 @@ const MAX_RPC_RETRIES = 3;
 // dong trong suot ~vai gio thi nghiem). Chi dung de CANH BAO/CHAN som,
 // khong anh huong den gas thuc te tra cho tung tx (do EIP-1559 tu dieu tiet).
 const BALANCE_SAFETY_MULTIPLIER = Number(process.env.BALANCE_SAFETY_MULTIPLIER || 2);
+// FEE_FROM_RPC=1: dat maxFeePerGas/maxPriorityFeePerGas theo getFeeData() cua RPC cho moi tx. Mac dinh
+// (khong dat) giu hanh vi cu - Hardhat tu tinh phi, co the roi ve priority fee 1 gwei khi base fee chi vai
+// chuc wei, lam "gas * maxFee" vuot so du vi it ETH du phi thuc tra rat nho.
+const FEE_FROM_RPC = process.env.FEE_FROM_RPC === "1";
+
+async function feeOverrides() {
+  if (!FEE_FROM_RPC) return {};
+  const fee = await ethers.provider.getFeeData();
+  return { maxFeePerGas: fee.maxFeePerGas, maxPriorityFeePerGas: fee.maxPriorityFeePerGas };
+}
 
 if (!Number.isFinite(NUM_TX) || NUM_TX < 1) {
   throw new Error("NUM_TX phai la so nguyen duong");
@@ -442,7 +452,10 @@ async function main() {
 
   // Xac dinh trang thai resume truoc khi tinh chi phi con lai. Buoc nay chi
   // doc CSV; khong ghi lai hay "chuan hoa" du lieu experiment hien co.
-  const outDir = path.join(__dirname, "..", "notebook", "latency", "sepolia-30-controlled");
+  // LATENCY_OUT_DIR cho phep ghi ra thu muc khac (vd results/sepolia-v1.1) ma khong dung vao du lieu v1.
+  const outDir = process.env.LATENCY_OUT_DIR
+    ? path.resolve(process.env.LATENCY_OUT_DIR)
+    : path.join(__dirname, "..", "notebook", "latency", "sepolia-30-controlled");
   fs.mkdirSync(outDir, { recursive: true });
   const suffix = NUM_TX === 30 ? "30" : `test-${NUM_TX}`;
   const csvPath = path.join(outDir, `sepolia-latency-${suffix}.csv`);
@@ -542,6 +555,7 @@ async function main() {
     buyerAddress: buyer.address,
     sellerAddress: SELLER_ADDRESS,
     orderValueEth: ORDER_VALUE_ETH,
+    feeMode: FEE_FROM_RPC ? "rpc getFeeData() maxFeePerGas/maxPriorityFeePerGas per tx" : "hardhat default",
     confirmationsRequested: CONFIRMATIONS,
     requestedSamples: NUM_TX,
     minDelaySec: MIN_DELAY_SEC,
@@ -664,6 +678,7 @@ async function main() {
             tx = await contract.createOrder(SELLER_ADDRESS, metadataId, {
               value: orderValueWei,
               nonce: row.nonce,
+              ...(await feeOverrides()),
             });
 
             t1Ns = process.hrtime.bigint();
