@@ -50,7 +50,7 @@ slither . --compile-force-framework hardhat --filter-paths "DeliveryContractBase
 slither . --compile-force-framework hardhat --filter-paths "contracts/legacy|node_modules|frontend|ignition|artifacts|cache" --json slither-full-report.json
 ```
 
-Đây là lệnh trong [TRIAGE 05/10/2026](../notebook/slither/rerun-20261005/TRIAGE.md), thêm `contracts/legacy` vào bộ lọc. Bản v1 không có thư mục này nên kết quả v1 trùng khớp hoàn toàn với report đã lưu (13/13 và 33/33 finding giống hệt về check, impact, confidence, description).
+Đây là lệnh trong [TRIAGE 05/10/2026](../notebook/slither/rerun-20261005/TRIAGE.md), thêm `contracts/legacy` vào bộ lọc. Report được chạy trước khi có `contracts/mocks/`; khi chạy lại trên nhánh hiện tại cần thêm `|contracts/mocks` vào cả hai `--filter-paths` để có cùng phạm vi. Bản v1 không có thư mục này nên kết quả v1 trùng khớp hoàn toàn với report đã lưu (13/13 và 33/33 finding giống hệt về check, impact, confidence, description).
 
 | Finding chạm `DeliveryContract.sol` | v1 | v1.1 |
 |---|---:|---:|
@@ -96,7 +96,14 @@ Mutation score: **8/8**.
 
 ## Coverage
 
-`npx hardhat coverage` trên `DeliveryContract.sol`: Lines 135/135, Statements 94/94, Functions 28/28, Branches 147/154 (95.45%). solidity-coverage tính mỗi modifier trên dòng khai báo hàm là một nhánh (đi tiếp / revert), xếp theo thứ tự modifier; 7 nhánh chưa cover đều là nhánh revert:
+`npx hardhat coverage` trên `DeliveryContract.sol` (đã loại `DeliveryContractBaseline.sol`, `legacy/`, `mocks/`):
+
+| Lần đo | Lines | Statements | Functions | Branches |
+|---|---:|---:|---:|---:|
+| Trước khi thêm V23–V26 | 135/135 | 94/94 | 28/28 | 147/154 (95.45%) |
+| Sau khi thêm V23–V26 | 135/135 | 94/94 | 28/28 | **153/154 (99.35%)** |
+
+solidity-coverage tính mỗi modifier trên dòng khai báo hàm là một nhánh (đi tiếp / revert), xếp theo thứ tự modifier. 7 nhánh chưa cover trước khi thêm V23–V26 đều là nhánh revert:
 
 | # | Hàm | Dòng | Điều kiện chưa được kích hoạt | Phân loại |
 |---|---|---:|---|---|
@@ -108,7 +115,18 @@ Mutation score: **8/8**.
 | 6 | `withdraw` | 394 | `nonReentrant` revert | Guard, đạt được bằng contract nhận ETH gọi lại `withdraw()` |
 | 7 | `withdraw` | 399 | `require(ok)` sai (chuyển ETH thất bại) | Nhánh lỗi, đạt được khi người nhận là contract từ chối ETH |
 
-Không nhánh nào là không thể đạt tới. `ReentrancyGuard` dùng một khóa chung cho cả contract và lời gọi ra ngoài duy nhất là `call` trong `withdraw()`, nên nhánh 1, 2, 4, 5 chỉ mở được khi contract nhận ETH từ `withdraw()` gọi ngược vào hàm đó. Nhánh 3, 6, 7 có thể cover bằng test thêm (orderId không tồn tại, contract tấn công re-entrancy, contract không có `receive`).
+Không nhánh nào là không thể đạt tới. `ReentrancyGuard` dùng một khóa chung cho cả contract và lời gọi ra ngoài duy nhất là `call` trong `withdraw()`, nên nhánh 1, 2, 4, 5 chỉ mở được khi contract nhận ETH từ `withdraw()` gọi ngược vào hàm đó.
+
+Bốn test thêm trong `test/DeliveryContract_v11_test.js` (helper trong `contracts/mocks/`, chỉ dùng cho test) đã cover 6/7 nhánh:
+
+| Test | Nhánh cover | Kiểm tra |
+|---|---|---|
+| V23 | 3 | `cancelOrder(999)` và `cancelOrder(0)` revert `Order: khong ton tai` |
+| V24 | 7 | `RejectingReceiver` (`receive()` revert) rút tiền: revert `withdraw: that bai`, pending và số dư contract giữ nguyên |
+| V25 | 6 | `ReentrancyAttacker` gọi lại `withdraw()` trong `receive()`: bị chặn với `ReentrancyGuardReentrantCall`, attacker nhận đúng một lần |
+| V26 | 1, 2, 5 | Re-entrancy chéo hàm từ `withdraw()` vào `createOrder`, `claimTimeout`, `claimDisputeTimeout`: đều bị chặn với `ReentrancyGuardReentrantCall` |
+
+Còn lại nhánh 4 (`nonReentrant` của `resolveDispute`): `onlyOwner` đứng trước `nonReentrant`, nên chỉ đạt được khi `owner()` chính là contract nhận ETH và gọi ngược. Đây là guard, không phải nhánh không thể đạt tới; chưa có test vì cần dựng owner là contract tấn công.
 
 ## RQ3
 
