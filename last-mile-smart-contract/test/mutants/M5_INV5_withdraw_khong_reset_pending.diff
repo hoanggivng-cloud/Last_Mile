@@ -1,0 +1,10 @@
+--- a/contracts/DeliveryContract.sol
++++ b/contracts/DeliveryContract.sol
+@@ -394,7 +394,6 @@
+     function withdraw() external nonReentrant {
+         uint256 amount = pendingWithdrawals[msg.sender];
+         require(amount > 0, "withdraw: khong co tien");
+-        pendingWithdrawals[msg.sender] = 0;
+         (bool ok, ) = payable(msg.sender).call{value: amount}("");
+         require(ok, "withdraw: that bai");
+     }

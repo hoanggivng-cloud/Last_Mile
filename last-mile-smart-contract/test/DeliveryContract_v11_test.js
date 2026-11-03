@@ -481,4 +481,68 @@ describe("DeliveryContract v1.1", function () {
       await expectEscrowConserved();
     });
   });
+
+  // ───────────────────────── Nhanh loi va re-entrancy ─────────────────────────
+  describe("Nhanh loi va re-entrancy (coverage)", function () {
+    const REENTRANT_CALL = ethers.id("ReentrancyGuardReentrantCall()").slice(0, 10);
+    const Mode = { Withdraw: 0, CreateOrder: 1, ClaimTimeout: 2, ClaimDisputeTimeout: 3 };
+
+    async function deployHelper(name) {
+      const helper = await (await ethers.getContractFactory(name)).deploy(await contract.getAddress());
+      await helper.waitForDeployment();
+      return helper;
+    }
+
+    // Helper lam buyer: tao don roi tu huy (CREATED) de co pendingWithdrawals = NET.
+    async function fundViaCancel(helper) {
+      await helper.connect(buyer).createOrder(seller.address, { value: AMOUNT });
+      const id = await contract.totalOrders();
+      await helper.cancel(id);
+      expect(await contract.pendingWithdrawals(await helper.getAddress())).to.equal(NET);
+      return id;
+    }
+
+    it("V23 - cancelOrder voi orderId khong ton tai bi tu choi", async function () {
+      await expectTx(contract.connect(buyer).cancelOrder(999n)).to.be.revertedWith("Order: khong ton tai");
+      await createOrder();
+      await expectTx(contract.connect(buyer).cancelOrder(0n)).to.be.revertedWith("Order: khong ton tai");
+    });
+
+    it("V24 - withdraw toi contract co receive() revert: revert 'withdraw: that bai', pending giu nguyen", async function () {
+      const rejecting = await deployHelper("RejectingReceiver");
+      await fundViaCancel(rejecting);
+      const balanceBefore = await contractBalance();
+
+      await expectTx(rejecting.withdraw()).to.be.revertedWith("withdraw: that bai");
+      expect(await contract.pendingWithdrawals(await rejecting.getAddress())).to.equal(NET);
+      expect(await contractBalance()).to.equal(balanceBefore);
+    });
+
+    it("V25 - re-entrancy vao withdraw() bi ReentrancyGuard chan, attacker chi nhan dung mot lan", async function () {
+      const attacker = await deployHelper("ReentrancyAttacker");
+      await fundViaCancel(attacker);
+      const attackerAddress = await attacker.getAddress();
+
+      await attacker.attack(Mode.Withdraw, 0n);
+
+      expect(await attacker.reentryAttempted()).to.equal(true);
+      expect(await attacker.reentrySucceeded()).to.equal(false);
+      expect((await attacker.reentryError()).slice(0, 10)).to.equal(REENTRANT_CALL);
+      expect(await ethers.provider.getBalance(attackerAddress)).to.equal(NET);
+      expect(await contract.pendingWithdrawals(attackerAddress)).to.equal(0n);
+      await expectEscrowConserved();
+    });
+
+    it("V26 - re-entrancy cheo ham tu withdraw() vao createOrder/claimTimeout/claimDisputeTimeout bi chan", async function () {
+      const attacker = await deployHelper("ReentrancyAttacker");
+      for (const mode of [Mode.CreateOrder, Mode.ClaimTimeout, Mode.ClaimDisputeTimeout]) {
+        const id = await fundViaCancel(attacker);
+        await attacker.attack(mode, id);
+
+        expect(await attacker.reentrySucceeded(), `mode ${mode}`).to.equal(false);
+        expect((await attacker.reentryError()).slice(0, 10), `mode ${mode}`).to.equal(REENTRANT_CALL);
+      }
+      await expectEscrowConserved();
+    });
+  });
 });

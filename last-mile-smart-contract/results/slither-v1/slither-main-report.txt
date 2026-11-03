@@ -1,0 +1,49 @@
+'npx hardhat clean' running (wd: <v1-worktree>\last-mile-smart-contract)
+'npx hardhat clean --global' running (wd: <v1-worktree>\last-mile-smart-contract)
+'npx hardhat compile --force' running (wd: <v1-worktree>\last-mile-smart-contract)
+
+Detector: incorrect-equality
+DeliveryContract.canClaimDisputeTimeout(uint256) (contracts/DeliveryContract.sol#359-362) uses a dangerous strict equality:
+	- o.status == OrderStatus.DISPUTED && block.timestamp > o.disputeDeadline (contracts/DeliveryContract.sol#361)
+DeliveryContract.canClaimTimeout(uint256) (contracts/DeliveryContract.sol#355-358) uses a dangerous strict equality:
+	- o.status == OrderStatus.DELIVERED && block.timestamp > o.confirmationDeadline (contracts/DeliveryContract.sol#357)
+DeliveryContract.inStatus(uint256,DeliveryContract.OrderStatus) (contracts/DeliveryContract.sol#126-129) uses a dangerous strict equality:
+	- require(bool,string)(orders[orderId].status == expected,Order: sai trang thai) (contracts/DeliveryContract.sol#127)
+DeliveryContract.raiseDispute(uint256,string) (contracts/DeliveryContract.sol#241-260) uses a dangerous strict equality:
+	- require(bool,string)(msg.value == requiredBond,raiseDispute: sai muc coc) (contracts/DeliveryContract.sol#250)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+
+Detector: timestamp
+DeliveryContract.assignShipper(uint256,address) (contracts/DeliveryContract.sol#182-191) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(shipperAddr != orders[orderId].buyer,assignShipper: shipper != buyer) (contracts/DeliveryContract.sol#186)
+DeliveryContract.confirmDelivery(uint256) (contracts/DeliveryContract.sol#214-223) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp <= orders[orderId].confirmationDeadline,confirmDelivery: het han 48h) (contracts/DeliveryContract.sol#217)
+DeliveryContract.claimTimeout(uint256) (contracts/DeliveryContract.sol#225-234) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp > orders[orderId].confirmationDeadline,claimTimeout: chua het 48h) (contracts/DeliveryContract.sol#228)
+DeliveryContract.raiseDispute(uint256,string) (contracts/DeliveryContract.sol#241-260) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == o.buyer || msg.sender == o.shipper,raiseDispute: chi buyer/shipper) (contracts/DeliveryContract.sol#245)
+	- require(bool,string)(block.timestamp <= o.confirmationDeadline,raiseDispute: het han 48h) (contracts/DeliveryContract.sol#246)
+	- require(bool,string)(msg.value == requiredBond,raiseDispute: sai muc coc) (contracts/DeliveryContract.sol#250)
+DeliveryContract.submitEvidence(uint256,string) (contracts/DeliveryContract.sol#268-284) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == o.buyer || msg.sender == o.shipper,submitEvidence: chi buyer/shipper) (contracts/DeliveryContract.sol#272-275)
+DeliveryContract.claimDisputeTimeout(uint256) (contracts/DeliveryContract.sol#322-339) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp > orders[orderId].disputeDeadline,claimDisputeTimeout: chua het 72h) (contracts/DeliveryContract.sol#325)
+DeliveryContract.canClaimTimeout(uint256) (contracts/DeliveryContract.sol#355-358) uses timestamp for comparisons
+	Dangerous comparisons:
+	- o.status == OrderStatus.DELIVERED && block.timestamp > o.confirmationDeadline (contracts/DeliveryContract.sol#357)
+DeliveryContract.canClaimDisputeTimeout(uint256) (contracts/DeliveryContract.sol#359-362) uses timestamp for comparisons
+	Dangerous comparisons:
+	- o.status == OrderStatus.DISPUTED && block.timestamp > o.disputeDeadline (contracts/DeliveryContract.sol#361)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Detector: low-level-calls
+Low level call in DeliveryContract.withdraw() (contracts/DeliveryContract.sol#341-347):
+	- (ok,None) = address(msg.sender).call{value: amount}() (contracts/DeliveryContract.sol#345)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+. analyzed (19 contracts with 102 detectors), 13 result(s) found

@@ -1,5 +1,7 @@
 module.exports = {
   skipFiles: [
-    "DeliveryContractBaseline.sol"
+    "DeliveryContractBaseline.sol",
+    "legacy/",
+    "mocks/"
   ]
 };

@@ -17,12 +17,16 @@ npm test
 | Lệnh | Mục đích |
 |---|---|
 | `npm run test:contract` | Chỉ chạy test hợp đồng chính |
+| `npx hardhat test test/DeliveryContract_v11_test.js` | Chỉ chạy test hồi quy v1.1: hủy đơn, cửa sổ bằng chứng, tạm dừng, biên thời gian, thứ tự quyết toán |
+| `npx hardhat test test/V1Reproduction_test.js` | Tái hiện bốn lỗi trên mã nguồn v1 trong `contracts/legacy/` |
+| `bash scripts/run-mutants.sh` | Mutation testing: áp từng mutant trong `test/mutants/`, chạy `forge test`, ghi `results/mutants-v1.1/` |
+| `RQ3_OUT_DIR=results/rq3-v1.1 npx hardhat run scripts/rq3-reconstruct.js` | Chạy RQ3 mà không ghi đè `notebook/rq3/` (thư mục đích cần có sẵn hai file evidence) |
 | `npm run coverage` | Đo độ phủ Solidity |
 | `npm run coverage:summary` | Tóm tắt báo cáo coverage |
-| `npm run measure:gas` | So sánh gas baseline và bản tối ưu, ghi `gas-final.json/csv` |
+| `npm run measure:gas` | So sánh gas baseline và bản tối ưu, ghi đè `gas-data.json` và `gas-final.json/csv` |
 | `npx hardhat run scripts/rq3-reconstruct.js` | Tái tạo vòng đời đơn và kiểm tra toàn vẹn bằng chứng trên mạng local |
 
-Coverage thay đổi artifacts biên dịch; chạy `npm run compile` lại trước khi triển khai. Baseline vượt giới hạn kích thước EIP-170, chỉ dùng để kiểm thử và đo gas local.
+Coverage thay đổi artifacts biên dịch; chạy `npm run compile` lại trước khi triển khai. Baseline vượt giới hạn kích thước EIP-170, chỉ dùng để kiểm thử và đo gas local. `npm run measure:gas` ghi đè số liệu gas v1 đã lưu; sao lưu các file đó trước nếu cần giữ.
 
 Bộ Foundry dùng cấu hình trong [`foundry.toml`](foundry.toml):
 
@@ -30,6 +34,8 @@ Bộ Foundry dùng cấu hình trong [`foundry.toml`](foundry.toml):
 forge test --match-contract DeliveryContractFuzzTest -vv
 forge test --match-contract DeliveryContractInvariantTest -vv
 ```
+
+Bộ invariant kiểm tra 7 bất biến, trong đó INV7 yêu cầu mọi đơn chưa kết thúc đều thoát được về trạng thái kết thúc sau khi hết thời hạn, kể cả khi hợp đồng đang tạm dừng.
 
 ## Chạy demo local
 
@@ -52,6 +58,8 @@ Thêm mạng MetaMask với RPC `http://127.0.0.1:8545`, chain ID `31337`, ký h
 
 Frontend cố định địa chỉ `0x5FbDB2315678afecb367f032d93F642f64180aa3`, tương ứng lần triển khai đầu tiên từ tài khoản mặc định trên node mới. Nếu địa chỉ triển khai khác, cập nhật `contractAddress` trong [`frontend/src/hooks/useDeliveryContract.ts`](frontend/src/hooks/useDeliveryContract.ts). Xem [README frontend](frontend/README.md) để biết chức năng và giới hạn giao diện.
 
+> **Lưu ý v1.1:** ABI trong `useDeliveryContract.ts` vẫn là ABI v1. Struct `Order` của v1.1 có thêm trường `assignedAt` ngay sau `status`, nên `getOrder` sẽ giải mã sai cho đến khi ABI được cập nhật. Frontend cũng chưa có nút gọi `cancelOrder`.
+
 ## Triển khai Sepolia
 
 Tạo `.env` với hai biến sau; không commit khóa ví:
@@ -68,11 +76,43 @@ npm run compile
 npx hardhat ignition deploy ignition/modules/DeliveryContract.js --network sepolia --deployment-id sepolia-new
 ```
 
-Theo [hồ sơ triển khai đã lưu](notebook/FREEZE_SNAPSHOT.md), bản Sepolia final là `0x81578Eb0824ba615bfA17C3d0111c2686D0BA638`, chain ID `11155111`; bản ghi nằm tại [`ignition/deployments/final-sepolia-20260829/`](ignition/deployments/final-sepolia-20260829/). Thư mục `chain-11155111` chứa bản cũ. Frontend hiện chỉ cấu hình mạng local.
+Theo [hồ sơ triển khai đã lưu](notebook/FREEZE_SNAPSHOT.md), bản Sepolia final là `0x81578Eb0824ba615bfA17C3d0111c2686D0BA638`, chain ID `11155111`; bản ghi nằm tại [`ignition/deployments/final-sepolia-20260829/`](ignition/deployments/final-sepolia-20260829/). Thư mục `chain-11155111` chứa bản cũ. Địa chỉ này chạy mã nguồn **v1**, không phải mã nguồn hiện tại. Frontend hiện chỉ cấu hình mạng local.
 
-## Kết quả đánh giá đã lưu
+## Phiên bản
 
-Đây là số liệu từ hồ sơ trong repository, không phải kết quả chạy mới.
+| Phiên bản | Mã nguồn | Ghi chú |
+|---|---|---|
+| v1 | Tag `deliveryescrow-final-evaluation-v1` | Bản đã triển khai Sepolia và dùng cho mọi số liệu trong mục kết quả bên dưới |
+| v1.1 | Thư mục `contracts/` hiện tại, tag `deliveryescrow-v1.1-evaluation` | Sửa bốn lỗi của v1 (xem dưới) |
+
+Bản sao mã nguồn v1 nằm ở [`contracts/legacy/`](contracts/legacy/) (chỉ đổi tên contract thành `DeliveryContractV1`, `DeliveryContractBaselineV1`), dùng bởi [`test/V1Reproduction_test.js`](test/V1Reproduction_test.js) để chứng minh bốn lỗi tồn tại trên v1. Thư mục này không được deploy và bị loại khỏi coverage và Slither.
+
+Thay đổi của v1.1 so với v1:
+
+- **Tạm dừng công bằng:** `pause()` chỉ chặn `createOrder()` và `assignShipper()`. Trước đây pause chặn `raiseDispute()` trong khi thời hạn 48 giờ vẫn chạy, nên Buyer có thể mất quyền khiếu nại.
+- **Cửa sổ bằng chứng:** `resolveDispute()` chỉ gọi được từ giờ thứ 24 đến giờ thứ 72 sau khi mở tranh chấp; `submitEvidence()` mở đến hết giờ thứ 72, kể cả khi tạm dừng.
+- **Hủy đơn chưa giao:** thêm `cancelOrder()` cho `CREATED`, `ASSIGNED` (sau 24 giờ) và `IN_TRANSIT` (sau 7 ngày). Trước đây ba trạng thái này không có lối thoát, tiền có thể bị khóa vĩnh viễn.
+- **Giá trị đơn tối thiểu:** `MIN_ORDER_AMOUNT = 10.000 wei`, để cọc tranh chấp không bằng 0.
+- **Khác:** vô hiệu `renounceOwnership()`, cố định `pragma solidity 0.8.28`, thêm `assignedAt` vào struct `Order`.
+
+Kết quả đánh giá v1.1, chạy local ngày 03/11/2026; dữ liệu và cách chạy nằm trong [`results/`](results/README.md):
+
+| Hạng mục | Kết quả |
+|---|---|
+| Hardhat | 96 test đạt: 78 functional (50 hợp đồng chính, 28 hồi quy v1.1), 12 tương đương baseline, 6 tái hiện lỗi v1 |
+| Foundry | 3 fuzz và 7 invariant đạt |
+| Coverage hợp đồng chính | Lines 135/135 (100%); Statements 94/94; Functions 28/28; Branches 153/154 (99.35%) |
+| Mutation | 8/8 mutant bị bắt: 6 mutant phá INV1–INV6, 2 mutant gỡ guard mới |
+| Slither | 15 finding chạm hợp đồng chính: 4 Medium, 10 Low, 1 Informational; 0 High/Critical |
+| Gas | 9/11 hàm vẫn giảm 19.2%–42.1%; chênh lệch so với v1 dưới khoảng 2.300 gas mỗi hàm |
+| RQ3 | Ma trận 153 dòng (thêm kịch bản E hủy đơn); 96 dòng A–D giữ nguyên so với v1; kiểm tra toàn vẹn bằng chứng đạt |
+| Kích thước | Bản tối ưu 13.829 byte, dưới giới hạn EIP-170; baseline 35.205 byte |
+
+Chưa làm lại cho v1.1: triển khai và đo latency Sepolia, phân loại từng finding Slither, cập nhật ABI frontend.
+
+## Kết quả đánh giá đã lưu (v1)
+
+Đây là số liệu từ hồ sơ trong repository cho bản v1, không phải kết quả chạy mới.
 
 | Hạng mục | Kết quả | Nguồn |
 |---|---|---|

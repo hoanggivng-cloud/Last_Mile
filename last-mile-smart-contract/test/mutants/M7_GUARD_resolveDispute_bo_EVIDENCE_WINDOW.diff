@@ -1,0 +1,13 @@
+--- a/contracts/DeliveryContract.sol
++++ b/contracts/DeliveryContract.sol
+@@ -338,10 +338,6 @@
+     {
+         Order storage o = orders[orderId];
+         uint256 deadline = o.disputeDeadline;
+-        require(
+-            block.timestamp >= deadline - DISPUTE_TIMEOUT + EVIDENCE_WINDOW,
+-            "resolveDispute: chua het 24h nop bang chung"
+-        );
+         require(block.timestamp <= deadline, "resolveDispute: qua 72h, dung claimDisputeTimeout");
+         address winner;
+         if (favorBuyer) {
