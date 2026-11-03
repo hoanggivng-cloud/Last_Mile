@@ -76,9 +76,8 @@ module.exports = {
     },
   },
 
+  // Etherscan API V2: mot key dung chung cho moi chain (V1 theo tung network da ngung).
   etherscan: {
-    apiKey: {
-      sepolia: process.env.ETHERSCAN_API_KEY,
-    },
+    apiKey: process.env.ETHERSCAN_API_KEY,
   },
 };

@@ -33,7 +33,30 @@ export const localChain = {
   },
 } as const
 
-export const contractAddress = '0x5FbDB2315678afecb367f032d93F642f64180aa3' as const
+export const sepoliaChain = {
+  id: 11155111,
+  name: 'Sepolia',
+  nativeCurrency: {
+    name: 'Sepolia Ether',
+    symbol: 'ETH',
+    decimals: 18,
+  },
+  rpcUrls: {
+    default: {
+      http: [import.meta.env.VITE_SEPOLIA_RPC_URL ?? 'https://ethereum-sepolia-rpc.publicnode.com'],
+    },
+  },
+} as const
+
+// Mac dinh chay Hardhat local; dat VITE_NETWORK=sepolia de dung ban v1.1 da deploy va verify tren Sepolia.
+const useSepolia = import.meta.env.VITE_NETWORK === 'sepolia'
+
+export const activeChain = useSepolia ? sepoliaChain : localChain
+
+export const LOCAL_CONTRACT_ADDRESS = '0x5FbDB2315678afecb367f032d93F642f64180aa3' as const
+export const SEPOLIA_V11_CONTRACT_ADDRESS = '0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7' as const
+
+export const contractAddress = useSepolia ? SEPOLIA_V11_CONTRACT_ADDRESS : LOCAL_CONTRACT_ADDRESS
 
 export const OrderStatus = {
   CREATED: 0,
@@ -108,6 +131,13 @@ export const deliveryAbi = [
     type: 'function',
     stateMutability: 'nonpayable',
     name: 'claimTimeout',
+    inputs: [{ name: 'orderId', type: 'uint256' }],
+    outputs: [],
+  },
+  {
+    type: 'function',
+    stateMutability: 'nonpayable',
+    name: 'cancelOrder',
     inputs: [{ name: 'orderId', type: 'uint256' }],
     outputs: [],
   },
@@ -214,6 +244,7 @@ export const deliveryAbi = [
           { name: 'amount', type: 'uint256' },
           { name: 'platformFee', type: 'uint256' },
           { name: 'status', type: 'uint8' },
+          { name: 'assignedAt', type: 'uint64' },
           { name: 'proofHash', type: 'string' },
           { name: 'metadataURI', type: 'string' },
           { name: 'disputeReason', type: 'string' },
@@ -240,6 +271,7 @@ export type OrderDetails = {
   amount: bigint
   platformFee: bigint
   status: number
+  assignedAt: bigint
   proofHash: string
   metadataURI: string
   disputeReason: string
@@ -271,13 +303,14 @@ export type DeliveryForms = {
   adminResolveOrderId: string
   adminLookupOrderId: string
   disputeTimeoutOrderId: string
+  cancelOrderId: string
 }
 
 export type DeliveryHook = ReturnType<typeof useDeliveryContract>
 
 const publicClient = createPublicClient({
-  chain: localChain,
-  transport: http(localChain.rpcUrls.default.http[0]),
+  chain: activeChain,
+  transport: http(activeChain.rpcUrls.default.http[0]),
 })
 
 function mapOrder(result: Awaited<ReturnType<typeof publicClient.readContract>>): OrderDetails {
@@ -290,6 +323,7 @@ function mapOrder(result: Awaited<ReturnType<typeof publicClient.readContract>>)
     amount: order.amount,
     platformFee: order.platformFee,
     status: Number(order.status),
+    assignedAt: order.assignedAt,
     proofHash: order.proofHash,
     metadataURI: order.metadataURI,
     disputeReason: order.disputeReason,
@@ -348,6 +382,7 @@ export function useDeliveryContract() {
     adminResolveOrderId: '1',
     adminLookupOrderId: '1',
     disputeTimeoutOrderId: '1',
+    cancelOrderId: '1',
   })
 
   const buyerOrders = allOrders.filter(
@@ -438,7 +473,13 @@ export function useDeliveryContract() {
 
       const active = accounts[0] ?? ''
       setWalletAddress(active)
-      setNetworkName(chainId === '0x7a69' ? 'Hardhat Local (31337)' : `Chain ${chainId}`)
+      setNetworkName(
+        chainId === '0x7a69'
+          ? 'Hardhat Local (31337)'
+          : chainId === '0xaa36a7'
+            ? 'Sepolia (11155111)'
+            : `Chain ${chainId}`,
+      )
       await refreshContractState(active)
       setStatusMessage('Da ket noi MetaMask va dong bo du lieu contract.')
     } catch (error) {
@@ -460,7 +501,7 @@ export function useDeliveryContract() {
     try {
       setLoading(true)
       const walletClient = createWalletClient({
-        chain: localChain,
+        chain: activeChain,
         transport: custom(window.ethereum),
       })
 
@@ -508,7 +549,7 @@ export function useDeliveryContract() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'createOrder',
@@ -524,7 +565,7 @@ export function useDeliveryContract() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'assignShipper',
@@ -539,7 +580,7 @@ export function useDeliveryContract() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'confirmDelivery',
@@ -554,7 +595,7 @@ export function useDeliveryContract() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'claimTimeout',
@@ -579,7 +620,7 @@ export function useDeliveryContract() {
 
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'raiseDispute',
@@ -595,7 +636,7 @@ export function useDeliveryContract() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'submitEvidence',
@@ -610,7 +651,7 @@ export function useDeliveryContract() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'acceptAssignment',
@@ -625,7 +666,7 @@ export function useDeliveryContract() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'markDelivered',
@@ -640,7 +681,7 @@ export function useDeliveryContract() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'resolveDispute',
@@ -655,7 +696,7 @@ export function useDeliveryContract() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'claimDisputeTimeout',
@@ -666,11 +707,27 @@ export function useDeliveryContract() {
     }, 'Da claim dispute timeout va hoan tien cho buyer.')
   }
 
+  // v1.1: CREATED (buyer/seller), ASSIGNED sau 24h, IN_TRANSIT sau 7 ngay - tien hoan ve buyer.
+  async function cancelOrder() {
+    await runWriteAction(async (walletClient) => {
+      const hash = await walletClient.writeContract({
+        account: walletAddress as `0x${string}`,
+        chain: activeChain,
+        address: contractAddress,
+        abi: deliveryAbi,
+        functionName: 'cancelOrder',
+        args: [BigInt(forms.cancelOrderId)],
+      })
+
+      await publicClient.waitForTransactionReceipt({ hash })
+    }, 'Da huy don va hoan tien cho buyer.')
+  }
+
   async function withdraw() {
     await runWriteAction(async (walletClient) => {
       const hash = await walletClient.writeContract({
         account: walletAddress as `0x${string}`,
-        chain: localChain,
+        chain: activeChain,
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'withdraw',
@@ -738,6 +795,7 @@ export function useDeliveryContract() {
     markDelivered,
     resolveDispute,
     claimDisputeTimeout,
+    cancelOrder,
     withdraw,
   }
 }
