@@ -2,6 +2,8 @@
 
 Generated: 2026-08-29. Compiled read-only from existing artifacts and terminal re-verification (test count, git state, secret scan). No contract, experiment, or manuscript changes were made while producing this document.
 
+> **Scope (added 06/11/2026): this manifest covers v1 only** — tag `deliveryescrow-final-evaluation-v1` (`c2a54101`), Sepolia `0x81578Eb0…A638`. It is not the latest version. The `v1.1` branch changes `DeliveryContract.sol` (adds `cancelOrder`, evidence window, `MIN_ORDER_AMOUNT`, fixed pragma) and is evaluated in `results/`. Side-by-side numbers: [`COMPARISON_v1_v1.1.md`](COMPARISON_v1_v1.1.md). Statements below such as "unchanged since `01c12885`" and "`git diff HEAD` empty" were true for the v1 tag at the time of writing, not for the current `v1.1` branch.
+
 ---
 
 ## ⚠ CRITICAL — SECRET LEAK FOUND (must be read before anything else below)
@@ -49,6 +51,8 @@ This finding drove the **FAIL** verdict on the secrets-scan checklist item below
 
 **Update, 17/09/2026 (still uncommitted, per explicit instruction this session not to touch git):** `git status` now additionally shows modified `README.md`, `scripts/measure-sepolia-latency.js`, and all 5 files under `notebook/latency/sepolia-30-controlled/` (the latter is the dataset-changed-after-freeze issue in §7), plus untracked `docs/architecture-diagram.drawio` and 3 new `docs/images/*.png`. This session also regenerated (in place, uncommitted) `notebook/coverage/coverage.json`, `notebook/slither/slither-main-report.json` / `slither-full-report.json`, and re-executed `Last_Mile_Project_Report.ipynb`, plus edited `.env.example` to remove the plaintext secret from the working copy (see §9). None of this was committed.
 
+**Update, 06/11/2026:** the caveats above are historical. The evaluation artifacts were committed and tagged as `deliveryescrow-final-evaluation-v1` (`c2a54101`); a later commit on `main` (`fe42dacb`) added the 05/10/2026 Slither re-run (`slither/rerun-20261005/`), Foundry tests and figures, without touching the contract sources. The v1 contract source is identical in tags `deliveryescrow-final-protocol-v1` and `deliveryescrow-final-evaluation-v1`, and is mirrored (renamed to `DeliveryContractV1`) in `contracts/legacy/DeliveryContract_v1.sol`.
+
 ## 2. Toolchain versions
 
 | | |
@@ -85,6 +89,8 @@ Source: `notebook/slither/analysis.md`, `slither-main-report.json`, `slither-ful
 | Informational | 1 | `low-level-calls` | Accepted — `withdraw()`'s `.call{value:}` follows pull-payment + checks-effects-interactions + `nonReentrant`; appropriate pattern. |
 
 **Result: no HIGH/CRITICAL findings, no code changes required. PASS.**
+
+**Count note (06/11/2026):** the table above is the main report (13). The full report has one more finding touching `DeliveryContract.sol` — Informational `solc-version` (pragma `^0.8.19`), excluded from the main report because it also references `DeliveryContractBaseline.sol`. The total for the main contract is therefore **14 (4 Medium, 8 Low, 2 Informational)**, as stated in `slither/rerun-20261005/TRIAGE.md`. Cite 14 for the main contract and 13 only when referring to the main-report file.
 
 ## 5. Baseline functional equivalence (TASK 1)
 
@@ -168,6 +174,8 @@ Key findings (fact matrix, 96 rows): all identity/lifecycle/settlement/dispute-b
 
 Artifacts: `notebook/rq3/rq3-reconstruction.json`, `rq3-reconstruction.csv`, `rq3-evidence-integrity.json`, `evidence-original.json`, `evidence-altered.json`, `scenario-metadata.json`.
 
+**Bytecode fingerprint note (verified 06/11/2026):** `scenario-metadata.json` records `bytecodeKeccak256 = 0xac295630…`, which differs from the frozen `0xce9de5a1…`. The difference is confined to the solc CBOR metadata (IPFS hash of the source/metadata JSON) appended to the bytecode, which changes with any byte of the source file, including comments and line endings. With the metadata section stripped, the deployed Sepolia bytecode and a clean build of tag `deliveryescrow-final-evaluation-v1` have identical executable code (keccak `0x0200c064…e23d1`). Re-running `scripts/rq3-reconstruct.js` on that tag reproduced `rq3-reconstruction.csv` byte-for-byte; `rq3-evidence-integrity.json` differed only in timestamps and evidence-file digests (the evidence files embed a generation timestamp), with the same MATCH/MISMATCH verdicts.
+
 Reproduce: `npx hardhat run scripts/rq3-reconstruct.js` (no network flag — local Hardhat network; no secrets referenced). **Result: PASS.**
 
 ## 9. Secrets scan of the repository
@@ -180,7 +188,9 @@ Reproduce: `npx hardhat run scripts/rq3-reconstruct.js` (no network flag — loc
 | Hardcoded 64-hex private-key-shaped values in tracked source/docs | **Partially remediated 17/09/2026 (working tree only, not committed):** the real private key and Etherscan API key in `.env.example` were replaced with obvious placeholders (`0xYOUR_PRIVATE_KEY_HERE`, `YOUR_ETHERSCAN_API_KEY_HERE`) this session, per user instruction not to commit. **The secret is still present in git history** (commit `01c12885` onward) and in any clone/fork made before this edit — treat the wallet as compromised regardless; this file edit alone does not rotate the key or purge history. See CRITICAL section at top for the full remediation list (steps 1–5), none of which have been performed beyond step 3 (placeholder swap, uncommitted). |
 | Other 64-hex-char matches (tx hashes in latency CSV/JSON) | Reviewed — these are public Sepolia transaction hashes, not secrets; correctly excluded |
 
-**Result: STILL FAIL at the git-history/wallet level** — the working-tree file no longer displays the secret, but the key remains compromised (in history, and potentially reused by whatever process produced the 2026-09-16 Sepolia re-run in §7) until it is rotated and history is addressed. Do not consider this closed.
+**Update, 06/11/2026:** the row above and the paragraph below predate the 29/09/2026 remediation. Per the CRITICAL section, steps 1–4 are done (funds moved, new owner `0x4a9487f6…7f72`, placeholders, new Etherscan key); only step 5 (git history) is open. **New issue:** the v1.1 deployment (`0x3188d803…E9B7`, block 12,053,971) and its Sepolia latency run on 03/11/2026 were sent from the leaked wallet `0xd0f8B505…7F31`, which this manifest says must not be reused. That wallet is the owner of the v1.1 contract. See `COMPARISON_v1_v1.1.md` §5.
+
+**Result (original 29/08 text): STILL FAIL at the git-history/wallet level** — the working-tree file no longer displays the secret, but the key remains compromised (in history, and potentially reused by whatever process produced the 2026-09-16 Sepolia re-run in §7) until it is rotated and history is addressed. Do not consider this closed.
 
 ---
 
@@ -190,7 +200,7 @@ Reproduce: `npx hardhat run scripts/rq3-reconstruct.js` (no network flag — loc
 |---|---|
 | CODE FREEZE | **PASS** — `DeliveryContract.sol`/`DeliveryContractBaseline.sol` unchanged since commit `01c12885` (tag `deliveryescrow-final-protocol-v1`); bytecode fingerprint stable |
 | BASELINE FREEZE | **PASS** — 10/10 equivalence scenarios, one documented non-blocking difference |
-| TEST/SECURITY FREEZE | **PASS** — 60/60 tests passing (re-confirmed 17/09/2026), coverage 100/95.71/100/100 regenerated and matching (`coverage-results.md` no longer stale), Slither re-run (13 findings, 0 High/Critical) |
+| TEST/SECURITY FREEZE | **PASS** — 60/60 tests passing (re-confirmed 17/09/2026), coverage 100/95.71/100/100 regenerated and matching (`coverage-results.md` no longer stale), Slither re-run (main report 13 findings; 14 touching the main contract incl. `solc-version`; 0 High/Critical) |
 | GAS FREEZE | **PASS** — controlled, non-averaged, reproducible benchmark re-run 17/09/2026, identical to `gas-final.json/csv` (unchanged, as expected — contract untouched) |
 | SEPOLIA/LATENCY FREEZE | **PASS (restored 29/09/2026)** — n=30 on the final contract, 0 failures, 0 consecutive/same-block pairs. The 16/09 overwrite (old contract `0xf200…`) was archived separately and the authoritative 28/08 dataset restored from commit `c2a54101` (§7). Commit the restored folder to lock it. |
 | RQ3 FREEZE | **PASS** — deterministic reconstruction (2/2 runs identical), evidence-integrity MATCH/MISMATCH demonstrated, all facts classified (not re-run this session — local Hardhat only, no reason to expect drift, but not independently re-verified either) |

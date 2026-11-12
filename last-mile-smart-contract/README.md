@@ -76,7 +76,7 @@ npm run compile
 npx hardhat ignition deploy ignition/modules/DeliveryContract.js --network sepolia --deployment-id sepolia-new
 ```
 
-Theo [hồ sơ triển khai đã lưu](notebook/FREEZE_SNAPSHOT.md), bản Sepolia final là `0x81578Eb0824ba615bfA17C3d0111c2686D0BA638`, chain ID `11155111`; bản ghi nằm tại [`ignition/deployments/final-sepolia-20260829/`](ignition/deployments/final-sepolia-20260829/). Thư mục `chain-11155111` chứa bản cũ. Địa chỉ này chạy mã nguồn **v1**, không phải mã nguồn hiện tại. Frontend hiện chỉ cấu hình mạng local.
+Theo [hồ sơ triển khai đã lưu](notebook/FREEZE_SNAPSHOT.md), bản Sepolia final là `0x81578Eb0824ba615bfA17C3d0111c2686D0BA638`, chain ID `11155111`; bản ghi nằm tại [`ignition/deployments/final-sepolia-20260829/`](ignition/deployments/final-sepolia-20260829/). Thư mục `chain-11155111` chứa bản cũ. Địa chỉ này chạy mã nguồn **v1**, không phải mã nguồn hiện tại. Bản **v1.1** được deploy tại `0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7` (block 12,053,971), bản ghi ở [`ignition/deployments/sepolia-v1_1/`](ignition/deployments/sepolia-v1_1/). Frontend cấu hình Hardhat Local (31337) và Sepolia v1.1.
 
 ## Phiên bản
 
@@ -108,7 +108,7 @@ Kết quả đánh giá v1.1, chạy local ngày 03/11/2026; dữ liệu và cá
 | RQ3 | Ma trận 153 dòng (thêm kịch bản E hủy đơn); 96 dòng A–D giữ nguyên so với v1; kiểm tra toàn vẹn bằng chứng đạt |
 | Kích thước | Bản tối ưu 13.829 byte, dưới giới hạn EIP-170; baseline 35.205 byte |
 
-Chưa làm lại cho v1.1: triển khai và đo latency Sepolia, phân loại từng finding Slither, cập nhật ABI frontend.
+Trạng thái các hạng mục còn lại của v1.1 (12/11/2026): đã deploy Sepolia và cập nhật ABI frontend; latency Sepolia đã đo đủ 30/30 giao dịch, liên tục, bằng ví buyer mới và đã audit on-chain (mean 15.375 s, median 12.137 s, SD 11.403 s, P95 32.630 s; [`results/sepolia-v1.1/`](results/sepolia-v1.1/)); quyền owner của `0x3188…E9B7` đã chuyển khỏi ví bị lộ khóa; chưa phân loại từng finding Slither. Bảng đối chiếu v1 và v1.1: [`notebook/COMPARISON_v1_v1.1.md`](notebook/COMPARISON_v1_v1.1.md).
 
 ## Kết quả đánh giá đã lưu (v1)
 

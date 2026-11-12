@@ -6,9 +6,13 @@ Kể từ mốc này, `contracts/DeliveryContract.sol` **không thay đổi busi
 
 Xem audit đầy đủ (rationale, function matrix, phân tích từng issue) trong lịch sử phiên làm việc dẫn tới snapshot này. File này chỉ chứa các con số/định danh đã khóa.
 
+> **Cập nhật 06/11/2026 — phạm vi: v1.** Snapshot này khóa phiên bản **v1** (tag `deliveryescrow-final-protocol-v1` / `deliveryescrow-final-evaluation-v1`). Sau đó protocol đã được mở lại có chủ đích để sửa bốn lỗi của v1, tạo ra **v1.1** (nhánh `v1.1`, Sepolia `0x3188d803…E9B7`, bytecode 13,829 byte, keccak `0x13c137b8…08fb6`, thêm `cancelOrder()` và các hằng số `EVIDENCE_WINDOW`, `ACCEPT_TIMEOUT`, `DELIVERY_TIMEOUT`, `MIN_ORDER_AMOUNT`). Danh sách hàm, tham số và số liệu dưới đây **không** mô tả mã nguồn hiện hành. Đối chiếu: [`COMPARISON_v1_v1.1.md`](COMPARISON_v1_v1.1.md).
+
 ---
 
-## Current source revision (không có git — dùng bytecode fingerprint làm định danh chính xác)
+## Source revision v1 (lúc snapshot chưa có tag — nay là tag `deliveryescrow-final-protocol-v1`, commit `01c12885`; bytecode fingerprint vẫn là định danh on-chain)
+
+Lưu ý: hash dưới đây tính trên toàn bộ deployed bytecode, gồm cả phần metadata CBOR mà solc gắn vào cuối. Phần này đổi khi mã nguồn đổi dù chỉ chú thích hay ký tự xuống dòng, nên một bản build khác của cùng mã v1 có thể cho hash khác (ví dụ `0xac295630…` trong `rq3/scenario-metadata.json`). Mã thực thi (bỏ metadata) của bản deploy và bản build từ tag là giống hệt nhau — xem `FINAL_ARTIFACT_MANIFEST.md` §8.
 
 | | |
 |---|---|

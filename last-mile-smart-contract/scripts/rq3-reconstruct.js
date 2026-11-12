@@ -32,6 +32,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const { toCsv } = require("./rq3-csv");
 const hre = require("hardhat");
 const { ethers } = hre;
 
@@ -604,11 +605,11 @@ async function main() {
   }, null, 2));
   console.log("Wrote rq3-reconstruction.json");
 
-  // CSV
-  const csvHeader = "Field,Scenario,OrderId,Reconstructable,Source,Deterministic,Limitation";
-  const csvEscape = (v) => `"${String(v === null || v === undefined ? "" : v).replace(/"/g, '""')}"`;
-  const csvRows = matrix.map((r) => [r.field, r.scenario, r.orderId, r.reconstructable, r.source, r.deterministic, r.limitation].map(csvEscape).join(","));
-  fs.writeFileSync(path.join(OUT_DIR, "rq3-reconstruction.csv"), [csvHeader, ...csvRows].join("\n") + "\n");
+  // Paper-facing CSV. Keep the full original assessments in JSON and CSV output metadata.
+  fs.writeFileSync(path.join(OUT_DIR, "rq3-reconstruction.csv"), toCsv({
+    reconstruction: reconstruction1,
+    factMatrix: matrix,
+  }));
   console.log("Wrote rq3-reconstruction.csv");
 
   // ---- Evidence integrity experiment ----

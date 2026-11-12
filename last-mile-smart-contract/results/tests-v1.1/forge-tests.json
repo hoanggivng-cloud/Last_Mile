@@ -1,0 +1,92 @@
+{
+  "generatedAtIso": "2026-11-06T13:33:54.076Z",
+  "command": "forge test --json (forge 1.5.1-stable, foundry.toml profile.default)",
+  "summary": {
+    "invariantPassed": 7,
+    "fuzzPassed": 3,
+    "unitPassed": 0,
+    "failed": 0
+  },
+  "tests": [
+    {
+      "suite": "test/DeliveryContract.invariant.t.sol:DeliveryContractInvariantTest",
+      "test": "invariant_authorizedTransitions()",
+      "status": "Success",
+      "kind": "Invariant",
+      "runs": 256,
+      "calls": 25600
+    },
+    {
+      "suite": "test/DeliveryContract.invariant.t.sol:DeliveryContractInvariantTest",
+      "test": "invariant_disputeLiveness()",
+      "status": "Success",
+      "kind": "Invariant",
+      "runs": 256,
+      "calls": 25600
+    },
+    {
+      "suite": "test/DeliveryContract.invariant.t.sol:DeliveryContractInvariantTest",
+      "test": "invariant_escrowConservation()",
+      "status": "Success",
+      "kind": "Invariant",
+      "runs": 256,
+      "calls": 25600
+    },
+    {
+      "suite": "test/DeliveryContract.invariant.t.sol:DeliveryContractInvariantTest",
+      "test": "invariant_orderLiveness()",
+      "status": "Success",
+      "kind": "Invariant",
+      "runs": 256,
+      "calls": 25600
+    },
+    {
+      "suite": "test/DeliveryContract.invariant.t.sol:DeliveryContractInvariantTest",
+      "test": "invariant_singleSettlement()",
+      "status": "Success",
+      "kind": "Invariant",
+      "runs": 256,
+      "calls": 25600
+    },
+    {
+      "suite": "test/DeliveryContract.invariant.t.sol:DeliveryContractInvariantTest",
+      "test": "invariant_singleWithdrawal()",
+      "status": "Success",
+      "kind": "Invariant",
+      "runs": 256,
+      "calls": 25600
+    },
+    {
+      "suite": "test/DeliveryContract.invariant.t.sol:DeliveryContractInvariantTest",
+      "test": "invariant_terminalImmutability()",
+      "status": "Success",
+      "kind": "Invariant",
+      "runs": 256,
+      "calls": 25600
+    },
+    {
+      "suite": "test/DeliveryContract.t.sol:DeliveryContractFuzzTest",
+      "test": "testFuzz_ClaimDisputeTimeoutConservesFunds(uint256,bool)",
+      "status": "Success",
+      "kind": "Fuzz",
+      "runs": 1000,
+      "calls": null
+    },
+    {
+      "suite": "test/DeliveryContract.t.sol:DeliveryContractFuzzTest",
+      "test": "testFuzz_HappyPathConservesFunds(uint256)",
+      "status": "Success",
+      "kind": "Fuzz",
+      "runs": 1000,
+      "calls": null
+    },
+    {
+      "suite": "test/DeliveryContract.t.sol:DeliveryContractFuzzTest",
+      "test": "testFuzz_ResolveDisputeConservesFunds(uint256,bool,bool)",
+      "status": "Success",
+      "kind": "Fuzz",
+      "runs": 1000,
+      "calls": null
+    }
+  ]
+}

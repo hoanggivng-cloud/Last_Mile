@@ -9,6 +9,9 @@ Số liệu trong thư mục này được chạy ngày 03/11/2026 trên máy lo
 | `slither-v1/`, `slither-v1.1/` | Slither 0.11.6, cùng một lệnh cho cả hai bản (xem dưới) |
 | `mutants-v1.1/` | Kết quả `scripts/run-mutants.sh`: `summary.csv` và log `forge test` của từng mutant |
 | `rq3-v1.1/` | `scripts/rq3-reconstruct.js` chạy trên v1.1 với `RQ3_OUT_DIR=results/rq3-v1.1` |
+| `sepolia-v1.1/` | Latency `createOrder` trên Sepolia (bản chính thức, 30/30, đã audit), chuyển quyền owner, nạp ví buyer (xem mục Sepolia) |
+| `sepolia-pilot-interrupted/` | Đợt đo thử 25 mẫu bị gián đoạn (ví đã lộ khóa); giữ nguyên để minh bạch, không dùng |
+| `sepolia-aborted-attempt-20261111/` | Lần chạy đầu của đợt đo chính thức, dừng ở 9/30 do tiến trình bị kill; giữ nguyên, không dùng |
 
 ## Gas
 
@@ -76,6 +79,20 @@ Phân bố 15 finding v1.1 (report main):
 | Informational | 1 | `low-level-calls` (High) | `withdraw` |
 
 Bốn finding Medium giống hệt v1: so sánh giá trị enum trạng thái và `msg.value == requiredBond`, không phải so sánh số dư có thể bị thao túng. Chưa có phân loại từng finding (disposition) cho v1.1 như TRIAGE của v1.
+
+## Sepolia
+
+v1.1 được deploy tại `0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7` (block 12,053,971, [`ignition/deployments/sepolia-v1_1/`](../ignition/deployments/sepolia-v1_1/)), bytecode keccak `0x13c137b8…08fb6`, khớp với build local.
+
+Phép đo latency `createOrder` **chính thức** nằm trong [`sepolia-v1.1/`](sepolia-v1.1/): 30/30 giao dịch thành công, gửi tuần tự bằng một ví buyer mới `0xDC4669EdA620B4D69CDABAAA775d433843A396AA` (nonce 9–38), 1 confirmation, nghỉ ngẫu nhiên đều 60–600 s, phí lấy từ `getFeeData()` của RPC, máy giữ thức (`scripts/run-sepolia-latency-keepawake.ps1`), chạy liên tục từ 05:44:59Z đến 08:15:16Z ngày 12/11/2026. Thống kê chính thức ở [`sepolia-latency-stats.json`](sepolia-v1.1/sepolia-latency-stats.json) (kèm phương pháp): mean 15.375 s, median 12.137 s, SD tổng thể 11.403 s (SD mẫu 11.598 s), min 5.120 s, max 63.302 s, P95 32.630 s (nội suy tuyến tính giữa các thứ hạng, kiểu type 7). Mẫu đầu tiên (63.302 s) là outlier duy nhất (> mean + 3·SD). Gas mỗi `createOrder` 1,077,558–1,077,570. Cột `effectiveGasPrice` trong CSV vẫn ghi 0 nên không tính phí giao dịch từ tệp này.
+
+Kiểm tra on-chain bằng `scripts/audit-sepolia-latency.js` ([`sepolia-latency-audit.json`](sepolia-v1.1/sepolia-latency-audit.json), đọc từ block 12113652, `DEPLOY_NONCE=8`): 30 dòng CSV khớp đúng 30 sự kiện `OrderCreated` của buyer, 0 trùng hash, 0 giao dịch bị loại, 0 nonce không giải thích được, mọi khoảng nghỉ nằm trong kế hoạch. `scripts/finalize-sepolia-latency-stats.js` chỉ ghi tệp chính thức khi các kiểm tra này đạt và đủ 30/30. (Lần chạy audit đầu dùng `FROM_BLOCK` lệch một block nên đếm thêm giao dịch cuối của lần chạy bị huỷ; đã chạy lại với block đúng.)
+
+Hai tập dữ liệu trước **không dùng**: [`sepolia-pilot-interrupted/`](sepolia-pilot-interrupted/) (25 mẫu, gián đoạn 7,8 giờ, ví cũ) và [`sepolia-aborted-attempt-20261111/`](sepolia-aborted-attempt-20261111/) (9 mẫu, tiến trình bị kill). Cả hai giữ nguyên byte, kèm SHA-256 trong README của từng thư mục.
+
+Ví deploy/buyer cũ `0xd0f8B505…` bị lộ khóa (khóa nằm trong `.env.example` ở commit `01c12885`, xoá ở `8d6b9b66`, vẫn còn trong lịch sử git). Quyền owner của `0x3188…E9B7` đã chuyển sang `0xd2c444e8E0DcC0d620a1d8245D4d357Fda6D5978` bằng `transferOwnership` (tx `0xcc8229a29849ccdd0de9af39fbd74d919ae6e41b7c5cd4f63813ab3c230c060c`, block 12,113,402; [`ownership-transfer.json`](sepolia-v1.1/ownership-transfer.json)). Ví cũ chỉ gửi đúng giao dịch này. Khóa cũ vẫn nằm trong lịch sử git công khai nên phải coi là bị lộ vĩnh viễn; ngoài khóa này, không có khóa nào khác trong working tree hay lịch sử.
+
+Gas mỗi `createOrder` trên Sepolia gấp khoảng 4 lần v1 (271,939–271,951 ngày 28/08/2026), trong khi gas local gần như không đổi (261,605 → 261,744). Chênh lệch này đến từ phía mạng tại thời điểm đo, chưa được giải thích chi tiết, nên không so gas Sepolia giữa hai bản và không so gas local với gas on-chain. Chi tiết và bảng so sánh với v1: [`../notebook/COMPARISON_v1_v1.1.md`](../notebook/COMPARISON_v1_v1.1.md) §5.
 
 ## Mutation testing
 

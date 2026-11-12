@@ -1,0 +1,24 @@
+fig1_fsm: PASS
+  page 16.0 x 10.26 cm; 231 words; 170 stroke segments; min glyph size 8.0 pt
+  (a) overlapping text boxes: 0 []
+  (b) text crossed by a line/arrow: 0 []
+  (c) text outside page: 0 []
+  (d) glyphs below 8 pt: no; width <= 16 cm: True; height limit ok: True
+fig2_architecture: PASS
+  page 16.0 x 17.8 cm; 333 words; 196 stroke segments; min glyph size 8.0 pt
+  (a) overlapping text boxes: 0 []
+  (b) text crossed by a line/arrow: 0 []
+  (c) text outside page: 0 []
+  (d) glyphs below 8 pt: no; width <= 16 cm: True; height limit ok: True
+fig3_sequence: PASS
+  page 15.13 x 25.51 cm; 194 words; 293 stroke segments; min glyph size 8.25 pt
+  (a) overlapping text boxes: 0 []
+  (b) text crossed by a line/arrow: 0 []
+  (c) text outside page: 0 []
+  (d) glyphs below 8 pt: no; width <= 16 cm: True; height limit ok: True
+fig4_gas: PASS
+  page 16.0 x 9.0 cm; 36 words; 129 stroke segments; min glyph size 8.0 pt
+  (a) overlapping text boxes: 0 []
+  (b) text crossed by a line/arrow: 0 []
+  (c) text outside page: 0 []
+  (d) glyphs below 8 pt: no; width <= 16 cm: True; height limit ok: True

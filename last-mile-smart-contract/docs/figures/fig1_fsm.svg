@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="453.54pt" height="290.80pt" viewBox="0 0 453.54 290.80" font-family="Times New Roman">
+<rect x="0" y="0" width="453.54" height="290.80" fill="white"/>
+<rect x="30.00" y="70.40" width="50.52" height="18.00" fill="none" stroke="black" stroke-width="0.6"/>
+<text x="55.26" y="82.20" font-size="8.0" font-weight="bold" text-anchor="middle">CREATED</text>
+<rect x="106.53" y="70.40" width="52.90" height="18.00" fill="none" stroke="black" stroke-width="0.6"/>
+<text x="132.98" y="82.20" font-size="8.0" font-weight="bold" text-anchor="middle">ASSIGNED</text>
+<rect x="185.43" y="70.40" width="60.46" height="18.00" fill="none" stroke="black" stroke-width="0.6"/>
+<text x="215.66" y="82.20" font-size="8.0" font-weight="bold" text-anchor="middle">IN_TRANSIT</text>
+<rect x="271.89" y="70.40" width="59.57" height="18.00" fill="none" stroke="black" stroke-width="0.6"/>
+<text x="301.67" y="82.20" font-size="8.0" font-weight="bold" text-anchor="middle">DELIVERED</text>
+<rect x="381.98" y="70.40" width="67.56" height="18.00" fill="none" stroke="black" stroke-width="0.6"/>
+<rect x="383.78" y="72.20" width="63.96" height="14.40" fill="none" stroke="black" stroke-width="0.6"/>
+<text x="415.76" y="82.20" font-size="8.0" font-weight="bold" text-anchor="middle">COMPLETED</text>
+<rect x="275.44" y="148.50" width="52.45" height="18.00" fill="none" stroke="black" stroke-width="0.6"/>
+<text x="301.67" y="160.30" font-size="8.0" font-weight="bold" text-anchor="middle">DISPUTED</text>
+<rect x="99.86" y="217.20" width="66.23" height="18.00" fill="none" stroke="black" stroke-width="0.6"/>
+<rect x="101.66" y="219.00" width="62.63" height="14.40" fill="none" stroke="black" stroke-width="0.6"/>
+<text x="132.98" y="229.00" font-size="8.0" font-weight="bold" text-anchor="middle">CANCELLED</text>
+<rect x="382.20" y="217.20" width="39.12" height="18.00" fill="none" stroke="black" stroke-width="0.6"/>
+<rect x="384.00" y="219.00" width="35.52" height="14.40" fill="none" stroke="black" stroke-width="0.6"/>
+<text x="401.76" y="229.00" font-size="8.0" font-weight="bold" text-anchor="middle">SPLIT</text>
+<circle cx="7.00" cy="79.40" r="2.6" fill="black"/>
+<polyline points="7.00,79.40 25.00,79.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="30.00,79.40 25.00,81.60 25.00,77.20" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="4.00" y="97.80" font-size="8.0">createOrder()†</text>
+<text x="4.00" y="107.20" font-size="8.0">[Buyer; value</text>
+<text x="4.00" y="116.60" font-size="8.0">≥ 10,000 wei]</text>
+<text x="4.00" y="126.00" font-size="8.0">/ A = value − fee</text>
+<polyline points="80.53,79.40 101.53,79.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="106.53,79.40 101.53,81.60 101.53,77.20" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="93.53" y="45.60" font-size="8.0" text-anchor="middle">assignShipper()†</text>
+<text x="93.53" y="55.00" font-size="8.0" text-anchor="middle">[Seller]</text>
+<text x="93.53" y="64.40" font-size="8.0" text-anchor="middle">/ assignedAt = t</text>
+<polyline points="159.43,79.40 180.43,79.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="185.43,79.40 180.43,81.60 180.43,77.20" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="172.43" y="45.60" font-size="8.0" text-anchor="middle">acceptAssignment()</text>
+<text x="172.43" y="55.00" font-size="8.0" text-anchor="middle">[assigned Shipper]</text>
+<text x="172.43" y="64.40" font-size="8.0" text-anchor="middle">/ pickupTime = t</text>
+<polyline points="245.89,79.40 266.89,79.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="271.89,79.40 266.89,81.60 266.89,77.20" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="258.89" y="45.60" font-size="8.0" text-anchor="middle">markDelivered(proofHash)</text>
+<text x="258.89" y="55.00" font-size="8.0" text-anchor="middle">[assigned Shipper]</text>
+<text x="258.89" y="64.40" font-size="8.0" text-anchor="middle">/ c = t + 48 h</text>
+<polyline points="331.46,79.40 376.98,79.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="381.98,79.40 376.98,81.60 376.98,77.20" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="356.72" y="45.60" font-size="8.0" text-anchor="middle">confirmDelivery()</text>
+<text x="356.72" y="55.00" font-size="8.0" text-anchor="middle">[Buyer; t ≤ c]</text>
+<text x="356.72" y="64.40" font-size="8.0" text-anchor="middle">/ credit A to Shipper</text>
+<polyline points="319.46,70.40 319.46,35.20 415.76,35.20 415.76,65.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="415.76,70.40 413.56,65.40 417.96,65.40" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="367.61" y="10.40" font-size="8.0" text-anchor="middle">claimTimeout()</text>
+<text x="367.61" y="19.80" font-size="8.0" text-anchor="middle">[any account; t &gt; c]</text>
+<text x="367.61" y="29.20" font-size="8.0" text-anchor="middle">/ credit A to Shipper</text>
+<polyline points="72.53,88.40 72.53,100.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polyline points="132.98,88.40 132.98,100.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polyline points="215.66,88.40 215.66,100.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polyline points="72.53,100.40 215.66,100.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polyline points="132.98,100.40 132.98,212.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="132.98,217.20 130.78,212.20 135.18,212.20" fill="black" stroke="black" stroke-width="0.6"/>
+<circle cx="132.98" cy="100.40" r="1.4" fill="black"/>
+<text x="128.98" y="139.40" font-size="8.0" text-anchor="end">cancelOrder()</text>
+<text x="128.98" y="148.80" font-size="8.0" text-anchor="end">[from CREATED: Buyer or Seller;</text>
+<text x="128.98" y="158.20" font-size="8.0" text-anchor="end">from ASSIGNED: any account,</text>
+<text x="128.98" y="167.60" font-size="8.0" text-anchor="end">t &gt; assignedAt + 24 h;</text>
+<text x="128.98" y="177.00" font-size="8.0" text-anchor="end">from IN_TRANSIT: any account,</text>
+<text x="128.98" y="186.40" font-size="8.0" text-anchor="end">t &gt; pickupTime + 7 d]</text>
+<text x="128.98" y="195.80" font-size="8.0" text-anchor="end">/ credit A to Buyer</text>
+<polyline points="301.67,88.40 301.67,143.50" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="301.67,148.50 299.47,143.50 303.87,143.50" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="297.67" y="98.80" font-size="8.0" text-anchor="end">raiseDispute(reason)</text>
+<text x="297.67" y="108.20" font-size="8.0" text-anchor="end">[Buyer or Shipper;</text>
+<text x="297.67" y="117.60" font-size="8.0" text-anchor="end">t ≤ c; value = D]</text>
+<text x="297.67" y="127.00" font-size="8.0" text-anchor="end">/ lock D; t_d = t;</text>
+<text x="297.67" y="136.40" font-size="8.0" text-anchor="end">d = t_d + 72 h</text>
+<polyline points="275.44,153.50 263.44,153.50 263.44,161.50 270.44,161.50" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="275.44,161.50 270.44,163.70 270.44,159.30" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="259.44" y="149.80" font-size="8.0" text-anchor="end">submitEvidence(hash)</text>
+<text x="259.44" y="159.20" font-size="8.0" text-anchor="end">[Buyer or Shipper; t ≤ d]</text>
+<text x="259.44" y="168.60" font-size="8.0" text-anchor="end">/ store hash, state unchanged</text>
+<polyline points="327.90,153.50 439.54,153.50 439.54,93.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="439.54,88.40 441.74,93.40 437.34,93.40" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="435.54" y="128.70" font-size="8.0" text-anchor="end">resolveDispute(favorBuyer = false)</text>
+<text x="435.54" y="138.10" font-size="8.0" text-anchor="end">[Owner; t_d + 24 h ≤ t ≤ d]</text>
+<text x="435.54" y="147.50" font-size="8.0" text-anchor="end">/ credit A + D to Shipper</text>
+<polyline points="327.90,161.50 401.76,161.50 401.76,212.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="401.76,217.20 399.56,212.20 403.96,212.20" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="397.76" y="173.90" font-size="8.0" text-anchor="end">claimDisputeTimeout()</text>
+<text x="397.76" y="183.30" font-size="8.0" text-anchor="end">[any account; t &gt; d]</text>
+<text x="397.76" y="192.70" font-size="8.0" text-anchor="end">/ credit floor(A/2) to Shipper,</text>
+<text x="397.76" y="202.10" font-size="8.0" text-anchor="end">rest to Buyer; D to initiator</text>
+<polyline points="283.44,166.50 283.44,226.20 171.09,226.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="166.09,226.20 171.09,224.00 171.09,228.40" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="279.44" y="192.00" font-size="8.0" text-anchor="end">resolveDispute(</text>
+<text x="279.44" y="201.40" font-size="8.0" text-anchor="end">favorBuyer = true)</text>
+<text x="279.44" y="210.80" font-size="8.0" text-anchor="end">[Owner; t_d + 24 h ≤ t ≤ d]</text>
+<text x="279.44" y="220.20" font-size="8.0" text-anchor="end">/ credit A + D to Buyer</text>
+<polyline points="4.00,245.20 449.54,245.20" fill="none" stroke="black" stroke-width="0.4" stroke-linejoin="miter"/>
+<text x="4.00" y="255.60" font-size="8.0" font-weight="bold">Notation</text>
+<text x="4.00" y="265.00" font-size="8.0">t = block.timestamp</text>
+<text x="4.00" y="274.40" font-size="8.0">c = confirmationDeadline</text>
+<text x="4.00" y="283.80" font-size="8.0">d = disputeDeadline</text>
+<text x="104.26" y="255.60" font-size="8.0"></text>
+<text x="104.26" y="265.00" font-size="8.0">t_d = time of raiseDispute()</text>
+<text x="104.26" y="274.40" font-size="8.0">A = Order.amount = value − fee</text>
+<text x="104.26" y="283.80" font-size="8.0">D = dispute bond = floor(0.10 × A)</text>
+<text x="234.89" y="255.60" font-size="8.0"></text>
+<text x="234.89" y="265.00" font-size="8.0">fee: platform fee, credited to owner, never refunded</text>
+<text x="234.89" y="274.40" font-size="8.0">† rejected while paused</text>
+<text x="234.89" y="283.80" font-size="8.0">double border: terminal state</text>
+</svg>

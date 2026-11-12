@@ -1,0 +1,498 @@
+{
+  "generatedAtIso": "2026-11-06T13:33:11.048Z",
+  "command": "npx hardhat test (mocha json reporter, gas reporter off)",
+  "stats": {
+    "tests": 96,
+    "passes": 96,
+    "failures": 0,
+    "pending": 0
+  },
+  "passesByFile": {
+    "test/BaselineEquivalence_test.js": 12,
+    "test/DeliveryContract_test.js": 50,
+    "test/DeliveryContract_v11_test.js": 28,
+    "test/V1Reproduction_test.js": 6
+  },
+  "tests": [
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ01 - happy path: create -> assign -> accept -> deliver -> confirm -> withdraw cho ket qua giong het nhau",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ02 - confirmation timeout: claimTimeout cho ket qua giong het nhau",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ03 - dispute resolve favorBuyer=true: buyer thang, ca amount + bond, giong het nhau",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ04 - dispute resolve favorBuyer=false: shipper thang, buyer mat coc, giong het nhau",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ05 - dispute timeout: claimDisputeTimeout chia doi + hoan coc, giong het nhau",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ06 - bond accounting: shipper mo tranh chap va thua -> mat coc vao tay buyer, giong het nhau",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ07 - platform fee 0%/1%/5%: cong thuc phi giong het nhau",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ08 - withdraw hai lan: ca hai contract cung cho phep lan 1, cung tu choi lan 2",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ09 - unauthorized calls: cung revert tren ca 5 diem uy quyen chinh",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ10 - pause: cung chan createOrder, cung cho phep raiseDispute/withdraw/claimTimeout khi pause",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ11 - cancelOrder: CREATED/ASSIGNED/IN_TRANSIT cung guard thoi gian, cung hoan tien buyer",
+      "passed": true
+    },
+    {
+      "file": "test/BaselineEquivalence_test.js",
+      "title": "BASELINE_EQUIVALENCE EQ12 - resolveDispute: cung chan truoc 24h va sau 72h",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC01 - deploy thanh cong, contract co dia chi hop le",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC02 - tao don thanh cong, ETH bi khoa va orderId = 1",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC03 - revert neu value = 0 hoac duoi MIN_ORDER_AMOUNT",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC04 - revert neu buyer trung voi seller",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC05 - assignShipper thanh cong, trang thai = ASSIGNED",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC06 - revert neu nguoi goi assignShipper khong phai seller",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC07 - happy path CREATED -> COMPLETED",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC08 - shipper rut tien thanh cong sau khi COMPLETED",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC09 - revert neu shipper nop proofHash rong",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC10 - claimTimeout sau 49h, trang thai = COMPLETED",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC11 - revert claimTimeout truoc khi het 48h",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC12 - canClaimTimeout chuyen false -> true sau 48h",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC13 - raiseDispute thanh cong voi coc dung, trang thai = DISPUTED",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC13b - shipper cung co the mo tranh chap (khong con doc quyen buyer)",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC13c - revert neu nguoi ngoai cuoc mo tranh chap hoac gui sai muc coc",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC14 - buyer va shipper nop bang chung rieng biet",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC15 - resolveDispute favorBuyer=true: buyer thang, duoc hoan tien + hoan coc",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC15b - buyer mo tranh chap nhung THUA -> mat coc vao tay shipper",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC15c - shipper mo tranh chap va THANG -> duoc hoan coc cung amount",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC15d - shipper mo tranh chap nhung THUA -> mat coc vao tay buyer",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC16 - claimDisputeTimeout sau 73h -> SPLIT, chia doi amount, hoan coc cho nguoi mo",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC17 - revert neu gui ETH truc tiep vao contract",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC18 - non-owner khong the goi resolveDispute",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC19 - getOrderStatus tra ve dung trang thai",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC20 - canClaimDisputeTimeout false tai deadline va true sau deadline",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC21 - phi 0% khong tru tien don hang",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC22 - phi toi da = MAX_PLATFORM_FEE, vuot muc va non-owner bi tu choi",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC22b - phi duoc CHOT tai createOrder, khong doi khi platformFeeRate thay doi sau do",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC23 - confirmDelivery thanh cong dung tai moc 48h",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC24 - claimTimeout bi tu choi tai 48h va thanh cong sau 1 giay",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC25 - dispute duoc phep tai 48h va bi tu choi sau 48h",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC26 - dispute timeout bi tu choi tai 72h va thanh cong sau 1 giay",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC27 - rut tien hai lan bi tu choi va khong tra lap",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC28 - resolveDispute hai lan bi tu choi va khong cong tien lap",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC29 - khong the chuyen tiep tu trang thai COMPLETED",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC29b - khong the chuyen tiep tu trang thai SPLIT (terminal)",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC30 - evidence sai trang thai, trai phep va rong bi tu choi",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC31 - delivery timeout khong the chay sau khi da dispute",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC32 - tat ca ham co orderExists tu choi orderId khong ton tai",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC33 - dia chi shipper khong hop le va assign lap bi tu choi",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC34 - sai buyer va shipper bi tu choi tren tung buoc",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC33b - revert neu sellerAddr la zero address",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC38b - khi pause: shipper VAN acceptAssignment va markDelivered duoc (cancelOrder timeout van chay)",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC23b - confirmDelivery revert neu goi sau khi het han 48h",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract TC35 - dispute co ly do rong bi tu choi",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract Pausable - co che thoat hiem TC36 - onlyOwner moi duoc pause/unpause",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract Pausable - co che thoat hiem TC37 - khi pause: chi chan tiep nhan don moi (createOrder, assignShipper); raiseDispute/submitEvidence van mo",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract Pausable - co che thoat hiem TC38 - khi pause: withdraw/claimTimeout/claimDisputeTimeout/resolveDispute/cancelOrder van hoat dong (loi thoat)",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract Bao toan quy - fuzzing don gian tren nhieu chu ky dispute TC39 - fuzz resolveDispute: tong pendingWithdrawals + phi luon bang tong ETH da nap",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_test.js",
+      "title": "DeliveryContract Bao toan quy - fuzzing don gian tren nhieu chu ky dispute TC40 - fuzz claimDisputeTimeout: buyerShare + shipperShare + bond hoan luon = amount + bond goc",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #12 - pause khong duoc tuoc quyen khieu nai V01 - pause khi DELIVERED: buyer van raiseDispute, claimTimeout khong lay duoc don",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #12 - pause khong duoc tuoc quyen khieu nai V02 - pause khi DELIVERED: buyer van confirmDelivery duoc",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 MIR-019 - cua so bang chung truoc khi phan xu V03 - resolveDispute bi chan tai mo + 24h - 1, chay duoc dung tai mo + 24h",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 MIR-019 - cua so bang chung truoc khi phan xu V04 - pause khong chan submitEvidence: ca hai ben nop duoc trong khi dang pause",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 MIR-019 - cua so bang chung truoc khi phan xu V05 - submitEvidence mo den dung disputeDeadline, dong tai disputeDeadline + 1",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 MIR-019 - cua so bang chung truoc khi phan xu V06 - resolveDispute va claimDisputeTimeout khong chong lan: t -> chi resolve, t+1 -> chi timeout",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #11 - cancelOrder: don chua giao khong bi khoa vinh vien V07 - CREATED: buyer va seller huy duoc ngay, nguoi ngoai khong",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #11 - cancelOrder: don chua giao khong bi khoa vinh vien V08 - ASSIGNED: chan tai assignedAt + 24h, bat ky ai huy duoc tai + 24h + 1",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #11 - cancelOrder: don chua giao khong bi khoa vinh vien V09 - IN_TRANSIT: chan tai pickupTime + 7 ngay, bat ky ai huy duoc tai + 7 ngay + 1",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #11 - cancelOrder: don chua giao khong bi khoa vinh vien V10 - cancelOrder bi tu choi tu DELIVERED, DISPUTED va moi trang thai ket thuc",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #11 - cancelOrder: don chua giao khong bi khoa vinh vien V11 - cancelOrder chay duoc khi pause (loi thoat)",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #13 - MIN_ORDER_AMOUNT V12 - don nho nhat: phi > 0 (moi rate 1..500 bps) va coc > 0",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 Governance V13 - renounceOwnership bi vo hieu hoa, owner giu nguyen",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #14 - owner im lang / pause keo dai V14 - owner khong phan xu: sau 72h bat ky ai chia doi, hai ben rut du tien",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #14 - owner im lang / pause keo dai V15 - pause suot 72h tranh chap: van nop bang chung, het han thi chia doi va rut tien khi van pause",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #14 - owner im lang / pause keo dai V16 - pause keo dai khong lam ket don o bat ky trang thai chua ket thuc nao",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #15 - bien thoi gian t-1, t, t+1 quanh confirmationDeadline V17 - confirmDelivery tai t-1 / t / t+1",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #15 - bien thoi gian t-1, t, t+1 quanh confirmationDeadline V17 - raiseDispute tai t-1 / t / t+1",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #15 - bien thoi gian t-1, t, t+1 quanh confirmationDeadline V17 - claimTimeout tai t-1 / t / t+1",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #15 - bien thoi gian t-1, t, t+1 quanh confirmationDeadline V18 - tai moi giay chi dung mot phia duoc hanh dong (buyer hoac claimTimeout)",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #21 - thu tu goi ham khong quyet toan hai lan V19 - claimTimeout -> raiseDispute bi chan boi TRANG THAI va tien khong doi",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #21 - thu tu goi ham khong quyet toan hai lan V20 - resolveDispute -> claimDisputeTimeout sau 72h bi chan, tien khong doi",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #21 - thu tu goi ham khong quyet toan hai lan V21 - claimDisputeTimeout -> resolveDispute bi chan, tien khong doi",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 #21 - thu tu goi ham khong quyet toan hai lan V22 - confirmDelivery va raiseDispute trong CUNG mot block: dung mot giao dich thanh cong",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 Nhanh loi va re-entrancy (coverage) V23 - cancelOrder voi orderId khong ton tai bi tu choi",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 Nhanh loi va re-entrancy (coverage) V24 - withdraw toi contract co receive() revert: revert 'withdraw: that bai', pending giu nguyen",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 Nhanh loi va re-entrancy (coverage) V25 - re-entrancy vao withdraw() bi ReentrancyGuard chan, attacker chi nhan dung mot lan",
+      "passed": true
+    },
+    {
+      "file": "test/DeliveryContract_v11_test.js",
+      "title": "DeliveryContract v1.1 Nhanh loi va re-entrancy (coverage) V26 - re-entrancy cheo ham tu withdraw() vao createOrder/claimTimeout/claimDisputeTimeout bi chan",
+      "passed": true
+    },
+    {
+      "file": "test/V1Reproduction_test.js",
+      "title": "V1_REPRODUCTION (legacy DeliveryContractV1) R01 - #12: khi pause, buyer bi chan raiseDispute; het 48h nguoi ngoai claimTimeout, shipper nhan tien",
+      "passed": true
+    },
+    {
+      "file": "test/V1Reproduction_test.js",
+      "title": "V1_REPRODUCTION (legacy DeliveryContractV1) R02 - MIR-019: owner phan xu ngay block ke tiep sau raiseDispute, chua ai nop chung cu",
+      "passed": true
+    },
+    {
+      "file": "test/V1Reproduction_test.js",
+      "title": "V1_REPRODUCTION (legacy DeliveryContractV1) R03 - MIR-019: khi pause, submitEvidence bi chan nhung resolveDispute van chay",
+      "passed": true
+    },
+    {
+      "file": "test/V1Reproduction_test.js",
+      "title": "V1_REPRODUCTION (legacy DeliveryContractV1) R04 - #11: v1 khong co ham cancelOrder trong ABI",
+      "passed": true
+    },
+    {
+      "file": "test/V1Reproduction_test.js",
+      "title": "V1_REPRODUCTION (legacy DeliveryContractV1) R05 - #11: don CREATED / ASSIGNED / IN_TRANSIT van ket sau 1 nam, moi loi thoat deu revert",
+      "passed": true
+    },
+    {
+      "file": "test/V1Reproduction_test.js",
+      "title": "V1_REPRODUCTION (legacy DeliveryContractV1) R06 - #13: don 9 wei co coc tranh chap = 0, mo tranh chap mien phi",
+      "passed": true
+    }
+  ]
+}

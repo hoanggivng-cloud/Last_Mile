@@ -1,0 +1,177 @@
+{
+  "fig1_fsm": [
+    {
+      "label": "24 h / 48 h / 72 h / 7 d, evidence window 24 h, 10,000 wei, D = 0.10 x A",
+      "source": "contracts/DeliveryContract.sol",
+      "field": "ACCEPT_TIMEOUT, CONFIRMATION_TIMEOUT, DISPUTE_TIMEOUT, DELIVERY_TIMEOUT, EVIDENCE_WINDOW, MIN_ORDER_AMOUNT, DISPUTE_BOND_BPS"
+    },
+    {
+      "label": "states (CONFIRMED omitted: never assigned)",
+      "source": "contracts/DeliveryContract.sol",
+      "field": "enum OrderStatus"
+    },
+    {
+      "label": "guards / actions on every edge",
+      "source": "contracts/DeliveryContract.sol",
+      "field": "require(...) and assignments in each function body (asserted by fig1_fsm.py)"
+    },
+    {
+      "label": "dagger (paused)",
+      "source": "contracts/DeliveryContract.sol",
+      "field": "whenNotPaused modifier"
+    }
+  ],
+  "fig2_architecture": [
+    {
+      "label": "Hardhat 90 = 78 functional + 12 equivalence (all passing; the 6 legacy-defect reproduction tests of the 96-test run are not shown)",
+      "source": "results/tests-v1.1/hardhat-tests.json",
+      "field": "passesByFile, stats.failures"
+    },
+    {
+      "label": "coverage",
+      "source": "results/coverage-v1.1/coverage-summary.json",
+      "field": "statements/lines/functions/branches"
+    },
+    {
+      "label": "Foundry",
+      "source": "results/tests-v1.1/forge-tests.json",
+      "field": "summary"
+    },
+    {
+      "label": "mutants",
+      "source": "results/mutants-v1.1/summary.csv",
+      "field": "result"
+    },
+    {
+      "label": "Slither counts",
+      "source": "results/slither-v1.1/slither-main-report.json",
+      "field": "results.detectors[].impact"
+    },
+    {
+      "label": "Slither version",
+      "source": "notebook/slither/analysis.md",
+      "field": "tool line"
+    },
+    {
+      "label": "gas benchmark",
+      "source": [
+        "results/gas-v1.1/gas-final.json",
+        "results/gas-v1.1/cancelOrder-gas.txt"
+      ],
+      "field": "rows, meta.baseline"
+    },
+    {
+      "label": "RQ3",
+      "source": [
+        "results/rq3-v1.1/rq3-reconstruction.csv",
+        "results/rq3-v1.1/rq3-reconstruction.json",
+        "scripts/rq3-reconstruct.js"
+      ],
+      "field": "scenarios, csv rows, identicalAcrossRuns, verification"
+    },
+    {
+      "label": "Sepolia n=30/30 provisional=False",
+      "source": "results/sepolia-v1.1/sepolia-latency-stats.json",
+      "field": "latencySecondsStats"
+    },
+    {
+      "label": "Sepolia delay, confirmations",
+      "source": "results/sepolia-v1.1/sepolia-latency-30.json",
+      "field": "meta.minDelaySec, maxDelaySec, confirmationsRequested"
+    },
+    {
+      "label": "address, verification",
+      "source": "ignition/deployments/sepolia-v1_1/deployed_addresses.json, results/sepolia-v1.1/etherscan-verification.json",
+      "field": "deployed_addresses / getsourcecode"
+    },
+    {
+      "label": "Solidity, bases, timeouts, bond, onlyOwner set, string evidence fields",
+      "source": "contracts/DeliveryContract.sol",
+      "field": "pragma, contract ... is, constants, modifiers, struct Order"
+    },
+    {
+      "label": "React / Vite / viem / Hardhat / ethers / OpenZeppelin versions",
+      "source": "frontend/node_modules/*/package.json, node_modules/*/package.json",
+      "field": "version"
+    },
+    {
+      "label": "hooks, screens, VITE_NETWORK, MetaMask, eth_requestAccounts, role derivation",
+      "source": "frontend/src/hooks/*.ts, frontend/src/screens/, frontend/src/App.tsx",
+      "field": "source text"
+    }
+  ],
+  "fig3_sequence": [
+    {
+      "label": "24 h / 48 h / 72 h / 7 d, 10,000 wei, D = floor(0.10 x A)",
+      "source": "contracts/DeliveryContract.sol",
+      "field": "constants (same as Figure 1)"
+    },
+    {
+      "label": "callers, guards and state changes of each message",
+      "source": "contracts/DeliveryContract.sol",
+      "field": "modifiers / require(...) / assignments per function (asserted by fig3_sequence.py)"
+    }
+  ],
+  "fig4_gas": [
+    {
+      "label": "createOrder: baseline 260,883, optimized 261,744, +0.33%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "assignShipper: baseline 116,442, optimized 77,005, −33.87%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "acceptAssignment: baseline 94,843, optimized 55,451, −41.53%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "markDelivered: baseline 138,546, optimized 103,661, −25.18%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "confirmDelivery: baseline 99,610, optimized 62,310, −37.45%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "claimTimeout: baseline 101,579, optimized 64,271, −36.73%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "raiseDispute: baseline 158,995, optimized 128,451, −19.21%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "submitEvidence: baseline 94,306, optimized 54,655, −42.05%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "resolveDispute: baseline 91,887, optimized 58,469, −36.37%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "claimDisputeTimeout: baseline 111,556, optimized 78,476, −29.65%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "withdraw: baseline 30,994, optimized 30,994, 0%",
+      "source": "results/gas-v1.1/gas-final.json",
+      "field": "rows[].baselineGas / optimizedGas / changePct"
+    },
+    {
+      "label": "cancelOrder: baseline 118,207, optimized 76,805, −35.02%",
+      "source": "results/gas-v1.1/cancelOrder-gas.txt",
+      "field": "CREATED row"
+    }
+  ]
+}

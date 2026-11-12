@@ -1,0 +1,75 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam roundCorner 0
+skinparam backgroundColor white
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 11
+skinparam participantBackgroundColor white
+skinparam participantBorderColor black
+skinparam legendBackgroundColor white
+skinparam legendBorderColor black
+skinparam legendFontSize 11
+skinparam legendFontName "Times New Roman"
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupHeaderFontSize 11
+skinparam sequenceGroupFontSize 11
+skinparam sequenceLifeLineBorderColor black
+skinparam responseMessageBelowArrow false
+skinparam ArrowThickness 0.8
+hide footbox
+' teoz: each state-change self-message ("& C -> C") is drawn in the same row as the call causing it
+!pragma teoz true
+
+participant Buyer
+participant Seller
+participant Shipper
+participant "Owner/Admin" as Owner
+participant DeliveryContract as C
+
+Buyer -> C : createOrder() [value ≥ 10,000 wei]
+& C -> C : CREATED; A = value − fee
+break CREATED
+  Buyer -> C : cancelOrder() [Buyer or Seller]
+  & C -> C : CANCELLED; credit A to Buyer
+end
+Seller -> C : assignShipper(shipper)
+& C -> C : ASSIGNED; assignedAt = t
+break ASSIGNED, t > assignedAt + 24 h
+  Buyer -> C : cancelOrder() [any account]
+  & C -> C : CANCELLED; credit A to Buyer
+end
+Shipper -> C : acceptAssignment()
+& C -> C : IN_TRANSIT; pickupTime = t
+break IN_TRANSIT, t > pickupTime + 7 d
+  Buyer -> C : cancelOrder() [any account]
+  & C -> C : CANCELLED; credit A to Buyer
+end
+Shipper -> C : markDelivered(proofHash)
+& C -> C : DELIVERED; c = t + 48 h
+alt t ≤ c
+  Buyer -> C : confirmDelivery()
+  & C -> C : COMPLETED; credit A to Shipper
+else t > c
+  Shipper -> C : claimTimeout() [any account]
+  & C -> C : COMPLETED; credit A to Shipper
+else t ≤ c : dispute by Buyer or Shipper
+  Buyer -> C : raiseDispute() [value = D]
+  & C -> C : DISPUTED; t_d = t; d = t_d + 72 h
+  Buyer -> C : submitEvidence(hash) [t ≤ d]
+  Shipper -> C : submitEvidence(hash) [t ≤ d]
+  alt t_d + 24 h ≤ t ≤ d
+    Owner -> C : resolveDispute(favorBuyer)
+    & C -> C : COMPLETED or CANCELLED;\ncredit A + D to winner
+  else t > d : any account
+    Shipper -> C : claimDisputeTimeout()
+    & C -> C : SPLIT; split A; D to initiator
+  end
+end
+Shipper -> C : withdraw() [beneficiary; pull payment]
+
+legend left
+t = block.timestamp; c = confirmationDeadline; d = disputeDeadline; t_d = time of raiseDispute()
+A = Order.amount = value − fee; D = dispute bond = floor(0.10 × A)
+endlegend
+@enduml

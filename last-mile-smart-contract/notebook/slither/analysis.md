@@ -1,5 +1,7 @@
 # Báo cáo phân tích Slither
 
+> Phạm vi: phiên bản **v1** (tag `deliveryescrow-final-evaluation-v1`). Kết quả Slither của v1.1 (15 finding: 4 Medium, 10 Low, 1 Informational) nằm ở [`../../results/slither-v1.1/`](../../results/slither-v1.1/); xem đối chiếu trong [`../COMPARISON_v1_v1.1.md`](../COMPARISON_v1_v1.1.md).
+
 ## Phạm vi
 
 - Hợp đồng chính: `contracts/DeliveryContract.sol`
@@ -15,10 +17,12 @@
 | --- | ---: | --- |
 | Medium | 4 | `incorrect-equality` |
 | Low | 8 | `timestamp` |
-| Informational | 1 | `low-level-calls` |
+| Informational | 1 (+1 `solc-version`, xem dưới) | `low-level-calls` |
 | High | 0 | Không có |
 
-Tổng cộng có 13 cảnh báo tự động (tăng 1 so với bản 14/08/2026 — bản cũ đo trước khi thêm cơ chế dispute bond). Qua kiểm tra thủ công, chưa ghi nhận lỗ hổng nghiêm trọng cần chặn triển khai trong phạm vi các cảnh báo này.
+Report main (`slither-main-report.json`) có 13 cảnh báo tự động (tăng 1 so với bản 14/08/2026 — bản cũ đo trước khi thêm cơ chế dispute bond). Qua kiểm tra thủ công, chưa ghi nhận lỗ hổng nghiêm trọng cần chặn triển khai trong phạm vi các cảnh báo này.
+
+**Số finding chạm `DeliveryContract.sol` là 14, không phải 13.** `--filter-paths` loại một finding nếu bất kỳ element nào của nó nằm trong đường dẫn bị lọc. Finding Informational `solc-version` gộp pragma `^0.8.19` của ba file, trong đó có `DeliveryContractBaseline.sol`, nên bị loại khỏi report main dù trỏ tới `DeliveryContract.sol#2`; report full vẫn giữ nó. Khi trích dẫn tổng số finding của hợp đồng chính, dùng **14 (4 Medium, 8 Low, 2 Informational)** như trong [`rerun-20261005/TRIAGE.md`](rerun-20261005/TRIAGE.md).
 
 ## Phân tích cảnh báo
 
@@ -45,6 +49,12 @@ Slither đánh dấu `.call{value: amount}("")` trong hàm `withdraw`.
 Đánh giá thủ công: hợp đồng sử dụng mô hình rút tiền chủ động. Số dư chờ được đặt về `0` trước khi chuyển ETH, hàm có `nonReentrant`, và giao dịch bị hoàn tác nếu chuyển tiền thất bại. Đây là cách phù hợp để gửi ETH tới ví hoặc hợp đồng nhận tiền.
 
 Kết luận: chấp nhận, không cần thay bằng `transfer` hoặc `send`.
+
+### 4. Phiên bản compiler (`solc-version`) - 1 Informational (chỉ có trong report full)
+
+Slither đánh dấu pragma `^0.8.19` vì khoảng phiên bản cho phép có các lỗi compiler đã biết. Dự án luôn biên dịch bằng `solc 0.8.28` (cố định trong `hardhat.config.js`), nên bytecode đã deploy không chịu ảnh hưởng.
+
+Kết luận: chấp nhận cho v1. v1.1 đã cố định `pragma solidity 0.8.28` và không còn cảnh báo này.
 
 ## Kết luận chung
 

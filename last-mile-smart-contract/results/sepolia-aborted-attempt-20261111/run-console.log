@@ -1,0 +1,248 @@
+﻿keep-awake ON  2026-11-11T18:09:49.4353648Z (previous state 0x80000000)
+
+=== RESUME CHECK ===
+
+CSV:
+E:\lastmile\Last_Mile\last-mile-smart-contract\results\sepolia-v1.1\sepolia-latency-30.csv
+
+Successful samples found:
+0
+
+Next transaction:
+1/30
+=== Preflight checks ===
+Network: sepolia (chainId 11155111)
+Contract: 0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7
+Bytecode keccak256 (van tay de doi chieu voi source): 0x13c137b82c0b62367a7b6fd242c3abf8a8296690864d8c8e8a320d8e96908fb6
+totalOrders() hien tai: 25 (xac nhan contract con song)
+Buyer: 0xDC4669EdA620B4D69CDABAAA775d433843A396AA
+Buyer balance: 0.02 ETH
+Uoc tinh gas / tx (estimateGas that): 968701
+Uoc tinh chi phi toi thieu can co cho 30 tx con lai (gia gas x2 du phong): 0.00003000569596188 ETH
+Balance check: DU (co du phong x2)
+
+==============================
+LATENCY EXPERIMENT STATUS
+==============================
+
+Network:
+sepolia (chainId 11155111)
+
+Contract:
+0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7
+
+Target samples:
+30
+
+Existing samples:
+0/30
+
+Resume point:
+TX 1
+
+--- TX 1/30 ---
+Attempt 1 successful
+
+Status:
+SUCCESS
+
+Hash:
+0x9991326da76aa8897b06effe0d17bc2fb85042c97e74fe19440793720c4939ae
+
+Block:
+12113411
+
+Gas:
+1175478
+
+Latency:
+14.319 seconds
+
+Progress:
+1/30 completed
+  nghi 454.0s truoc tx tiep theo...
+
+
+--- TX 2/30 ---
+Attempt 1 successful
+
+Status:
+SUCCESS
+
+Hash:
+0xc8fe7c323af70a424717096effad91cc4e1e95fdd10435866be5b232b0e48980
+
+Block:
+12113448
+
+Gas:
+1077558
+
+Latency:
+12.102 seconds
+
+Progress:
+2/30 completed
+  nghi 572.5s truoc tx tiep theo...
+
+
+--- TX 3/30 ---
+Attempt 1 successful
+
+Status:
+SUCCESS
+
+Hash:
+0x808a2e984b32140210359df12f4d60f00af7b94b254293715ae9d84ee57a7199
+
+Block:
+12113496
+
+Gas:
+1077558
+
+Latency:
+4.209 seconds
+
+Progress:
+3/30 completed
+  nghi 320.7s truoc tx tiep theo...
+
+
+--- TX 4/30 ---
+Attempt 1 successful
+
+Status:
+SUCCESS
+
+Hash:
+0xa5f521539ff91f22c71a23277e0490b6f2855f1a46b2909359bc461f28777a3c
+
+Block:
+12113524
+
+Gas:
+1077558
+
+Latency:
+14.802 seconds
+
+Progress:
+4/30 completed
+  nghi 426.1s truoc tx tiep theo...
+
+
+--- TX 5/30 ---
+Attempt 1 successful
+
+Status:
+SUCCESS
+
+Hash:
+0xf9ff9776530c2650b9d33ce9d7a9b592e79d650d6506a241203679df0e625cc2
+
+Block:
+12113560
+
+Gas:
+1077558
+
+Latency:
+4.048 seconds
+
+Progress:
+5/30 completed
+  nghi 311.0s truoc tx tiep theo...
+
+
+--- TX 6/30 ---
+Attempt 1 successful
+
+Status:
+SUCCESS
+
+Hash:
+0x0fe4010cb1f73460a4316735e0130b7242640fb789b8fd41e56eb5f0b4a747f4
+
+Block:
+12113589
+
+Gas:
+1077558
+
+Latency:
+37.511 seconds
+
+Progress:
+6/30 completed
+  nghi 426.0s truoc tx tiep theo...
+
+
+--- TX 7/30 ---
+Attempt 1 successful
+
+Status:
+SUCCESS
+
+Hash:
+0x2da6abf0fb47fe46b386689849f4f8f91f56a59eaa377e6ba4e660874ab4318b
+
+Block:
+12113625
+
+Gas:
+1077558
+
+Latency:
+5.268 seconds
+
+Progress:
+7/30 completed
+  nghi 83.3s truoc tx tiep theo...
+
+
+--- TX 8/30 ---
+Attempt 1 successful
+
+Status:
+SUCCESS
+
+Hash:
+0xeda34e84fccac56857cae92840012610c905f9df42f3db83f497b0503d9d392b
+
+Block:
+12113633
+
+Gas:
+1077558
+
+Latency:
+12.855 seconds
+
+Progress:
+8/30 completed
+  nghi 211.6s truoc tx tiep theo...
+
+
+--- TX 9/30 ---
+Attempt 1 successful
+
+Status:
+SUCCESS
+
+Hash:
+0x1074fc26cf3434968e2eab1a620ff943674d08ff610f94469715c0b46696cab6
+
+Block:
+12113651
+
+Gas:
+1077558
+
+Latency:
+4.845 seconds
+
+Progress:
+9/30 completed
+  nghi 386.9s truoc tx tiep theo...
+

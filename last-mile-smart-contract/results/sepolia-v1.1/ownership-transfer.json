@@ -1,0 +1,21 @@
+{
+  "purpose": "Move contract ownership off a private key that had been committed to git history (compromised).",
+  "network": "sepolia",
+  "chainId": 11155111,
+  "contractAddress": "0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7",
+  "method": "Ownable.transferOwnership(address) (single-step, OpenZeppelin 5)",
+  "txHash": "0xcc8229a29849ccdd0de9af39fbd74d919ae6e41b7c5cd4f63813ab3c230c060c",
+  "blockNumber": 12113402,
+  "blockTimestampIso": "2026-11-11T18:08:36.000Z",
+  "from": "0xd0f8B50505fb22092725a17706cA2B208e0b7F31",
+  "previousOwner": "0xd0f8B50505fb22092725a17706cA2B208e0b7F31",
+  "newOwner": "0xd2c444e8E0DcC0d620a1d8245D4d357Fda6D5978",
+  "ownerAfter": "0xd2c444e8E0DcC0d620a1d8245D4d357Fda6D5978",
+  "event": {
+    "previousOwner": "0xd0f8B50505fb22092725a17706cA2B208e0b7F31",
+    "newOwner": "0xd2c444e8E0DcC0d620a1d8245D4d357Fda6D5978"
+  },
+  "gasUsed": "30323",
+  "effectiveGasPriceWei": "77",
+  "explorerUrl": "https://sepolia.etherscan.io/tx/0xcc8229a29849ccdd0de9af39fbd74d919ae6e41b7c5cd4f63813ab3c230c060c"
+}

@@ -1,0 +1,25 @@
+{
+  "generatedAtIso": "2026-11-06T13:35:52.488Z",
+  "command": "npx hardhat coverage (solidity-coverage 0.8.17; .solcover.js skips DeliveryContractBaseline.sol, legacy/, mocks/)",
+  "file": "contracts/DeliveryContract.sol",
+  "statements": {
+    "covered": 94,
+    "total": 94,
+    "pct": 100
+  },
+  "branches": {
+    "covered": 153,
+    "total": 154,
+    "pct": 99.35
+  },
+  "functions": {
+    "covered": 28,
+    "total": 28,
+    "pct": 100
+  },
+  "lines": {
+    "covered": 135,
+    "total": 135,
+    "pct": 100
+  }
+}

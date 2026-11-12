@@ -4,17 +4,23 @@ Thư mục này lưu toàn bộ kết quả đánh giá của `DeliveryContract.
 
 Nguồn số liệu chính thức: [FINAL_ARTIFACT_MANIFEST.md](FINAL_ARTIFACT_MANIFEST.md) và [FREEZE_SNAPSHOT.md](FREEZE_SNAPSHOT.md).
 
+> **Phạm vi: chỉ phiên bản v1** (tag `deliveryescrow-final-evaluation-v1`, contract Sepolia `0x8157…A638`). Đây **không** phải bản mới nhất. Mã nguồn hiện hành trên nhánh `v1.1` đã thay đổi (thêm `cancelOrder`, cửa sổ bằng chứng, `MIN_ORDER_AMOUNT`…) và được đánh giá trong [`../results/`](../results/README.md). Bảng đối chiếu hai phiên bản: [COMPARISON_v1_v1.1.md](COMPARISON_v1_v1.1.md).
+>
+> Các lệnh chạy lại ở cuối tệp này, nếu chạy trên nhánh `v1.1`, sẽ cho số liệu của v1.1 chứ không phải số liệu dưới đây. Để tái tạo v1, checkout tag `deliveryescrow-final-evaluation-v1` trước.
+
 ## Mục lục
 
 | Nhóm | Tệp | Nội dung |
 | --- | --- | --- |
 | Tổng hợp | [FINAL_ARTIFACT_MANIFEST.md](FINAL_ARTIFACT_MANIFEST.md) | Danh sách artifact cuối, kết quả từng hạng mục, các vấn đề còn mở |
 | Tổng hợp | [FREEZE_SNAPSHOT.md](FREEZE_SNAPSHOT.md) | Định danh bytecode, tham số protocol, địa chỉ Sepolia final |
+| Đối chiếu | [COMPARISON_v1_v1.1.md](COMPARISON_v1_v1.1.md) | Số liệu v1 và v1.1 đặt cạnh nhau |
 | Notebook | [Last_Mile_Project_Report.ipynb](Last_Mile_Project_Report.ipynb) | Tổng hợp mã nguồn và bảng kết quả |
 | Test | [tests/test-results.md](tests/test-results.md) | 60 ca kiểm thử Hardhat (50 contract chính + 10 baseline-equivalence) |
 | Coverage | [coverage/coverage-results.md](coverage/coverage-results.md) | Tóm tắt độ phủ mã nguồn |
 | Coverage | [coverage/coverage.json](coverage/coverage.json) | Kết quả coverage nguyên bản |
-| Slither | [slither/analysis.md](slither/analysis.md) | Kết luận và giải thích 13 cảnh báo |
+| Slither | [slither/analysis.md](slither/analysis.md) | Kết luận và giải thích các cảnh báo (13 trong report main, 14 chạm hợp đồng chính) |
+| Slither | [slither/rerun-20261005/TRIAGE.md](slither/rerun-20261005/TRIAGE.md) | Chạy lại 05/10/2026 và phân loại từng finding |
 | Slither | [slither/slither-main-report.json](slither/slither-main-report.json) | Kết quả cho hợp đồng chính, đã loại baseline |
 | Slither | [slither/slither-full-report.json](slither/slither-full-report.json) | Kết quả toàn bộ, gồm cả baseline |
 | Gas | [gas/gas-report.md](gas/gas-report.md) | Gas theo hàm (gas-reporter) và benchmark baseline vs optimized |
@@ -31,7 +37,7 @@ Nguồn số liệu chính thức: [FINAL_ARTIFACT_MANIFEST.md](FINAL_ARTIFACT_M
 | --- | --- |
 | Test | `60 passing` (50 `DeliveryContract_test.js` + 10 `BaselineEquivalence_test.js`) |
 | Coverage | Statements 100% · Branches 95.71% (134/140) · Functions 100% · Lines 100% |
-| Slither | 0 High/Critical; 4 Medium, 8 Low, 1 Informational — đã phân loại, không cần sửa mã |
+| Slither | 0 High/Critical; 14 finding chạm hợp đồng chính: 4 Medium, 8 Low, 2 Informational (`low-level-calls`, `solc-version`). Report main ghi 13 vì `solc-version` bị bộ lọc Baseline loại — xem [TRIAGE](slither/rerun-20261005/TRIAGE.md). Đã phân loại, không cần sửa mã |
 | Baseline equivalence | PASS 10/10 |
 | Gas | 9/11 hàm ghi trạng thái giảm 18.9%–43.2%; `createOrder` +0.32%, `withdraw` 0% |
 | Latency Sepolia | n=30 trên contract final, 30/30 thành công; mean 13.696s, median 12.139s, SD 7.149s (tổng thể), P95 26.31s |

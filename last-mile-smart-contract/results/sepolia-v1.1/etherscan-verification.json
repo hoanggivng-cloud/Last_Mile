@@ -1,0 +1,14 @@
+{
+  "checkedAtIso": "2026-11-06T13:37:46.215Z",
+  "source": "Etherscan API v2 contract/getsourcecode, chainid 11155111",
+  "address": "0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7",
+  "verified": true,
+  "contractName": "DeliveryContract",
+  "compilerVersion": "v0.8.28+commit.7893614a",
+  "optimizationUsed": "1",
+  "runs": "200",
+  "evmVersion": "paris",
+  "licenseType": "",
+  "proxy": "0",
+  "explorerUrl": "https://sepolia.etherscan.io/address/0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7#code"
+}

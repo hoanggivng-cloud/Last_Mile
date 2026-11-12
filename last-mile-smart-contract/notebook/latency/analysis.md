@@ -1,5 +1,7 @@
 # Phân tích kết quả độ trễ Sepolia
 
+> **Dữ liệu thăm dò cũ — không dùng làm kết quả.** Phiên này chạy ngày 15/08/2026 trên contract cũ `0xf20030705792600068ecc46F6f951c37FEDc030d` (bytecode 11,074 byte, trước khi khóa protocol), bằng `scripts/measure-performance.js`, khoảng nghỉ 60 s ± 15 s. Kết quả chính thức của v1 là thí nghiệm n=30 trên contract final `0x8157…A638` trong [`sepolia-30-controlled/`](sepolia-30-controlled/) (mean 13.696 s, P95 26.31 s). Số liệu v1.1: [`../COMPARISON_v1_v1.1.md`](../COMPARISON_v1_v1.1.md).
+
 ## Tóm tắt phiên đo
 
 | Thuộc tính | Kết quả |

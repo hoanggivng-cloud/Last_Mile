@@ -2,6 +2,8 @@
 
 Thư mục này chứa dữ liệu độ trễ xác nhận giao dịch của `DeliveryContract.createOrder()` trên Ethereum Sepolia.
 
+> Thư mục này là dữ liệu của **v1**. Phép đo trên v1.1 (`0x3188…E9B7`, bản chính thức 30/30) nằm ở [`../../results/sepolia-v1.1/`](../../results/sepolia-v1.1/); bảng so sánh ở [`../COMPARISON_v1_v1.1.md`](../COMPARISON_v1_v1.1.md) §5.
+>
 > Chỉ thư mục **`sepolia-30-controlled/`** là kết quả chính thức của đề án. Các tệp còn lại ở thư mục này là dữ liệu **thăm dò cũ** của `measure-performance.js`, giữ để đối chiếu, **không** dùng trong kết quả. Throughput không thuộc phạm vi đánh giá.
 
 ## Thí nghiệm chính thức — `sepolia-30-controlled/`

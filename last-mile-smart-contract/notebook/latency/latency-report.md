@@ -1,5 +1,7 @@
 # Bao cao do tre giao dich
 
+> **Du lieu tham do cu (15/08/2026) tren contract cu `0xf200...`, khong dung lam ket qua.** Ket qua chinh thuc cua v1: `sepolia-30-controlled/`. Xem `README.md` trong thu muc nay.
+
 ## Cau hinh
 
 | Thuoc tinh | Gia tri |

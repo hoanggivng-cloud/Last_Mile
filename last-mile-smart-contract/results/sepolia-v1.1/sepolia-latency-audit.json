@@ -1,0 +1,228 @@
+{
+  "auditedAtIso": "2026-11-12T08:16:02.871Z",
+  "contractAddress": "0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7",
+  "buyerAddress": "0xDC4669EdA620B4D69CDABAAA775d433843A396AA",
+  "blockRange": [
+    12113652,
+    12117598
+  ],
+  "csvRows": 30,
+  "onChainOrderCreatedByBuyer": 30,
+  "duplicateHashesInCsv": [],
+  "excludedTransactions": [],
+  "csvRowsWithoutOnChainEvent": [],
+  "nonces": {
+    "deployNonce": 8,
+    "firstExperimentNonce": 9,
+    "latestNonce": 39,
+    "pendingNonce": 39,
+    "unexplainedNonces": []
+  },
+  "gapToleranceSec": 5,
+  "gaps": [
+    {
+      "between": "1->2",
+      "plannedDelaySec": 191.124,
+      "actualGapSec": 191.899,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "2->3",
+      "plannedDelaySec": 513.863,
+      "actualGapSec": 514.326,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "3->4",
+      "plannedDelaySec": 588.592,
+      "actualGapSec": 589.077,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "4->5",
+      "plannedDelaySec": 381.963,
+      "actualGapSec": 382.511,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "5->6",
+      "plannedDelaySec": 372.059,
+      "actualGapSec": 372.568,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "6->7",
+      "plannedDelaySec": 341.309,
+      "actualGapSec": 341.861,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "7->8",
+      "plannedDelaySec": 100.106,
+      "actualGapSec": 100.746,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "8->9",
+      "plannedDelaySec": 227.469,
+      "actualGapSec": 227.967,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "9->10",
+      "plannedDelaySec": 62.078,
+      "actualGapSec": 62.556,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "10->11",
+      "plannedDelaySec": 519.391,
+      "actualGapSec": 519.866,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "11->12",
+      "plannedDelaySec": 589.726,
+      "actualGapSec": 590.387,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "12->13",
+      "plannedDelaySec": 237.289,
+      "actualGapSec": 237.776,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "13->14",
+      "plannedDelaySec": 535.722,
+      "actualGapSec": 536.299,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "14->15",
+      "plannedDelaySec": 212.601,
+      "actualGapSec": 213.049,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "15->16",
+      "plannedDelaySec": 167.686,
+      "actualGapSec": 168.166,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "16->17",
+      "plannedDelaySec": 179.333,
+      "actualGapSec": 179.895,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "17->18",
+      "plannedDelaySec": 129.521,
+      "actualGapSec": 130.046,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "18->19",
+      "plannedDelaySec": 254.76,
+      "actualGapSec": 255.251,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "19->20",
+      "plannedDelaySec": 503.448,
+      "actualGapSec": 503.918,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "20->21",
+      "plannedDelaySec": 169.885,
+      "actualGapSec": 170.449,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "21->22",
+      "plannedDelaySec": 317.186,
+      "actualGapSec": 317.666,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "22->23",
+      "plannedDelaySec": 85.483,
+      "actualGapSec": 85.971,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "23->24",
+      "plannedDelaySec": 63.935,
+      "actualGapSec": 64.429,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "24->25",
+      "plannedDelaySec": 555.654,
+      "actualGapSec": 556.121,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "25->26",
+      "plannedDelaySec": 215.36,
+      "actualGapSec": 215.828,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "26->27",
+      "plannedDelaySec": 269.226,
+      "actualGapSec": 269.74,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "27->28",
+      "plannedDelaySec": 293.977,
+      "actualGapSec": 294.444,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "28->29",
+      "plannedDelaySec": 186.272,
+      "actualGapSec": 186.747,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    },
+    {
+      "between": "29->30",
+      "plannedDelaySec": 275.446,
+      "actualGapSec": 275.938,
+      "inConfiguredRange": true,
+      "matchesPlannedDelay": true
+    }
+  ],
+  "gapAnomalies": []
+}
