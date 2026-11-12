@@ -78,6 +78,10 @@ npx hardhat ignition deploy ignition/modules/DeliveryContract.js --network sepol
 
 Theo [hồ sơ triển khai đã lưu](notebook/FREEZE_SNAPSHOT.md), bản Sepolia final là `0x81578Eb0824ba615bfA17C3d0111c2686D0BA638`, chain ID `11155111`; bản ghi nằm tại [`ignition/deployments/final-sepolia-20260829/`](ignition/deployments/final-sepolia-20260829/). Thư mục `chain-11155111` chứa bản cũ. Địa chỉ này chạy mã nguồn **v1**, không phải mã nguồn hiện tại. Bản **v1.1** được deploy tại `0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7` (block 12,053,971), bản ghi ở [`ignition/deployments/sepolia-v1_1/`](ignition/deployments/sepolia-v1_1/). Frontend cấu hình Hardhat Local (31337) và Sepolia v1.1.
 
+## Key rotation
+
+Ví `0xd0f8B50505fb22092725a17706cA2B208e0b7F31`, có khóa riêng xuất hiện trong commit lịch sử `01c12885` (`.env.example`), đã **ngừng sử dụng**. Quyền owner của contract Sepolia `0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7` được chuyển sang `0xd2c444e8E0DcC0d620a1d8245D4d357Fda6D5978` bằng `transferOwnership` trong tx `0xcc8229a29849ccdd0de9af39fbd74d919ae6e41b7c5cd4f63813ab3c230c060c`; số ETH Sepolia còn lại của ví cũ được chuyển sang ví owner mới trong tx `0xac2564c5bcffad40e7c2bdb3405730edcbf21e287e7174475965ddbc1476c13a`. Lịch sử git được giữ nguyên (không viết lại), nên khóa cũ vẫn xem được trong commit đó và phải coi là đã bị lộ. Repository không chứa khóa riêng hiện hành; khóa nằm trong `.env` cục bộ (đã được `.gitignore` loại trừ). Chi tiết: [`results/sepolia-v1.1/ownership-transfer.json`](results/sepolia-v1.1/ownership-transfer.json), [`results/sepolia-v1.1/retired-wallet-sweep.json`](results/sepolia-v1.1/retired-wallet-sweep.json).
+
 ## Phiên bản
 
 | Phiên bản | Mã nguồn | Ghi chú |

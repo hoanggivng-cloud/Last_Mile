@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Circle, Arc
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "docs", "images", "fsm-delivery-contract.png")
+OUT = os.path.join(HERE, "docs", "figures", "fsm-delivery-contract.png")
 
 # ---- style ----------------------------------------------------------------
 INK        = "#1f2430"   # text

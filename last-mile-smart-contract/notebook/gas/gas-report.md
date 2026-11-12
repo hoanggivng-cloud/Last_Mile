@@ -27,7 +27,7 @@ Số liệu 17/09/2026 khớp với bản 28/08/2026 (cùng contract frozen fina
 
 ## So sánh baseline (chưa tối ưu) vs optimized
 
-Đo bằng `npm run measure:gas` (một lần gọi mỗi hàm, cùng lifecycle, cùng tham số) trên **cùng một bộ tính năng** ở cả hai hợp đồng — xem `contracts/DeliveryContractBaseline.sol` và biểu đồ `docs/images/gas-per-function.png`.
+Đo bằng `npm run measure:gas` (một lần gọi mỗi hàm, cùng lifecycle, cùng tham số) trên **cùng một bộ tính năng** ở cả hai hợp đồng — xem `contracts/DeliveryContractBaseline.sol` và biểu đồ `docs/figures/fig4_gas.png` (tạo bởi `scripts/figures/fig4_gas.py`).
 
 | Hàm | Baseline | Optimized | Tiết kiệm |
 | --- | ---: | ---: | ---: |

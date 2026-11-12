@@ -1,6 +1,8 @@
 """Ve bieu do: gas tieu thu moi ham - baseline (chua toi uu) vs optimized.
 So lieu doc tu gas-data.json (do that bang scripts/measure-gas.js).
     python plot_gas.py
+Output: docs/figures/gas-per-function.png. Official paper figures (Figures 1-4) are produced by
+scripts/figures/build_all.py; this script is a legacy plot.
 """
 import json, os
 import numpy as np
@@ -39,7 +41,7 @@ ax.set_ylim(0, max(baseline) * 1.18)
 ax.yaxis.set_major_formatter(lambda v, _: f"{v/1000:.0f}k")
 fig.tight_layout()
 
-out = os.path.join(HERE, "docs", "images", "gas-per-function.png")
+out = os.path.join(HERE, "docs", "figures", "gas-per-function.png")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 fig.savefig(out, dpi=160)
 print("Saved ->", out)
