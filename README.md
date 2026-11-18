@@ -39,10 +39,10 @@ Toàn bộ mã nguồn ứng dụng nằm trong [`last-mile-smart-contract/`](la
 | Thư mục | Nội dung |
 |---|---|
 | `contracts/` | Hợp đồng escrow chính và baseline dùng so sánh gas |
-| `frontend/` | Demo React, TypeScript, Vite và viem; kết nối MetaMask trên Hardhat local |
+| `frontend/` | Demo React, TypeScript, Vite và viem; kết nối MetaMask trên Hardhat local, hoặc Sepolia (bản v1.1) khi đặt `VITE_NETWORK=sepolia` |
 | `test/` | Kiểm thử Hardhat, Foundry fuzz và invariant |
 | `scripts/`, `ignition/` | Triển khai, đo gas/latency và tái tạo vòng đời đơn từ dữ liệu on-chain |
-| `notebook/`, `docs/` | Hồ sơ đánh giá, dữ liệu và sơ đồ hệ thống |
+| `notebook/`, `results/`, `docs/` | Hồ sơ đánh giá, dữ liệu kết quả v1.1 và hình minh họa (`docs/figures/`) |
 
 Hợp đồng dùng Solidity 0.8.28, OpenZeppelin Contracts và Hardhat; cấu hình compiler bật optimizer 200 runs, `viaIR`, EVM `paris`.
 
@@ -63,4 +63,4 @@ Xem [hướng dẫn chạy và triển khai](last-mile-smart-contract/README.md)
 
 Đây là prototype nghiên cứu, chưa được audit chuyên nghiệp. Escrow chỉ giữ phí vận chuyển; phân xử tranh chấp do Owner quyết định. Hệ thống chỉ lưu tham chiếu bằng chứng on-chain, chưa có lưu trữ hoặc mã hóa file off-chain và không tự xác minh việc giao hàng vật lý.
 
-Mã nguồn hiện tại là bản v1.1, đã bổ sung hủy đơn, cửa sổ bằng chứng và quy tắc tạm dừng ở trên. Bản triển khai Sepolia và số liệu đánh giá đã lưu thuộc bản v1 (tag `deliveryescrow-final-evaluation-v1`); xem [hướng dẫn phát triển](last-mile-smart-contract/README.md#phiên-bản).
+Mã nguồn hiện tại là bản v1.1, đã bổ sung hủy đơn, cửa sổ bằng chứng và quy tắc tạm dừng ở trên. Bản v1.1 đã được triển khai và xác minh mã nguồn trên Sepolia tại `0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7`; dữ liệu đánh giá v1.1 nằm trong [`last-mile-smart-contract/results/`](last-mile-smart-contract/results/README.md) (commit `c72a8ec1e7bc2ab66384bc0430a6053e66e2a64e`, tag `deliveryescrow-paper-evaluation`). Số liệu của bản v1 trước đó vẫn được giữ trong `notebook/`; xem [hướng dẫn phát triển](last-mile-smart-contract/README.md#phiên-bản).

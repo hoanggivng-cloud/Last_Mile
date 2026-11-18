@@ -25,6 +25,9 @@ npm test
 | `npm run coverage:summary` | Tóm tắt báo cáo coverage |
 | `npm run measure:gas` | So sánh gas baseline và bản tối ưu, ghi đè `gas-data.json` và `gas-final.json/csv` |
 | `npx hardhat run scripts/rq3-reconstruct.js` | Tái tạo vòng đời đơn và kiểm tra toàn vẹn bằng chứng trên mạng local |
+| `python scripts/figures/build_all.py` | Dựng Hình 1–4 vào `docs/figures/` và kiểm tra chồng chữ/độ đọc được; yêu cầu công cụ xem [`scripts/figures/README.md`](scripts/figures/README.md) |
+| `powershell -File scripts/run-sepolia-latency-keepawake.ps1` | Đo 30 mẫu `createOrder()` trên Sepolia, giữ máy thức; cần `SEPOLIA_BUYER_PRIVATE_KEY` trong `.env` và tốn ETH Sepolia |
+| `npx hardhat run scripts/audit-sepolia-latency.js --network sepolia` rồi `node scripts/finalize-sepolia-latency-stats.js` | Đối chiếu CSV với sự kiện on-chain (chỉ đọc; cần `LATENCY_OUT_DIR`, `FROM_BLOCK`, `DEPLOY_NONCE`), rồi ghi `sepolia-latency-stats.json` chính thức khi các kiểm tra đạt |
 
 Coverage thay đổi artifacts biên dịch; chạy `npm run compile` lại trước khi triển khai. Baseline vượt giới hạn kích thước EIP-170, chỉ dùng để kiểm thử và đo gas local. `npm run measure:gas` ghi đè số liệu gas v1 đã lưu; sao lưu các file đó trước nếu cần giữ.
 
@@ -56,9 +59,9 @@ npm run dev
 
 Thêm mạng MetaMask với RPC `http://127.0.0.1:8545`, chain ID `31337`, ký hiệu `ETH`; import tài khoản thử nghiệm do node cung cấp. Dùng các ví khác nhau cho Buyer, Seller và Shipper; ví triển khai là Owner.
 
-Frontend cố định địa chỉ `0x5FbDB2315678afecb367f032d93F642f64180aa3`, tương ứng lần triển khai đầu tiên từ tài khoản mặc định trên node mới. Nếu địa chỉ triển khai khác, cập nhật `contractAddress` trong [`frontend/src/hooks/useDeliveryContract.ts`](frontend/src/hooks/useDeliveryContract.ts). Xem [README frontend](frontend/README.md) để biết chức năng và giới hạn giao diện.
+Mặc định frontend dùng Hardhat Local (chainId `31337`) và địa chỉ `0x5FbDB2315678afecb367f032d93F642f64180aa3`, tương ứng lần triển khai đầu tiên từ tài khoản mặc định trên node mới. Đặt `VITE_NETWORK=sepolia` (tùy chọn `VITE_SEPOLIA_RPC_URL`) để dùng Sepolia (chainId `11155111`) và bản v1.1 tại `0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7`. Nếu địa chỉ triển khai khác, cập nhật `LOCAL_CONTRACT_ADDRESS` hoặc `SEPOLIA_V11_CONTRACT_ADDRESS` trong [`frontend/src/hooks/useDeliveryContract.ts`](frontend/src/hooks/useDeliveryContract.ts). Xem [README frontend](frontend/README.md) để biết chức năng và giới hạn giao diện.
 
-> **Lưu ý v1.1:** ABI trong `useDeliveryContract.ts` vẫn là ABI v1. Struct `Order` của v1.1 có thêm trường `assignedAt` ngay sau `status`, nên `getOrder` sẽ giải mã sai cho đến khi ABI được cập nhật. Frontend cũng chưa có nút gọi `cancelOrder`.
+> **Lưu ý v1.1:** ABI trong `useDeliveryContract.ts` đã được cập nhật theo v1.1 (struct `Order` có `assignedAt` ngay sau `status`, có hàm `cancelOrder`). Hook đã có hàm `cancelOrder()` nhưng giao diện chưa có nút gọi nó.
 
 ## Triển khai Sepolia
 
@@ -86,8 +89,8 @@ Ví `0xd0f8B50505fb22092725a17706cA2B208e0b7F31`, có khóa riêng xuất hiện
 
 | Phiên bản | Mã nguồn | Ghi chú |
 |---|---|---|
-| v1 | Tag `deliveryescrow-final-evaluation-v1` | Bản đã triển khai Sepolia và dùng cho mọi số liệu trong mục kết quả bên dưới |
-| v1.1 | Thư mục `contracts/` hiện tại, tag `deliveryescrow-v1.1-evaluation` | Sửa bốn lỗi của v1 (xem dưới) |
+| v1 | Commit `c2a54101e2e3c16cf2396c8801ead7ff5e981a97`, tag cục bộ `deliveryescrow-final-evaluation-v1` (tag này chưa được đẩy lên GitHub) | Bản đã triển khai Sepolia và dùng cho mọi số liệu trong mục kết quả v1 bên dưới |
+| v1.1 | Thư mục `contracts/` hiện tại, commit `c72a8ec1e7bc2ab66384bc0430a6053e66e2a64e`, tag `deliveryescrow-paper-evaluation` | Sửa bốn lỗi của v1 (xem dưới) |
 
 Bản sao mã nguồn v1 nằm ở [`contracts/legacy/`](contracts/legacy/) (chỉ đổi tên contract thành `DeliveryContractV1`, `DeliveryContractBaselineV1`), dùng bởi [`test/V1Reproduction_test.js`](test/V1Reproduction_test.js) để chứng minh bốn lỗi tồn tại trên v1. Thư mục này không được deploy và bị loại khỏi coverage và Slither.
 
@@ -99,7 +102,7 @@ Thay đổi của v1.1 so với v1:
 - **Giá trị đơn tối thiểu:** `MIN_ORDER_AMOUNT = 10.000 wei`, để cọc tranh chấp không bằng 0.
 - **Khác:** vô hiệu `renounceOwnership()`, cố định `pragma solidity 0.8.28`, thêm `assignedAt` vào struct `Order`.
 
-Kết quả đánh giá v1.1, chạy local ngày 03/11/2026; dữ liệu và cách chạy nằm trong [`results/`](results/README.md):
+Kết quả đánh giá v1.1 (test, coverage và mutation sinh ngày 06/11/2026; RQ3 ngày 03/11/2026; latency Sepolia ngày 12/11/2026); dữ liệu và cách chạy nằm trong [`results/`](results/README.md):
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -111,8 +114,9 @@ Kết quả đánh giá v1.1, chạy local ngày 03/11/2026; dữ liệu và cá
 | Gas | 9/11 hàm vẫn giảm 19.2%–42.1%; chênh lệch so với v1 dưới khoảng 2.300 gas mỗi hàm |
 | RQ3 | Ma trận 153 dòng (thêm kịch bản E hủy đơn); 96 dòng A–D giữ nguyên so với v1; kiểm tra toàn vẹn bằng chứng đạt |
 | Kích thước | Bản tối ưu 13.829 byte, dưới giới hạn EIP-170; baseline 35.205 byte |
+| Sepolia latency | 30/30 giao dịch `createOrder()` thành công trong một phiên liên tục (12/11/2026, ví buyer mới, 1 confirmation, nghỉ ngẫu nhiên 60–600 s); mean 15.375 s, median 12.137 s, SD 11.403 s, min 5.120 s, max 63.302 s, P95 32.630 s; audit on-chain đạt |
 
-Trạng thái các hạng mục còn lại của v1.1 (12/11/2026): đã deploy Sepolia và cập nhật ABI frontend; latency Sepolia đã đo đủ 30/30 giao dịch, liên tục, bằng ví buyer mới và đã audit on-chain (mean 15.375 s, median 12.137 s, SD 11.403 s, P95 32.630 s; [`results/sepolia-v1.1/`](results/sepolia-v1.1/)); quyền owner của `0x3188…E9B7` đã chuyển khỏi ví bị lộ khóa; chưa phân loại từng finding Slither. Bảng đối chiếu v1 và v1.1: [`notebook/COMPARISON_v1_v1.1.md`](notebook/COMPARISON_v1_v1.1.md).
+Trạng thái các hạng mục còn lại của v1.1 (12/11/2026): đã deploy Sepolia và cập nhật ABI frontend; latency Sepolia đã đo đủ 30/30 giao dịch (số liệu ở bảng trên và trong [`results/sepolia-v1.1/`](results/sepolia-v1.1/); hai tập đo cũ bị gián đoạn được giữ riêng, có nhãn, ở `results/sepolia-pilot-interrupted/` và `results/sepolia-aborted-attempt-20261111/` và không dùng); quyền owner của `0x3188…E9B7` đã chuyển khỏi ví bị lộ khóa (xem mục Key rotation); chưa phân loại từng finding Slither của lần chạy v1.1 (15 finding). Bảng đối chiếu v1 và v1.1: [`notebook/COMPARISON_v1_v1.1.md`](notebook/COMPARISON_v1_v1.1.md).
 
 ## Kết quả đánh giá đã lưu (v1)
 

@@ -2,13 +2,13 @@
 
 Giao diện demo React 19 + Vite + TypeScript cho `DeliveryContract`. Frontend kết nối MetaMask, đọc dữ liệu contract qua viem và hiển thị màn hình theo role: Buyer, Seller, Shipper, Admin.
 
-> Frontend chỉ dùng cho **demo trên Hardhat local (chainId 31337)**. Nó không kết nối bản deploy trên Sepolia và không tham gia các thí nghiệm gas/latency/RQ3.
+> Frontend dùng cho demo trên **Hardhat local (chainId 31337, mặc định)** hoặc trên **Sepolia (chainId 11155111, bản v1.1)** khi đặt `VITE_NETWORK=sepolia`. Nó không tham gia các thí nghiệm gas/latency/RQ3.
 
 ## Kiến trúc
 
 | Thành phần | Vai trò |
 |---|---|
-| `src/hooks/useDeliveryContract.ts` | ABI, state form, mọi lệnh đọc/ghi contract. `publicClient` đọc trực tiếp qua HTTP JSON-RPC `127.0.0.1:8545`; `walletClient` gửi transaction qua MetaMask (EIP-1193). |
+| `src/hooks/useDeliveryContract.ts` | ABI (đã cập nhật theo v1.1), state form, mọi lệnh đọc/ghi contract, chọn mạng theo `VITE_NETWORK`. `publicClient` đọc qua HTTP JSON-RPC (`127.0.0.1:8545` khi chạy local, RPC Sepolia khi `VITE_NETWORK=sepolia`); `walletClient` gửi transaction qua MetaMask (EIP-1193). |
 | `src/hooks/useRole.ts` | Suy ra role từ dữ liệu on-chain: mọi ví đã kết nối thấy màn Buyer; màn Seller/Shipper hiện khi ví có đơn tương ứng; màn Admin hiện khi ví là `owner()`. |
 | `src/screens/*` | `ConnectScreen`, `BuyerScreen`, `SellerScreen`, `ShipperScreen`, `AdminScreen`. |
 
@@ -19,14 +19,14 @@ Giao diện demo React 19 + Vite + TypeScript cho `DeliveryContract`. Frontend k
 - **Shipper**: nhận đơn, đánh dấu đã giao (`proofHash`), nộp bằng chứng, rút tiền. Shipper mở tranh chấp qua form ở màn Buyer (hiển thị cho mọi ví).
 - **Admin (owner)**: xem tất cả order và danh sách tranh chấp, tra cứu chi tiết order, phân xử tranh chấp, claim dispute timeout, rút phí.
 
-Chưa có trên giao diện: `pause`/`unpause`, `setPlatformFeeRate` (owner gọi qua Hardhat console/script nếu cần).
+Chưa có trên giao diện: nút `cancelOrder` (hook đã có hàm `cancelOrder()`), `pause`/`unpause`, `setPlatformFeeRate` (owner gọi qua Hardhat console/script nếu cần).
 
 `metadataURI`, `proofHash`, `evidenceHash` được nhập dạng chuỗi (mặc định `ipfs://…-demo`). Frontend **không** upload hay mã hóa file lên IPFS.
 
 ## Yêu cầu
 
 - Node.js, npm.
-- Hardhat node đang chạy tại `127.0.0.1:8545` (chainId `31337`) và đã deploy `DeliveryContract`.
+- Chế độ local: Hardhat node đang chạy tại `127.0.0.1:8545` (chainId `31337`) và đã deploy `DeliveryContract`. Chế độ Sepolia (`VITE_NETWORK=sepolia`) không cần node local.
 - MetaMask đã thêm mạng Hardhat local và import tài khoản test.
 
 ## Chạy demo
@@ -39,7 +39,7 @@ npx hardhat node
 npx hardhat ignition deploy ignition/modules/DeliveryContract.js --network localNode
 ```
 
-Trên node mới, địa chỉ deploy đầu tiên là `0x5FbDB2315678afecb367f032d93F642f64180aa3` — trùng với giá trị cố định trong frontend.
+Trên node mới, địa chỉ deploy đầu tiên là `0x5FbDB2315678afecb367f032d93F642f64180aa3`, trùng với `LOCAL_CONTRACT_ADDRESS` trong frontend.
 
 Sau đó:
 
@@ -59,13 +59,13 @@ npm run preview
 
 ## Cấu hình
 
-Chain và địa chỉ contract được **cố định trong code** (không đọc biến môi trường):
+Chain được chọn bằng biến môi trường `VITE_NETWORK` (`sepolia` để dùng Sepolia, mặc định Hardhat local); RPC Sepolia lấy từ `VITE_SEPOLIA_RPC_URL`, mặc định `https://ethereum-sepolia-rpc.publicnode.com`. Địa chỉ contract là hằng số trong code:
 
 ```text
-src/hooks/useDeliveryContract.ts   -> localChain (31337), contractAddress
+src/hooks/useDeliveryContract.ts   -> localChain (31337), sepoliaChain (11155111), LOCAL_CONTRACT_ADDRESS, SEPOLIA_V11_CONTRACT_ADDRESS
 ```
 
-Nếu deploy ra địa chỉ khác, sửa `contractAddress` trong file trên.
+Nếu deploy ra địa chỉ khác, sửa hằng số địa chỉ tương ứng trong file trên.
 
 ## Hạn chế đã biết
 
