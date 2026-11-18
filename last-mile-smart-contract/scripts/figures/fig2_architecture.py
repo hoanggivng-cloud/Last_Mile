@@ -1,29 +1,69 @@
-"""Figure 2 - system architecture, horizontal layer bands with orthogonal arrows.
+"""Figure 2: landscape architecture and evaluation, 17.8 cm at print size.
 
-Hand-placed SVG (svgkit), modelled on the earlier architecture sketch:
-participants -> client layer -> wallet layer -> blockchain networks ->
-on-chain contract -> off-chain evidence (outside prototype scope), with a
-"development and evaluation" column on the right. Every number is read from
-contracts/, frontend/, node_modules/ or results/**; nothing is typed by hand
-except wording.
+Evidence is pinned to deliveryescrow-paper-evaluation (c72a8ec1...). This
+standalone generator writes ONLY fig2_architecture.svg/.pdf/.png; shared
+provenance, reports, other figures and evaluation data are never rewritten.
+Body text is 8 pt at the final two-column width. Dashed arrows denote HTTP
+reads/receipt polling, solid arrows denote calls/writes, hollow heads inheritance.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
+import tempfile
+from io import BytesIO
 
 import figlib as F
 import svgkit as K
 
 FIG = "fig2_architecture"
-PAD = 5.0          # inner padding of a box
-TITLE_H = 12.0     # height of a band title row
-GAP = 12.0         # vertical gap between bands
-MISFIT: list[str] = []
+REFERENCE_TAG = "deliveryescrow-paper-evaluation"
+REFERENCE_SHA = "c72a8ec1e7bc2ab66384bc0430a6053e66e2a64e"
+PRINT_WIDTH_CM = 17.8
+PAD = 5.0
+LH = 9.4
 
 
-def _ver(path) -> str:
-    return json.loads(path.read_text(encoding="utf-8"))["version"]
+def _locked(root, name):
+    lock = json.loads((root / "package-lock.json").read_text(encoding="utf-8"))
+    return lock["packages"]["node_modules/" + name]["version"]
+
+
+def verify_reference():
+    """Reject drifting input data; the editable generator itself is excluded."""
+    repo = F.ROOT.parent
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(repo), *args])
+    actual = git("rev-parse", REFERENCE_TAG + "^{}").decode().strip()
+    if actual != REFERENCE_SHA:
+        raise SystemExit(f"{REFERENCE_TAG} points to {actual}, expected {REFERENCE_SHA}")
+    inputs = [
+        "contracts/DeliveryContract.sol", "package-lock.json", "frontend/package-lock.json",
+        "frontend/package.json", "frontend/src/hooks/useDeliveryContract.ts",
+        "frontend/src/hooks/useRole.ts", "frontend/src/App.tsx",
+        "ignition/modules/DeliveryContract.js", "scripts/rq3-reconstruct.js",
+        "ignition/deployments/sepolia-v1_1/deployed_addresses.json",
+        "results/tests-v1.1/hardhat-tests.json", "results/tests-v1.1/forge-tests.json",
+        "results/coverage-v1.1/coverage-summary.json", "results/mutants-v1.1/summary.csv",
+        "results/slither-v1.1/slither-main-report.json", "notebook/slither/analysis.md",
+        "results/gas-v1.1/gas-final.json", "results/gas-v1.1/cancelOrder-gas.txt",
+        "results/rq3-v1.1/rq3-reconstruction.json", "results/rq3-v1.1/rq3-reconstruction.csv",
+        "results/rq3-v1.1/scenario-metadata.json", "results/rq3-v1.1/rq3-evidence-integrity.json",
+        "results/sepolia-v1.1/sepolia-latency-30.json",
+        "results/sepolia-v1.1/sepolia-latency-30.csv",
+        "results/sepolia-v1.1/sepolia-latency-audit.json",
+        "results/sepolia-v1.1/sepolia-latency-stats.json",
+        "results/sepolia-v1.1/etherscan-verification.json",
+        "results/sepolia-v1.1/ownership-transfer.json",
+    ]
+    for rel in inputs:
+        committed = git("show", f"{REFERENCE_SHA}:last-mile-smart-contract/{rel}")
+        current = (F.ROOT / rel).read_bytes()
+        if current.replace(b"\r\n", b"\n") != committed.replace(b"\r\n", b"\n"):
+            raise SystemExit(f"Figure 2 input differs from cited commit: {rel}")
+    return len(inputs)
 
 
 def facts() -> dict:
@@ -59,12 +99,12 @@ def facts() -> dict:
     assert re.search(r"string\s+buyerEvidenceHash;", src) and re.search(r"string\s+shipperEvidenceHash;", src)
 
     ver = {
-        "react": _ver(fe_dir / "node_modules" / "react" / "package.json").split(".")[0],
-        "vite": _ver(fe_dir / "node_modules" / "vite" / "package.json").split(".")[0],
-        "viem": _ver(fe_dir / "node_modules" / "viem" / "package.json").split(".")[0],
-        "hardhat": _ver(R / "node_modules" / "hardhat" / "package.json"),
-        "ethers": _ver(R / "node_modules" / "ethers" / "package.json"),
-        "oz": _ver(R / "node_modules" / "@openzeppelin" / "contracts" / "package.json"),
+        "react": _locked(fe_dir, "react").split(".")[0],
+        "vite": _locked(fe_dir, "vite").split(".")[0],
+        "viem": _locked(fe_dir, "viem").split(".")[0],
+        "hardhat": _locked(R, "hardhat"),
+        "ethers": _locked(R, "ethers"),
+        "oz": _locked(R, "@openzeppelin/contracts"),
     }
     assert "typescript" in fe_pkg.get("devDependencies", {})
     slither_txt = (R / "notebook" / "slither" / "analysis.md").read_text(encoding="utf-8")
@@ -83,275 +123,230 @@ def facts() -> dict:
 
 
 class Draw:
-    def __init__(self, c: K.Canvas):
-        self.c = c
+    def __init__(self, canvas):
+        self.c = canvas
+        self.boxes = []
 
-    @staticmethod
-    def h(rows) -> float:
-        return len(rows) * K.LH + 2 * PAD - 2
+    def wrap(self, text, width, bold=False):
+        rows, line = [], ""
+        for word in text.split():
+            trial = (line + " " + word).strip()
+            if K.width(trial, bold=bold) > width and line:
+                rows.append(line)
+                line = word
+            else:
+                line = trial
+        if line:
+            rows.append(line)
+        if any(K.width(row, bold=bold) > width + .01 for row in rows):
+            raise ValueError(f"Unbreakable label exceeds box: {text}")
+        return [(row, bold) for row in rows]
 
-    def box(self, x, y, w, rows, dash=False, center=False):
-        """rows[0] is bold (title) unless it is a tuple. Returns (x, y, w, h)."""
-        rows = [(r, i == 0) if isinstance(r, str) else r for i, r in enumerate(rows)]
-        for s, b in rows:
-            tw = K.width(s, bold=b)
-            if tw > w - 2 * PAD + 0.01:
-                MISFIT.append(f"({tw:.1f} > {w - 2 * PAD:.1f}): {s!r}")
-        hh = self.h(rows)
-        self.c.rect(x, y, w, hh, dash=dash)
-        if center:
-            self.c.lines(x + w / 2, y + PAD - 1, rows, anchor="middle")
-        else:
-            self.c.lines(x + PAD, y + PAD - 1, rows)
-        return x, y, w, hh
+    def rows(self, title, lines, width):
+        result = self.wrap(title, width, True)
+        for line in lines:
+            result += self.wrap(line, width)
+        return result
 
-    def band(self, x, y, w, h, title, dash=False):
-        self.c.rect(x, y, w, h, dash=dash, sw=0.8)
-        self.c.text(x + PAD, y + 9, title, bold=True)
+    def box(self, x, y, w, title, lines=(), height=None, dash=False):
+        rows = self.rows(title, lines, w - 2 * PAD)
+        needed = len(rows) * LH + 2 * PAD
+        h = max(height or 0, needed)
+        self.c.rect(x, y, w, h, dash=dash, fill="white")
+        self.c.lines(x + PAD, y + PAD, rows, lh=LH)
+        b = (x, y, w, h)
+        self.boxes.append(b)
+        return b
 
 
 def build():
     f = facts()
-    k, hdr, ver, t, cov, fz, mu, sl, rq, sp = (f["k"], f["hdr"], f["ver"], f["t"], f["cov"], f["fz"], f["mu"],
-                                              f["sl"], f["rq"], f["sp"])
-    H = F.fmt_duration
-    pc = lambda d: f"{d['covered']}/{d['total']}"
+    t, cov, fz, mu, sl, rq, sp = (f[n] for n in ("t", "cov", "fz", "mu", "sl", "rq", "sp"))
+    assert (t["functional"], t["equivalence"], t["v1_reproduction"], t["total"]) == (78, 12, 6, 96)
+    assert (fz["invariants"], fz["fuzz"], mu["killed"], mu["total"]) == (7, 3, 8, 8)
+    assert rq["identical"] and rq["orders"] == 8 and rq["matrix_rows"] == 153
+    assert (sp["n"], sp["requested"]) == (30, 30)
+    functions = len(f["gas"]["rows"])
+    measured_cases = functions - 1 + len(f["gas"]["cancel_states"])
+    assert (functions, measured_cases) == (12, 14)
+    assert (f["k"]["EVIDENCE_WINDOW"], f["k"]["DISPUTE_TIMEOUT"]) == (86400, 259200)
+    assert [n for n in F.LIFECYCLE if F.is_pausable(n)] == ["createOrder", "assignShipper"]
+    F.require_in("resolveDispute", r"block.timestamp >= deadline - DISPUTE_TIMEOUT \+ EVIDENCE_WINDOW",
+                 r"block.timestamp <= deadline")
+    ownable = (F.ROOT / "node_modules/@openzeppelin/contracts/access/Ownable.sol").read_text(encoding="utf-8")
+    assert "function transferOwnership(address newOwner) public virtual onlyOwner" in ownable
+    assert _locked(F.ROOT, "@openzeppelin/contracts") == "5.6.1"
 
-    W = F.PRINT_WIDTH_CM * F.PT_PER_CM
-    M = 4.0
-    SW = 128.0                         # side column width
-    XS = W - M - SW                    # side column x
-    XM0, XM1 = M, XS - 12              # main column x-range
-    WM = XM1 - XM0
-    IN = 6.0                           # inset of boxes inside a band
-
-    c = K.Canvas(W, 1000, F.FONT)      # height fixed at the end
+    width = PRINT_WIDTH_CM * F.PT_PER_CM
+    margin, gap, side_w = 5.0, 12.0, 169.0
+    side_x = width - margin - side_w
+    main_x, main_w = margin, side_x - gap - margin
+    c = K.Canvas(width, 600, F.FONT)
     d = Draw(c)
+    c.text(main_x, 11, "System architecture", bold=True, size=9)
+    c.text(side_x, 11, "Development and evaluation", bold=True, size=9)
 
-    # ------------------------------------------------------------ participants
-    parts = [["Buyer", ("pays, confirms,", False), ("disputes, cancels", False)],
-             ["Seller", ("assigns Shipper,", False), ("no payout", False)],
-             ["Shipper", ("delivers, disputes,", False), ("receives A", False)],
-             ["Platform Admin", ("owner(): fee rate,", False), ("pause, rulings", False)]]
-    pw = (WM - 3 * 6) / 4
-    y = M
-    pboxes = [d.box(XM0 + i * (pw + 6), y, pw, rows, center=True) for i, rows in enumerate(parts)]
-    y_part_bot = y + pboxes[0][3]
-
-    # ------------------------------------------------------------ client layer
-    y_cl = y_part_bot + GAP + 4
-    wv = 152.0
-    viem_rows = ["viem client layer", ("hooks: useDeliveryContract, useRole", False),
-                 ("publicClient (reads)", False), ("walletClient (writes)", False),
-                 ("VITE_NETWORK: local (default)", False), ("or sepolia", False)]
-    scr_rows = ["Role-based UI screens", ("Connect, Buyer, Seller, Shipper,", False),
-                ("Admin; role read on-chain:", False), ("owner(), order buyer / seller /", False),
-                ("shipper", False)]
-    bh = max(d.h(viem_rows), d.h(scr_rows))
-    band_cl_h = TITLE_H + bh + IN
-    d.band(XM0, y_cl, WM, band_cl_h,
-           f"Client layer: frontend/ (React {ver['react']}, Vite {ver['vite']}, TypeScript, viem {ver['viem']})")
-    viem = d.box(XM0 + IN, y_cl + TITLE_H, wv, viem_rows)
-    scr_x = XM0 + IN + wv + 22
-    scr = d.box(scr_x, y_cl + TITLE_H, XM1 - IN - scr_x, scr_rows)
-    # participants -> screens (bus)
-    bus_y = y_part_bot + 7
-    for b in pboxes:
-        c.line(b[0] + b[2] / 2, y_part_bot, b[0] + b[2] / 2, bus_y)
-    c.line(pboxes[0][0] + pw / 2, bus_y, pboxes[-1][0] + pw / 2, bus_y)
-    scr_in = scr[0] + scr[2] / 2
-    c.poly([(scr_in, bus_y), (scr_in, scr[1])])
-    # screens -> viem
-    ymid = viem[1] + 14
-    c.poly([(scr[0], ymid), (viem[0] + viem[2], ymid)])
-    c.text((scr[0] + viem[0] + viem[2]) / 2, ymid - 2.5, "calls", anchor="middle")
-    y_cl_bot = y_cl + band_cl_h
-
-    # ------------------------------------------------------------ wallet layer
-    y_w = y_cl_bot + GAP
-    mm_rows = ["Browser wallet: MetaMask", ("EIP-1193 provider (window.ethereum)", False)]
-    band_w_h = TITLE_H + d.h(mm_rows) + IN
-    d.band(XM0, y_w, WM, band_w_h, "Wallet layer")
-    mm_x = XM0 + 120
-    mm = d.box(mm_x, y_w + TITLE_H, XM1 - IN - mm_x, mm_rows)
-    sign_x = viem[0] + viem[2] - 14
-    c.poly([(sign_x, viem[1] + viem[3]), (sign_x, mm[1])])
-    c.text(sign_x + 4, y_w + 9, "eth_requestAccounts; sign tx", anchor="start")
-    y_w_bot = y_w + band_w_h
-
-    # ------------------------------------------------------------ networks
-    y_n = y_w_bot + GAP
-    hh_rows = ["Hardhat Network (local)", ("chainId 31337, 127.0.0.1:8545", False),
-               ("tests, coverage, gas, RQ3,", False), ("frontend demo (default)", False)]
-    sp_rows = [f"Ethereum Sepolia, chainId 11155111", ("DeliveryContract at", False),
-               (sp["address"], False) if K.width(sp["address"]) < 150 else (F.short_addr(sp["address"]), False),
-               ("source verified on Etherscan" if sp["verified"] else "source NOT verified", False)]
-    nb_h = max(d.h(hh_rows), d.h(sp_rows))
-    band_n_h = TITLE_H + nb_h + IN
-    d.band(XM0, y_n, WM, band_n_h, "Networks (JSON-RPC)")
-    hh_w = 130.0
-    hh = d.box(XM0 + IN, y_n + TITLE_H, hh_w, hh_rows)
-    sp_x = hh[0] + hh_w + 12
-    spb = d.box(sp_x, y_n + TITLE_H, XM1 - IN - sp_x, sp_rows)
-    # reads: viem -> networks (left line), signed tx: wallet -> both networks
-    read_x = XM0 + 100
-    c.poly([(read_x, viem[1] + viem[3]), (read_x, hh[1])])
-    c.lines(read_x - 4, y_w + TITLE_H + 1, [("JSON-RPC reads", False), ("(publicClient)", False)], anchor="end")
-    tx_y = mm[1] + mm[3]
-    fork_y = y_w_bot + GAP / 2
-    hh_in, sp_in = hh[0] + hh_w - 8, spb[0] + spb[2] / 2
-    c.line(mm[0] + mm[2] / 2, tx_y, mm[0] + mm[2] / 2, fork_y)
-    c.line(hh_in, fork_y, sp_in, fork_y)
-    c.dot(mm[0] + mm[2] / 2, fork_y, 1.4)
-    c.poly([(hh_in, fork_y), (hh_in, hh[1])])
-    c.poly([(sp_in, fork_y), (sp_in, spb[1])])
-    c.text(sp_in + 4, y_n + 9, "signed tx", anchor="start")
-    y_n_bot = y_n + band_n_h
-
-    # ------------------------------------------------------------ on-chain
-    y_o = y_n_bot + GAP
-    pfee = f["k"]["platformFeeRate"]
-    dc_rows = ["DeliveryContract.sol", (f"Solidity {hdr['pragma']}", False),
-               ("order FSM; delivery-fee escrow", False),
-               (f"platform fee fixed per order at createOrder", False),
-               (f"dispute bond D = {k['DISPUTE_BOND_BPS'] // 100}% of A", False),
-               (f"timeouts {H(k['CONFIRMATION_TIMEOUT'])} / {H(k['DISPUTE_TIMEOUT'])}; "
-                f"evidence window {H(k['EVIDENCE_WINDOW'])}", False),
-               (f"cancel after {H(k['ACCEPT_TIMEOUT'])} (not accepted) /", False),
-               (f"{H(k['DELIVERY_TIMEOUT'])} (not delivered)", False),
-               ("pull-payment withdraw()", False),
-               ("evidence references stored as strings", False)]
-    oz_rows = [f"OpenZeppelin {ver['oz']}"] + [(b, False) for b in hdr["bases"]]
-    ad_rows = ["Admin access: owner()", ("single EOA;", False), ("no Timelock / Multisig", False),
-               ("onlyOwner: " + ", ".join(x for x in f["only_owner"] if x in ("pause", "unpause")) + ",", False),
-               ("setPlatformFeeRate,", False), ("resolveDispute", False)]
-    dc_w = 168.0
-    right_x = XM0 + IN + dc_w + 18
-    right_w = XM1 - IN - right_x
-    col_h = d.h(oz_rows) + 8 + d.h(ad_rows)
-    band_o_h = TITLE_H + max(d.h(dc_rows), col_h) + IN
-    d.band(XM0, y_o, WM, band_o_h, "On-chain smart contract")
-    dc = d.box(XM0 + IN, y_o + TITLE_H, dc_w, dc_rows)
-    oz = d.box(right_x, y_o + TITLE_H, right_w, oz_rows)
-    ad = d.box(right_x, oz[1] + oz[3] + 8, right_w, ad_rows)
-    # networks -> contract
-    c.poly([(XM0 + 120, hh[1] + hh[3]), (XM0 + 120, dc[1])])
-    c.poly([(spb[0] + 10, spb[1] + spb[3]), (spb[0] + 10, dc[1])])
-    assert spb[0] + 10 < dc[0] + dc[2] - 4
-    # inheritance (hollow) and owner calls
-    yi = oz[1] + oz[3] / 2
-    c.poly([(dc[0] + dc[2], yi), (oz[0], yi)], head="hollow")
-    ya = ad[1] + ad[3] / 2
-    c.poly([(ad[0], ya), (dc[0] + dc[2], ya)])
-    y_o_bot = y_o + band_o_h
-
-    # ------------------------------------------------------------ off-chain (outside scope)
-    y_x = y_o_bot + GAP + 6
-    off_rows = ["Off-chain evidence files: no storage service implemented",
-                ("on-chain: metadataURI, proofHash, evidence-hash strings only;", False),
-                ("frontend demo passes placeholder ipfs:// strings;", False),
-                ("RQ3 compares keccak256(local evidence JSON) with the on-chain string", False)]
-    band_x_h = TITLE_H + d.h(off_rows) + IN
-    d.band(XM0, y_x, WM, band_x_h, "Off-chain (outside scope)", dash=True)
-    off = d.box(XM0 + IN, y_x + TITLE_H, WM - 2 * IN, off_rows, dash=True)
-    ref_x = dc[0] + 135
-    c.poly([(ref_x, dc[1] + dc[3]), (ref_x, off[1])], dash=True)
-    c.text(ref_x + 4, y_x - 3, "reference strings only", anchor="start")
-    y_bottom = y_x + band_x_h
-
-    # ------------------------------------------------------------ side column
-    side = [
-        # legacy-defect reproduction tests are deliberately not shown (paper figure scope)
-        [f"Hardhat {ver['hardhat']} + ethers {ver['ethers']}",
-         (f"{t['functional'] + t['equivalence']} tests ({t['functional']} functional", False),
-         (f"+ {t['equivalence']} equivalence), all passing", False)],
-        ["solidity-coverage", (f"statements {pc(cov['statements'])}", False), (f"lines {pc(cov['lines'])}", False),
-         (f"functions {pc(cov['functions'])}", False),
-         (f"branches {pc(cov['branches'])} ({cov['branches']['pct']:.2f}%)", False)],
-        [f"Foundry and mutation", (f"{fz['invariants']} invariants, {fz['fuzz']} fuzz tests", False),
-         (f"mutants killed: {mu['killed']}/{mu['total']}", False)],
-        [f"Slither {ver['slither']}", (f"{sl['total']} findings: {sl['High']} High,", False),
-         (f"{sl['Medium']} Medium, {sl['Low']} Low, {sl['Informational']} Info.", False)],
-        ["Sepolia latency", ("measure-sepolia-latency.js", False), ("createOrder(), 1 confirmation", False),
-         (f"n = {sp['n']} (complete, uninterrupted)", False),
-         (f"mean {sp['mean']:.2f} s, median {sp['median']:.2f} s", False),
-         (f"SD {sp['sd']:.2f} s, P95 {sp['p95']:.2f} s", False),
-         (f"delay U({f['sep_delay'][0]}, {f['sep_delay'][1]}) min between tx", False)],
-        ["Gas benchmark (Hardhat)", ("measure-gas.js, " + f"{len(F.LIFECYCLE)} functions", False),
-         ("vs DeliveryContractBaseline.sol", False)],
-        ["RQ3 reconstruction", ("rq3-reconstruct.js on local", False), ("Hardhat (evm_increaseTime)", False),
-         (f"{rq['orders']} orders, {rq['matrix_rows']}-row matrix", False),
-         (f"{rq['runs']} runs {'identical' if rq['identical'] else 'DIFFERENT'}", False),
-         (f"evidence: original {rq['integrity']['originalVsOnChain']},", False),
-         (f"altered {rq['integrity']['alteredVsOnChain']}", False)],
+    # Roles. Owner capabilities are shown in their dedicated box below.
+    role_defs = [
+        ("Buyer", ["locks fee; confirms", "opens disputes; cancels"]),
+        ("Seller", ["assigns Shipper", "can cancel CREATED", "no payout"]),
+        ("Shipper", ["accepts assignment", "marks delivery", "can open disputes", "payout depends on", "settlement outcome"]),
     ]
-    legend_rows = ["Legend", ("solid arrow: call / data flow", False), ("hollow head: inheritance", False),
-                   ("dashed: outside prototype scope", False)]
-    inner = SW - 2 * IN
-    heights = [d.h(r) for r in side]
-    lg_h = d.h(legend_rows)
-    side_bot = y_bottom - lg_h - 8                       # side band ends above the legend
-    gap = (side_bot - M - TITLE_H - IN - sum(heights)) / (len(side) - 1)
-    if gap < 5:
-        side_bot += (5 - gap) * (len(side) - 1)
-        gap = 5.0
-    d.band(XS, M, SW, side_bot - M, "Development and evaluation")
-    yy = M + TITLE_H
-    sideb = []
-    for r, hh_ in zip(side, heights):
-        sideb.append(d.box(XS + IN, yy, inner, r))
-        yy += hh_ + gap
-    # Sepolia latency box -> Sepolia network box
-    sb = sideb[4]
-    y_lo, y_hi = max(sb[1], spb[1]) + 4, min(sb[1] + sb[3], spb[1] + spb[3]) - 4
-    if y_lo < y_hi:
-        ya2 = (y_lo + y_hi) / 2
-        c.poly([(sb[0], ya2), (spb[0] + spb[2], ya2)])
-    else:
-        ys, yn = sb[1] + 10, spb[1] + spb[3] / 2
-        c.poly([(sb[0], ys), (XM1 + 6, ys), (XM1 + 6, yn), (spb[0] + spb[2], yn)])
-    lg = d.box(XS, side_bot + 8, SW, legend_rows)
-    # legend samples drawn inside the legend box would clutter it; wording only
-    Ht = max(y_bottom, lg[1] + lg[3]) + M
-    c.h = Ht
+    role_gap = 5.0
+    role_w = (main_w - 2 * role_gap) / 3
+    role_h = max(len(d.rows(title, lines, role_w - 2 * PAD)) * LH + 2 * PAD
+                 for title, lines in role_defs)
+    roles = [d.box(main_x + i * (role_w + role_gap), 20, role_w, title, lines, height=role_h)
+             for i, (title, lines) in enumerate(role_defs)]
+    bus_y = 20 + role_h + 6
+    centers = [b[0] + b[2] / 2 for b in roles]
+    for x in centers:
+        c.line(x, 20 + role_h, x, bus_y)
+    c.line(centers[0], bus_y, centers[-1], bus_y)
+
+    ui_y = bus_y + 9
+    ui = d.box(main_x, ui_y, main_w, "Frontend: role-based UI / viem hooks")
+    c.poly([(main_x + main_w / 2, bus_y), (main_x + main_w / 2, ui_y)])
+
+    # Three distinct nodes keep the wallet write path explicit.
+    flow_y = ui[1] + ui[3] + 10
+    public_w, wallet_w = 112.0, 72.0
+    meta_w = main_w - public_w - wallet_w - 2 * 13
+    public = d.box(main_x, flow_y, public_w, "publicClient",
+                   ["HTTP reads + receipt polling"])
+    wallet_x = main_x + public_w + 13
+    wallet = d.box(wallet_x, flow_y, wallet_w, "walletClient", ["writeContract()"])
+    meta_x = wallet_x + wallet_w + 13
+    meta = d.box(meta_x, flow_y, meta_w, "MetaMask (EIP-1193)", ["window.ethereum"])
+    for b in (public, wallet):
+        x = b[0] + b[2] / 2
+        c.poly([(x, ui[1] + ui[3]), (x, flow_y)])
+    write_y = flow_y + 15
+    c.poly([(wallet[0] + wallet[2], write_y), (meta[0], write_y)])
+
+    network_y = max(b[1] + b[3] for b in (public, wallet, meta)) + 20
+    network = d.box(main_x, network_y, main_w, "Selected network (HTTP JSON-RPC)",
+        ["Hardhat Local (default): chainId 31337 \u00b7 127.0.0.1:8545",
+         "Sepolia (optional): chainId 11155111 \u00b7 " + F.short_addr(sp["address"]),
+         "Sepolia source verified on Etherscan (saved snapshot)"])
+    read_x = public[0] + public[2] / 2
+    tx_x = meta[0] + meta[2] / 2
+    c.poly([(read_x, public[1] + public[3]), (read_x, network_y)], dash=True)
+    c.poly([(tx_x, meta[1] + meta[3]), (tx_x, network_y)])
+    c.text(read_x + 5, network_y - 9, "read / receipt", size=8)
+    c.text(tx_x - 5, network_y - 9, "signed tx", size=8, anchor="end")
+
+    contract_y = network[1] + network[3] + 12
+    contract = d.box(main_x, contract_y, main_w, "DeliveryContract.sol \u00b7 Solidity " + f["hdr"]["pragma"],
+        ["Delivery-fee escrow \u00b7 pull-payment withdraw() \u00b7 bond 10% of A",
+         "Owner resolution allowed from 24 h after dispute opening through the 72 h deadline",
+         "Pause blocks createOrder() and assignShipper() only"])
+    c.poly([(main_x + main_w / 2, network[1] + network[3]),
+            (main_x + main_w / 2, contract_y)])
+
+    # Inheritance points from the derived contract toward OpenZeppelin bases.
+    admin_y = contract[1] + contract[3] + 12
+    oz_w = 103.0
+    oz = d.box(main_x, admin_y, oz_w, "OpenZeppelin " + f["ver"]["oz"],
+                ["Ownable \u00b7 Pausable", "ReentrancyGuard"])
+    owner_x = main_x + oz_w + 12
+    owner = d.box(owner_x, admin_y, main_w - oz_w - 12, "Owner",
+        ["Single EOA in the evaluated deployment",
+         "pause(), unpause(), setPlatformFeeRate(),",
+         "resolveDispute(), transferOwnership()"])
+    c.poly([(main_x + oz_w / 2, contract[1] + contract[3]),
+            (main_x + oz_w / 2, admin_y)], head="hollow")
+    owner_in = owner[0] + owner[2] / 2
+    c.poly([(owner_in, admin_y), (owner_in, contract[1] + contract[3])])
+
+    off_y = max(oz[1] + oz[3], owner[1] + owner[3]) + 8
+    off = d.box(main_x, off_y, main_w, "Off-chain evidence (outside prototype scope)",
+        ["Only URI/hash strings on-chain; demo uses placeholder ipfs:// references."], dash=True)
+
+    pc = lambda name: f"{cov[name]['covered']}/{cov[name]['total']}"
+    side_defs = [
+        ("Hardhat", [f"{t['functional'] + t['equivalence']} functional and equivalence tests",
+                     f"passed ({t['functional']} + {t['equivalence']})",
+                     f"{t['v1_reproduction']} v1 defect-reproduction tests also passed", f"Full suite: {t['total']}/{t['total']} passed"]),
+        ("Coverage \u00b7 DeliveryContract", [f"{pc('statements')} statements \u00b7 {pc('lines')} lines",
+                     f"{pc('functions')} functions \u00b7 {pc('branches')} branches ({cov['branches']['pct']:.2f}%)"]),
+        ("Foundry and mutation", [f"{fz['invariants']} invariants \u00b7 {fz['fuzz']} fuzz tests passed",
+                     f"{mu['killed']}/{mu['total']} mutants killed"]),
+        ("Slither \u00b7 DeliveryContract", [f"{sl['High']} High \u00b7 {sl['Medium']} Medium \u00b7 {sl['Low']} Low \u00b7 {sl['Informational']} Informational"]),
+        ("Sepolia createOrder() latency", ["30/30 successful in one session",
+                     "Client start to receipt (one confirmation)",
+                     f"Mean {sp['mean']:.2f} s \u00b7 Median {sp['median']:.2f} s"]),
+        ("Gas benchmark (local Hardhat)", [f"{functions} functions across {measured_cases} measured cases",
+                     "Baseline: DeliveryContractBaseline.sol",
+                     "cancelOrder(): separate script;",
+                     "CREATED, ASSIGNED, IN_TRANSIT"]),
+        ("RQ3 reconstruction", [f"{rq['orders']} scenarios \u00b7 {rq['matrix_rows']} fact rows",
+                     "Two reconstruction passes over the same local chain data matched",
+                     f"Digest: original {rq['integrity']['originalVsOnChain']}; altered {rq['integrity']['alteredVsOnChain']}"]),
+    ]
+    y = 20
+    for title, lines in side_defs:
+        b = d.box(side_x, y, side_w, title, lines)
+        y += b[3] + 6
+    bottom = max(off[1] + off[3], y - 6)
+
+    # Actual line samples, not colour, distinguish each pathway at print size.
+    ly = bottom + 13
+    c.poly([(main_x, ly), (main_x + 20, ly)], dash=True)
+    c.text(main_x + 25, ly + 2.5, "HTTP reads / receipt polling")
+    x = main_x + 155
+    c.poly([(x, ly), (x + 20, ly)])
+    c.text(x + 25, ly + 2.5, "Calls / write transactions")
+    x = main_x + 307
+    c.poly([(x, ly), (x + 20, ly)], head="hollow")
+    c.text(x + 25, ly + 2.5, "Inheritance (derived to base)")
+    c.h = ly + 9
+    if c.h >= c.w:
+        raise ValueError(f"Figure must remain landscape: {c.w} x {c.h}")
     return c, f
 
 
 def main():
-    F.OUT_DIR.mkdir(parents=True, exist_ok=True)
+    checked = verify_reference()
     c, f = build()
-    if MISFIT:
-        raise SystemExit("text does not fit:\n  " + "\n  ".join(MISFIT))
+    F.OUT_DIR.mkdir(parents=True, exist_ok=True)
     svg = F.OUT_DIR / f"{FIG}.svg"
     c.save(svg)
-    size = F.normalize_svg_size(svg)
-    F.export(svg)
-    t, cov, sp = f["t"], f["cov"], f["sp"]
-    F.write_provenance(FIG, [
-        {"label": f"Hardhat {t['functional'] + t['equivalence']} = {t['functional']} functional + "
-                  f"{t['equivalence']} equivalence (all passing; the {t['v1_reproduction']} legacy-defect "
-                  f"reproduction tests of the {t['total']}-test run are not shown)",
-         "source": t["_src"], "field": "passesByFile, stats.failures"},
-        {"label": "coverage", "source": cov["_src"], "field": "statements/lines/functions/branches"},
-        {"label": "Foundry", "source": f["fz"]["_src"], "field": "summary"},
-        {"label": "mutants", "source": f["mu"]["_src"], "field": "result"},
-        {"label": "Slither counts", "source": f["sl"]["_src"], "field": "results.detectors[].impact"},
-        {"label": "Slither version", "source": "notebook/slither/analysis.md", "field": "tool line"},
-        {"label": "gas benchmark", "source": f["gas"]["_src"], "field": "rows, meta.baseline"},
-        {"label": "RQ3", "source": f["rq"]["_src"], "field": "scenarios, csv rows, identicalAcrossRuns, verification"},
-        {"label": f"Sepolia n={sp['n']}/{sp['requested']} provisional={sp['provisional']}",
-         "source": sp["_src"][0], "field": "latencySecondsStats"},
-        {"label": "Sepolia delay, confirmations", "source": "results/sepolia-v1.1/sepolia-latency-30.json",
-         "field": "meta.minDelaySec, maxDelaySec, confirmationsRequested"},
-        {"label": "address, verification", "source": ", ".join(sp["_src"][1:]), "field": "deployed_addresses / getsourcecode"},
-        {"label": "Solidity, bases, timeouts, bond, onlyOwner set, string evidence fields",
-         "source": "contracts/DeliveryContract.sol", "field": "pragma, contract ... is, constants, modifiers, struct Order"},
-        {"label": "React / Vite / viem / Hardhat / ethers / OpenZeppelin versions",
-         "source": "frontend/node_modules/*/package.json, node_modules/*/package.json", "field": "version"},
-        {"label": "hooks, screens, VITE_NETWORK, MetaMask, eth_requestAccounts, role derivation",
-         "source": "frontend/src/hooks/*.ts, frontend/src/screens/, frontend/src/App.tsx", "field": "source text"},
-    ])
-    print(FIG, {k: round(v, 2) for k, v in size.items()})
+    size = F.normalize_svg_size(svg, max_width_cm=PRINT_WIDTH_CM)
+    # figlib's other figures stay at 16 cm; this figure uses a two-column 17.8 cm export.
+    export(svg)
+    print(FIG, {k: round(v, 2) for k, v in size.items()},
+          {"reference": REFERENCE_SHA, "verified_inputs": checked,
+           "min_font_pt": 8, "writes": [FIG + ext for ext in (".svg", ".pdf", ".png")]})
+
+
+def export(svg):
+    """Export just this figure; replace PNG atomically on Windows."""
+    F._enable_cairo()
+    import cairosvg
+    import pypdfium2 as pdfium
+
+    cairosvg.svg2pdf(url=str(svg), write_to=str(svg.with_suffix(".pdf")))
+    with pdfium.PdfDocument(str(svg.with_suffix(".pdf"))) as document:
+        page = document[0]
+        pixels = round(PRINT_WIDTH_CM / 2.54 * 300)
+        bitmap = page.render(scale=pixels / page.get_width())
+        image = bitmap.to_pil()
+        data = BytesIO()
+        image.save(data, format="PNG", dpi=(300, 300))
+        image.close()
+        bitmap.close()
+        page.close()
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=svg.parent, prefix=".fig2_architecture-",
+                                         suffix=".png", delete=False) as handle:
+            temporary = handle.name
+            handle.write(data.getvalue())
+        os.replace(temporary, svg.with_suffix(".png"))
+    finally:
+        if temporary and os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 if __name__ == "__main__":
