@@ -1,0 +1,18 @@
+# Command : forge test --match-contract DeliveryContractFuzzTest -vv
+# Started : 2026-11-25T19:26:43Z (UTC)
+# Host    : MINGW64_NT-10.0-26300 / Windows 11, node v24.15.0, npm 11.12.1
+# Tools   : hardhat 2.28.6; forge Version: 1.5.1-stable; solc 0.8.28
+# Commit  : 5ff36d4b9acb06dff6f7de2911623dc3030bdd1e (working tree: 1 modified files at start)
+# ------------------------------------------------------------
+Compiling 4 files with Solc 0.8.28
+Solc 0.8.28 finished in 5.95s
+Compiler run successful!
+
+Ran 3 tests for test/DeliveryContract.t.sol:DeliveryContractFuzzTest
+[PASS] testFuzz_ClaimDisputeTimeoutConservesFunds(uint256,bool) (runs: 1001, μ: 583772, ~: 583819)
+[PASS] testFuzz_HappyPathConservesFunds(uint256) (runs: 1000, μ: 454999, ~: 455134)
+[PASS] testFuzz_ResolveDisputeConservesFunds(uint256,bool,bool) (runs: 1001, μ: 596078, ~: 601412)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 228.15ms (573.41ms CPU time)
+
+Ran 1 test suite in 229.15ms (228.15ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
+# Exit: 0  Finished: 2026-11-25T19:26:51Z

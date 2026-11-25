@@ -1,0 +1,18 @@
+# Command : bash scripts/run-mutants.sh results/test-logs/mutants
+# Started : 2026-11-25T19:27:11Z (UTC)
+# Host    : MINGW64_NT-10.0-26300 / Windows 11, node v24.15.0, npm 11.12.1
+# Tools   : hardhat 2.28.6; forge Version: 1.5.1-stable; solc 0.8.28
+# Commit  : 5ff36d4b9acb06dff6f7de2911623dc3030bdd1e (working tree: 1 modified files at start)
+# ------------------------------------------------------------
+== Kiem tra ban goc (phai pass truoc khi chay mutant) ==
+M1_INV1_claimTimeout_khong_doi_trang_thai        KILLED    invariant_authorizedTransitions;invariant_escrowConservation;invariant_orderLiveness;invariant_singleSettlement
+M2_INV2_assignShipper_bo_onlySeller              KILLED    invariant_authorizedTransitions
+M3_INV3_submitEvidence_bo_inStatus               KILLED    invariant_authorizedTransitions;invariant_terminalImmutability
+M4_INV4_claimDisputeTimeout_khong_hoan_coc       KILLED    invariant_escrowConservation;invariant_singleSettlement;testFuzz_ClaimDisputeTimeoutConservesFunds
+M5_INV5_withdraw_khong_reset_pending             KILLED    invariant_escrowConservation;invariant_singleWithdrawal;testFuzz_ResolveDisputeConservesFunds
+M6_INV6_claimDisputeTimeout_bi_pause_chan        KILLED    invariant_disputeLiveness;invariant_orderLiveness
+M7_GUARD_resolveDispute_bo_EVIDENCE_WINDOW       KILLED    invariant_authorizedTransitions
+M8_GUARD_cancelOrder_dao_dau_ACCEPT_TIMEOUT      KILLED    invariant_authorizedTransitions;invariant_orderLiveness
+
+Mutation score: 8/8 mutant bi bat. Ket qua: results/test-logs/mutants/summary.csv
+# Exit: 0  Finished: 2026-11-25T19:30:17Z

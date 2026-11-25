@@ -1,0 +1,257 @@
+No files changed, compilation skipped
+Warning: Failure from "E:/lastmile/Last_Mile/last-mile-smart-contract/cache/invariant/failures/DeliveryContractInvariantTest/invariant_disputeLiveness" file was ignored because test contract bytecode has changed.
+Warning: Failure from "E:/lastmile/Last_Mile/last-mile-smart-contract/cache/invariant/failures/DeliveryContractInvariantTest/invariant_authorizedTransitions" file was ignored because test contract bytecode has changed.
+Warning: Failure from "E:/lastmile/Last_Mile/last-mile-smart-contract/cache/invariant/failures/DeliveryContractInvariantTest/invariant_orderLiveness" file was ignored because test contract bytecode has changed.
+Warning: Failure from "E:/lastmile/Last_Mile/last-mile-smart-contract/cache/invariant/failures/DeliveryContractInvariantTest/invariant_terminalImmutability" file was ignored because test contract bytecode has changed.
+Warning: Failure from "E:/lastmile/Last_Mile/last-mile-smart-contract/cache/invariant/failures/DeliveryContractInvariantTest/invariant_escrowConservation" file was ignored because test contract bytecode has changed.
+Warning: Failure from "E:/lastmile/Last_Mile/last-mile-smart-contract/cache/invariant/failures/DeliveryContractInvariantTest/invariant_singleWithdrawal" file was ignored because test contract bytecode has changed.
+Warning: Failure from "E:/lastmile/Last_Mile/last-mile-smart-contract/cache/invariant/failures/DeliveryContractInvariantTest/invariant_singleSettlement" file was ignored because test contract bytecode has changed.
+
+Ran 7 tests for test/DeliveryContract.invariant.t.sol:DeliveryContractInvariantTest
+[PASS] invariant_authorizedTransitions() (runs: 256, calls: 25600, reverts: 0)
+
+╭-----------------+---------------------+-------+---------+----------╮
+| Contract        | Selector            | Calls | Reverts | Discards |
++====================================================================+
+| DeliveryHandler | acceptAssignment    | 1850  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | assignShipper       | 1838  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | cancelOrder         | 1805  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimDisputeTimeout | 1840  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimTimeout        | 1829  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | confirmDelivery     | 1807  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | createOrder         | 1750  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | markDelivered       | 1815  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | raiseDispute        | 1870  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | resolveDispute      | 1855  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | submitEvidence      | 1772  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | togglePause         | 1880  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | warp                | 1857  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | withdraw            | 1832  | 0       | 0        |
+╰-----------------+---------------------+-------+---------+----------╯
+
+[PASS] invariant_disputeLiveness() (runs: 256, calls: 25600, reverts: 0)
+
+╭-----------------+---------------------+-------+---------+----------╮
+| Contract        | Selector            | Calls | Reverts | Discards |
++====================================================================+
+| DeliveryHandler | acceptAssignment    | 1850  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | assignShipper       | 1838  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | cancelOrder         | 1805  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimDisputeTimeout | 1840  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimTimeout        | 1829  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | confirmDelivery     | 1807  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | createOrder         | 1750  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | markDelivered       | 1815  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | raiseDispute        | 1870  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | resolveDispute      | 1855  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | submitEvidence      | 1772  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | togglePause         | 1880  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | warp                | 1857  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | withdraw            | 1832  | 0       | 0        |
+╰-----------------+---------------------+-------+---------+----------╯
+
+[PASS] invariant_escrowConservation() (runs: 256, calls: 25600, reverts: 0)
+
+╭-----------------+---------------------+-------+---------+----------╮
+| Contract        | Selector            | Calls | Reverts | Discards |
++====================================================================+
+| DeliveryHandler | acceptAssignment    | 1850  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | assignShipper       | 1838  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | cancelOrder         | 1805  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimDisputeTimeout | 1840  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimTimeout        | 1829  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | confirmDelivery     | 1807  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | createOrder         | 1750  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | markDelivered       | 1815  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | raiseDispute        | 1870  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | resolveDispute      | 1855  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | submitEvidence      | 1772  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | togglePause         | 1880  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | warp                | 1857  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | withdraw            | 1832  | 0       | 0        |
+╰-----------------+---------------------+-------+---------+----------╯
+
+[PASS] invariant_orderLiveness() (runs: 256, calls: 25600, reverts: 0)
+
+╭-----------------+---------------------+-------+---------+----------╮
+| Contract        | Selector            | Calls | Reverts | Discards |
++====================================================================+
+| DeliveryHandler | acceptAssignment    | 1850  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | assignShipper       | 1838  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | cancelOrder         | 1805  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimDisputeTimeout | 1840  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimTimeout        | 1829  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | confirmDelivery     | 1807  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | createOrder         | 1750  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | markDelivered       | 1815  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | raiseDispute        | 1870  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | resolveDispute      | 1855  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | submitEvidence      | 1772  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | togglePause         | 1880  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | warp                | 1857  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | withdraw            | 1832  | 0       | 0        |
+╰-----------------+---------------------+-------+---------+----------╯
+
+[PASS] invariant_singleSettlement() (runs: 256, calls: 25600, reverts: 0)
+
+╭-----------------+---------------------+-------+---------+----------╮
+| Contract        | Selector            | Calls | Reverts | Discards |
++====================================================================+
+| DeliveryHandler | acceptAssignment    | 1850  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | assignShipper       | 1838  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | cancelOrder         | 1805  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimDisputeTimeout | 1840  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimTimeout        | 1829  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | confirmDelivery     | 1807  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | createOrder         | 1750  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | markDelivered       | 1815  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | raiseDispute        | 1870  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | resolveDispute      | 1855  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | submitEvidence      | 1772  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | togglePause         | 1880  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | warp                | 1857  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | withdraw            | 1832  | 0       | 0        |
+╰-----------------+---------------------+-------+---------+----------╯
+
+[PASS] invariant_singleWithdrawal() (runs: 256, calls: 25600, reverts: 0)
+
+╭-----------------+---------------------+-------+---------+----------╮
+| Contract        | Selector            | Calls | Reverts | Discards |
++====================================================================+
+| DeliveryHandler | acceptAssignment    | 1850  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | assignShipper       | 1838  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | cancelOrder         | 1805  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimDisputeTimeout | 1840  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimTimeout        | 1829  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | confirmDelivery     | 1807  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | createOrder         | 1750  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | markDelivered       | 1815  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | raiseDispute        | 1870  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | resolveDispute      | 1855  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | submitEvidence      | 1772  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | togglePause         | 1880  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | warp                | 1857  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | withdraw            | 1832  | 0       | 0        |
+╰-----------------+---------------------+-------+---------+----------╯
+
+[PASS] invariant_terminalImmutability() (runs: 256, calls: 25600, reverts: 0)
+
+╭-----------------+---------------------+-------+---------+----------╮
+| Contract        | Selector            | Calls | Reverts | Discards |
++====================================================================+
+| DeliveryHandler | acceptAssignment    | 1850  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | assignShipper       | 1838  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | cancelOrder         | 1805  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimDisputeTimeout | 1840  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | claimTimeout        | 1829  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | confirmDelivery     | 1807  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | createOrder         | 1750  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | markDelivered       | 1815  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | raiseDispute        | 1870  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | resolveDispute      | 1855  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | submitEvidence      | 1772  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | togglePause         | 1880  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | warp                | 1857  | 0       | 0        |
+|-----------------+---------------------+-------+---------+----------|
+| DeliveryHandler | withdraw            | 1832  | 0       | 0        |
+╰-----------------+---------------------+-------+---------+----------╯
+
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 8.56s (48.93s CPU time)
+
+Ran 3 tests for test/DeliveryContract.t.sol:DeliveryContractFuzzTest
+[PASS] testFuzz_ClaimDisputeTimeoutConservesFunds(uint256,bool) (runs: 1001, μ: 583794, ~: 583819)
+[PASS] testFuzz_HappyPathConservesFunds(uint256) (runs: 1000, μ: 455026, ~: 455134)
+[PASS] testFuzz_ResolveDisputeConservesFunds(uint256,bool,bool) (runs: 1001, μ: 596110, ~: 601412)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 8.72s (9.43s CPU time)
+
+Ran 2 test suites in 8.73s (17.29s CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)
