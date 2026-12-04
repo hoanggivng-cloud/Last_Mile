@@ -1,0 +1,229 @@
+# Command : npx hardhat test
+# Started : 2026-11-25T19:26:34Z (UTC)
+# Host    : MINGW64_NT-10.0-26300 / Windows 11, node v24.15.0, npm 11.12.1
+# Tools   : hardhat 2.28.6; forge Version: 1.5.1-stable; solc 0.8.28
+# Commit  : 5ff36d4b9acb06dff6f7de2911623dc3030bdd1e (working tree: 1 modified files at start)
+# ------------------------------------------------------------
+
+  BASELINE_EQUIVALENCE
+    ✔ EQ01 - happy path: create -> assign -> accept -> deliver -> confirm -> withdraw cho ket qua giong het nhau (36ms)
+    ✔ EQ02 - confirmation timeout: claimTimeout cho ket qua giong het nhau (16ms)
+    ✔ EQ03 - dispute resolve favorBuyer=true: buyer thang, ca amount + bond, giong het nhau (26ms)
+    ✔ EQ04 - dispute resolve favorBuyer=false: shipper thang, buyer mat coc, giong het nhau (19ms)
+    ✔ EQ05 - dispute timeout: claimDisputeTimeout chia doi + hoan coc, giong het nhau (18ms)
+    ✔ EQ06 - bond accounting: shipper mo tranh chap va thua -> mat coc vao tay buyer, giong het nhau (18ms)
+    ✔ EQ07 - platform fee 0%/1%/5%: cong thuc phi giong het nhau (21ms)
+    ✔ EQ08 - withdraw hai lan: ca hai contract cung cho phep lan 1, cung tu choi lan 2 (30ms)
+    ✔ EQ09 - unauthorized calls: cung revert tren ca 5 diem uy quyen chinh (36ms)
+    ✔ EQ10 - pause: cung chan createOrder, cung cho phep raiseDispute/withdraw/claimTimeout khi pause (62ms)
+    ✔ EQ11 - cancelOrder: CREATED/ASSIGNED/IN_TRANSIT cung guard thoi gian, cung hoan tien buyer (54ms)
+    ✔ EQ12 - resolveDispute: cung chan truoc 24h va sau 72h (25ms)
+
+  DeliveryContract
+    ✔ TC01 - deploy thanh cong, contract co dia chi hop le (0ms)
+    ✔ TC02 - tao don thanh cong, ETH bi khoa va orderId = 1 (7ms)
+    ✔ TC03 - revert neu value = 0 hoac duoi MIN_ORDER_AMOUNT (10ms)
+    ✔ TC04 - revert neu buyer trung voi seller (2ms)
+    ✔ TC05 - assignShipper thanh cong, trang thai = ASSIGNED (5ms)
+    ✔ TC06 - revert neu nguoi goi assignShipper khong phai seller (4ms)
+    ✔ TC07 - happy path CREATED -> COMPLETED (11ms)
+    ✔ TC08 - shipper rut tien thanh cong sau khi COMPLETED (7ms)
+    ✔ TC09 - revert neu shipper nop proofHash rong (6ms)
+    ✔ TC10 - claimTimeout sau 49h, trang thai = COMPLETED (7ms)
+    ✔ TC11 - revert claimTimeout truoc khi het 48h (7ms)
+    ✔ TC12 - canClaimTimeout chuyen false -> true sau 48h (11ms)
+    ✔ TC13 - raiseDispute thanh cong voi coc dung, trang thai = DISPUTED (11ms)
+    ✔ TC13b - shipper cung co the mo tranh chap (khong con doc quyen buyer) (10ms)
+    ✔ TC13c - revert neu nguoi ngoai cuoc mo tranh chap hoac gui sai muc coc (9ms)
+    ✔ TC14 - buyer va shipper nop bang chung rieng biet (13ms)
+    ✔ TC15 - resolveDispute favorBuyer=true: buyer thang, duoc hoan tien + hoan coc (12ms)
+    ✔ TC15b - buyer mo tranh chap nhung THUA -> mat coc vao tay shipper (13ms)
+    ✔ TC15c - shipper mo tranh chap va THANG -> duoc hoan coc cung amount (12ms)
+    ✔ TC15d - shipper mo tranh chap nhung THUA -> mat coc vao tay buyer (10ms)
+    ✔ TC16 - claimDisputeTimeout sau 73h -> SPLIT, chia doi amount, hoan coc cho nguoi mo (11ms)
+    ✔ TC17 - revert neu gui ETH truc tiep vao contract (1ms)
+    ✔ TC18 - non-owner khong the goi resolveDispute (9ms)
+    ✔ TC19 - getOrderStatus tra ve dung trang thai (7ms)
+    ✔ TC20 - canClaimDisputeTimeout false tai deadline va true sau deadline (14ms)
+    ✔ TC21 - phi 0% khong tru tien don hang (4ms)
+    ✔ TC22 - phi toi da = MAX_PLATFORM_FEE, vuot muc va non-owner bi tu choi (7ms)
+    ✔ TC22b - phi duoc CHOT tai createOrder, khong doi khi platformFeeRate thay doi sau do (4ms)
+    ✔ TC23 - confirmDelivery thanh cong dung tai moc 48h (7ms)
+    ✔ TC24 - claimTimeout bi tu choi tai 48h va thanh cong sau 1 giay (8ms)
+    ✔ TC25 - dispute duoc phep tai 48h va bi tu choi sau 48h (14ms)
+    ✔ TC26 - dispute timeout bi tu choi tai 72h va thanh cong sau 1 giay (9ms)
+    ✔ TC27 - rut tien hai lan bi tu choi va khong tra lap (8ms)
+    ✔ TC28 - resolveDispute hai lan bi tu choi va khong cong tien lap (11ms)
+    ✔ TC29 - khong the chuyen tiep tu trang thai COMPLETED (19ms)
+    ✔ TC29b - khong the chuyen tiep tu trang thai SPLIT (terminal) (9ms)
+    ✔ TC30 - evidence sai trang thai, trai phep va rong bi tu choi (12ms)
+    ✔ TC31 - delivery timeout khong the chay sau khi da dispute (12ms)
+    ✔ TC32 - tat ca ham co orderExists tu choi orderId khong ton tai (32ms)
+    ✔ TC33 - dia chi shipper khong hop le va assign lap bi tu choi (11ms)
+    ✔ TC34 - sai buyer va shipper bi tu choi tren tung buoc (14ms)
+    ✔ TC33b - revert neu sellerAddr la zero address (2ms)
+    ✔ TC38b - khi pause: shipper VAN acceptAssignment va markDelivered duoc (cancelOrder timeout van chay) (9ms)
+    ✔ TC23b - confirmDelivery revert neu goi sau khi het han 48h (8ms)
+    ✔ TC35 - dispute co ly do rong bi tu choi (13ms)
+    Pausable - co che thoat hiem
+      ✔ TC36 - onlyOwner moi duoc pause/unpause (12ms)
+      ✔ TC37 - khi pause: chi chan tiep nhan don moi (createOrder, assignShipper); raiseDispute/submitEvidence van mo (22ms)
+      ✔ TC38 - khi pause: withdraw/claimTimeout/claimDisputeTimeout/resolveDispute/cancelOrder van hoat dong (loi thoat) (48ms)
+    Bao toan quy - fuzzing don gian tren nhieu chu ky dispute
+      ✔ TC39 - fuzz resolveDispute: tong pendingWithdrawals + phi luon bang tong ETH da nap (236ms)
+      ✔ TC40 - fuzz claimDisputeTimeout: buyerShare + shipperShare + bond hoan luon = amount + bond goc (189ms)
+
+  DeliveryContract v1.1
+    #12 - pause khong duoc tuoc quyen khieu nai
+      ✔ V01 - pause khi DELIVERED: buyer van raiseDispute, claimTimeout khong lay duoc don (12ms)
+      ✔ V02 - pause khi DELIVERED: buyer van confirmDelivery duoc (15ms)
+    MIR-019 - cua so bang chung truoc khi phan xu
+      ✔ V03 - resolveDispute bi chan tai mo + 24h - 1, chay duoc dung tai mo + 24h (22ms)
+      ✔ V04 - pause khong chan submitEvidence: ca hai ben nop duoc trong khi dang pause (15ms)
+      ✔ V05 - submitEvidence mo den dung disputeDeadline, dong tai disputeDeadline + 1 (18ms)
+      ✔ V06 - resolveDispute va claimDisputeTimeout khong chong lan: t -> chi resolve, t+1 -> chi timeout (33ms)
+    #11 - cancelOrder: don chua giao khong bi khoa vinh vien
+      ✔ V07 - CREATED: buyer va seller huy duoc ngay, nguoi ngoai khong (16ms)
+      ✔ V08 - ASSIGNED: chan tai assignedAt + 24h, bat ky ai huy duoc tai + 24h + 1 (13ms)
+      ✔ V09 - IN_TRANSIT: chan tai pickupTime + 7 ngay, bat ky ai huy duoc tai + 7 ngay + 1 (18ms)
+      ✔ V10 - cancelOrder bi tu choi tu DELIVERED, DISPUTED va moi trang thai ket thuc (41ms)
+      ✔ V11 - cancelOrder chay duoc khi pause (loi thoat) (9ms)
+    #13 - MIN_ORDER_AMOUNT
+      ✔ V12 - don nho nhat: phi > 0 (moi rate 1..500 bps) va coc > 0 (22ms)
+    Governance
+      ✔ V13 - renounceOwnership bi vo hieu hoa, owner giu nguyen (5ms)
+    #14 - owner im lang / pause keo dai
+      ✔ V14 - owner khong phan xu: sau 72h bat ky ai chia doi, hai ben rut du tien (23ms)
+      ✔ V15 - pause suot 72h tranh chap: van nop bang chung, het han thi chia doi va rut tien khi van pause (28ms)
+      ✔ V16 - pause keo dai khong lam ket don o bat ky trang thai chua ket thuc nao (40ms)
+    #15 - bien thoi gian t-1, t, t+1 quanh confirmationDeadline
+      ✔ V17 - confirmDelivery tai t-1 / t / t+1 (33ms)
+      ✔ V17 - raiseDispute tai t-1 / t / t+1 (33ms)
+      ✔ V17 - claimTimeout tai t-1 / t / t+1 (26ms)
+      ✔ V18 - tai moi giay chi dung mot phia duoc hanh dong (buyer hoac claimTimeout) (35ms)
+    #21 - thu tu goi ham khong quyet toan hai lan
+      ✔ V19 - claimTimeout -> raiseDispute bi chan boi TRANG THAI va tien khong doi (18ms)
+      ✔ V20 - resolveDispute -> claimDisputeTimeout sau 72h bi chan, tien khong doi (22ms)
+      ✔ V21 - claimDisputeTimeout -> resolveDispute bi chan, tien khong doi (17ms)
+      ✔ V22 - confirmDelivery va raiseDispute trong CUNG mot block: dung mot giao dich thanh cong (23ms)
+    Nhanh loi va re-entrancy (coverage)
+      ✔ V23 - cancelOrder voi orderId khong ton tai bi tu choi (8ms)
+      ✔ V24 - withdraw toi contract co receive() revert: revert 'withdraw: that bai', pending giu nguyen (18ms)
+      ✔ V25 - re-entrancy vao withdraw() bi ReentrancyGuard chan, attacker chi nhan dung mot lan (28ms)
+      ✔ V26 - re-entrancy cheo ham tu withdraw() vao createOrder/claimTimeout/claimDisputeTimeout bi chan (40ms)
+
+  V1_REPRODUCTION (legacy DeliveryContractV1)
+    ✔ R01 - #12: khi pause, buyer bi chan raiseDispute; het 48h nguoi ngoai claimTimeout, shipper nhan tien (16ms)
+    ✔ R02 - MIR-019: owner phan xu ngay block ke tiep sau raiseDispute, chua ai nop chung cu (18ms)
+    ✔ R03 - MIR-019: khi pause, submitEvidence bi chan nhung resolveDispute van chay (26ms)
+    ✔ R04 - #11: v1 khong co ham cancelOrder trong ABI (3ms)
+    ✔ R05 - #11: don CREATED / ASSIGNED / IN_TRANSIT van ket sau 1 nam, moi loi thoat deu revert (44ms)
+    ✔ R06 - #13: don 9 wei co coc tranh chap = 0, mo tranh chap mien phi (10ms)
+
+·---------------------------------------------------------------|---------------------------|-------------|-----------------------------·
+|                     Solc version: 0.8.28                      ·  Optimizer enabled: true  ·  Runs: 200  ·  Block limit: 60000000 gas  │
+································································|···························|·············|······························
+|  Methods                                                                                                                              │
+·····························|··································|·············|·············|·············|···············|··············
+|  Contract                  ·  Method                          ·  Min        ·  Max        ·  Avg        ·  # calls      ·  usd (avg)  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  acceptAssignment(uint256)       ·          -  ·          -  ·      55451  ·          108  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  assignShipper(uint256,address)  ·          -  ·          -  ·      77005  ·          115  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  cancelOrder(uint256)            ·      42534  ·      78951  ·      60594  ·           16  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  claimDisputeTimeout(uint256)    ·      61376  ·      95576  ·      91301  ·           20  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  claimTimeout(uint256)           ·      47171  ·      64271  ·      62371  ·            9  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  confirmDelivery(uint256)        ·      45210  ·      62310  ·      61089  ·           14  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  createOrder(address,string)     ·     221944  ·     261744  ·     249121  ·          135  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  markDelivered(uint256,string)   ·          -  ·          -  ·     103661  ·          104  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  pause()                         ·          -  ·          -  ·      28034  ·           12  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  raiseDispute(uint256,string)    ·      26980  ·     175605  ·     128102  ·           67  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  resolveDispute(uint256,bool)    ·      58407  ·      75569  ·      74907  ·           27  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  setPlatformFeeRate(uint256)     ·      25565  ·      47477  ·      30849  ·           10  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  submitEvidence(uint256,string)  ·      54499  ·      56837  ·      55665  ·            8  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  unpause()                       ·          -  ·          -  ·      27612  ·            3  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContract          ·  withdraw()                      ·          -  ·          -  ·      30994  ·           66  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  acceptAssignment(uint256)       ·          -  ·          -  ·      94843  ·           13  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  assignShipper(uint256,address)  ·          -  ·          -  ·     116442  ·           14  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  cancelOrder(uint256)            ·      84247  ·     118419  ·      95705  ·            6  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  claimDisputeTimeout(uint256)    ·          -  ·          -  ·     128656  ·            1  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  claimTimeout(uint256)           ·          -  ·          -  ·     101579  ·            3  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  confirmDelivery(uint256)        ·          -  ·          -  ·      99610  ·            3  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  createOrder(address,string)     ·     221083  ·     260883  ·     248222  ·           18  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  markDelivered(uint256,string)   ·          -  ·          -  ·     138546  ·           12  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  pause()                         ·          -  ·          -  ·      28034  ·            1  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  raiseDispute(uint256,string)    ·     158959  ·     159336  ·     159068  ·            7  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  resolveDispute(uint256,bool)    ·     108923  ·     110873  ·     110218  ·            3  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  setPlatformFeeRate(uint256)     ·      25565  ·      47477  ·      34477  ·            3  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  unpause()                       ·          -  ·          -  ·      27612  ·            1  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline  ·  withdraw()                      ·          -  ·          -  ·      30994  ·            5  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractV1        ·  acceptAssignment(uint256)       ·          -  ·          -  ·      57559  ·            5  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractV1        ·  assignShipper(uint256,address)  ·          -  ·          -  ·      76937  ·            6  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractV1        ·  claimTimeout(uint256)           ·          -  ·          -  ·      64205  ·            1  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractV1        ·  createOrder(address,string)     ·     221805  ·     261605  ·     246148  ·            7  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractV1        ·  markDelivered(uint256,string)   ·          -  ·          -  ·     105769  ·            4  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractV1        ·  pause()                         ·          -  ·          -  ·      27990  ·            2  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractV1        ·  raiseDispute(uint256,string)    ·     110527  ·     130523  ·     123858  ·            3  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  DeliveryContractV1        ·  resolveDispute(uint256,bool)    ·          -  ·          -  ·      73353  ·            2  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  ReentrancyAttacker        ·  attack(uint8,uint256)           ·      52167  ·     133346  ·      80822  ·            4  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  ReentrancyAttacker        ·  cancel(uint256)                 ·          -  ·          -  ·      79918  ·            4  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  ReentrancyAttacker        ·  createOrder(address)            ·     236932  ·     271132  ·     254032  ·            4  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  RejectingReceiver         ·  cancel(uint256)                 ·          -  ·          -  ·      79929  ·            1  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  RejectingReceiver         ·  createOrder(address)            ·          -  ·          -  ·     271023  ·            1  ·          -  │
+·····························|··································|·············|·············|·············|···············|··············
+|  Deployments                                                  ·                                         ·  % of limit   ·             │
+································································|·············|·············|·············|···············|··············
+|  DeliveryContract                                             ·          -  ·          -  ·    3110145  ·        5.2 %  ·          -  │
+································································|·············|·············|·············|···············|··············
+|  DeliveryContractBaseline                                     ·          -  ·          -  ·    7732989  ·       12.9 %  ·          -  │
+································································|·············|·············|·············|···············|··············
+|  DeliveryContractV1                                           ·          -  ·          -  ·    2824141  ·        4.7 %  ·          -  │
+································································|·············|·············|·············|···············|··············
+|  ReentrancyAttacker                                           ·          -  ·          -  ·     577097  ·          1 %  ·          -  │
+································································|·············|·············|·············|···············|··············
+|  RejectingReceiver                                            ·          -  ·          -  ·     236203  ·        0.4 %  ·          -  │
+·---------------------------------------------------------------|-------------|-------------|-------------|---------------|-------------·
+
+  96 passing (4s)
+
+# Exit: 0  Finished: 2026-11-25T19:26:43Z

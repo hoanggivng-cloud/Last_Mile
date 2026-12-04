@@ -72,6 +72,8 @@ SEPOLIA_RPC_URL=YOUR_RPC_URL
 SEPOLIA_PRIVATE_KEY=YOUR_TEST_WALLET_PRIVATE_KEY
 ```
 
+`ETHERSCAN_API_KEY` chỉ dùng cho bước verify mã nguồn trên Etherscan; compile, test, coverage, Foundry, Slither, gas benchmark và RQ3 chạy local không cần API key hay RPC bên ngoài.
+
 Biên dịch rồi triển khai với deployment ID riêng:
 
 ```sh

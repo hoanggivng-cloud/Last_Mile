@@ -150,3 +150,20 @@ Còn lại nhánh 4 (`nonReentrant` của `resolveDispute`): `onlyOwner` đứng
 Kịch bản E (v1.1) thêm ba đơn hủy bằng `cancelOrder`: E1 hủy từ `CREATED` bởi Buyer, E2 hủy từ `ASSIGNED` sau 25 giờ bởi người ngoài, E3 hủy từ `IN_TRANSIT` sau 8 ngày bởi người ngoài. Bộ tái tạo phân biệt `cancelOrder` với `resolveDispute(favorBuyer=true)` (cùng phát `PaymentRefunded`) bằng việc có hay không `DisputeRaised`, và suy ra trạng thái trước khi hủy từ `StatusUpdated` liền trước.
 
 Ma trận tái tạo trên v1.1 có **153 dòng** (8 đơn × 19 trường + 1 dòng toàn cục): 113 YES, 31 N/A, 8 PARTIAL, 1 NO. 96 dòng của kịch bản A–D và dòng toàn cục giữ nguyên so với v1, chỉ khác câu chữ dòng toàn cục (bỏ số "5 orders" cố định). Hai lần tái tạo độc lập cho kết quả trùng nhau; kiểm tra toàn vẹn bằng chứng vẫn là original = MATCH, altered = MISMATCH.
+
+## Bảng truy vết số liệu trong bài
+
+Mỗi số dưới đây đã được đối chiếu với file nguồn ngày 26/11/2026; Table VII còn được tính lại từ `sepolia-latency-30.csv`. Log chạy lại test có lệnh, phiên bản và thời gian nằm ở [`test-logs/`](test-logs/).
+
+| Số liệu trong bài | Giá trị | Nguồn |
+|---|---|---|
+| Table VI: 12 dòng (11 hàm + `cancelOrder` đo ở trạng thái `CREATED`) | Baseline, Optimized, chênh lệch, % như bảng Gas ở trên | `gas-v1.1/gas-final.json` (11 hàm), `gas-v1.1/cancelOrder-gas.txt` (`CREATED`: 118,207 / 76,805, 35.02%) |
+| Table VI: tổng happy path, không `withdraw` | Optimized 560,171; Baseline 710,324 | Cộng 5 hàm `createOrder` đến `confirmDelivery` trong `gas-v1.1/gas-final.json` |
+| Table VI: tổng happy path, gồm `withdraw` | Optimized 591,165; Baseline 741,318 | Như trên, cộng `withdraw` 30,994 |
+| Table VII: Sepolia latency `createOrder` | n = 30; mean 15.375 s; median 12.137 s; SD tổng thể 11.403 s; min 5.120 s; max 63.302 s; P95 32.630 s (nội suy tuyến tính) | `sepolia-v1.1/sepolia-latency-stats.json` (`latencySecondsStats`; SD tổng thể là trường `sd`, SD mẫu 11.598 là `sdSampleNminus1`) |
+| Số test | 78 functional = 50 (`DeliveryContract_test.js`) + 28 (`DeliveryContract_v11_test.js`); 12 equivalence; 6 defect-reproduction; tổng 96 | `tests-v1.1/hardhat-tests.json` (`passesByFile`: 50, 28, 12, 6); log `test-logs/hardhat-test.log` |
+| Coverage | Lines 135/135; Statements 94/94; Functions 28/28; Branches 153/154 (99.35%), tính từ 90 test chạy trên `DeliveryContract` (78 functional + 12 equivalence). 6 test tái hiện lỗi chỉ chạy trên `DeliveryContractV1` trong `contracts/legacy/`, bị `.solcover.js` loại khỏi coverage | `coverage-v1.1/coverage-summary.json`, `.solcover.js` |
+| Foundry | 3 fuzz, 7 invariant, mỗi invariant 256 runs × 25,600 lời gọi | `tests-v1.1/forge-tests.json`; log `test-logs/foundry-fuzz.log`, `test-logs/foundry-invariant.log` |
+| Mutation | 8/8 mutant bị bắt | `mutants-v1.1/summary.csv`; log `test-logs/mutation-testing.log` |
+| Slither | 15 finding: 4 Medium, 10 Low, 1 Informational; 0 High/Critical | `slither-v1.1/slither-main-report.json` |
+| RQ3 | 153 dòng (113 YES, 31 N/A, 8 PARTIAL, 1 NO); original MATCH, altered MISMATCH | `rq3-v1.1/rq3-reconstruction.csv`, `rq3-v1.1/rq3-evidence-integrity.json` |

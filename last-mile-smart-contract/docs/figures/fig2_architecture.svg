@@ -1,121 +1,112 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="504.57pt" height="405.20pt" viewBox="0 0 504.57 405.20" font-family="Times New Roman">
-<rect x="0" y="0" width="504.57" height="405.20" fill="white"/>
-<text x="5.00" y="11.00" font-size="9" font-weight="bold">System architecture</text>
-<text x="330.57" y="11.00" font-size="9" font-weight="bold">Development and evaluation</text>
-<rect x="5.00" y="20.00" width="101.19" height="66.40" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="10.00" y="31.40" font-size="8.0" font-weight="bold">Buyer</text>
-<text x="10.00" y="40.80" font-size="8.0">locks fee; confirms</text>
-<text x="10.00" y="50.20" font-size="8.0">opens disputes; cancels</text>
-<rect x="111.19" y="20.00" width="101.19" height="66.40" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="116.19" y="31.40" font-size="8.0" font-weight="bold">Seller</text>
-<text x="116.19" y="40.80" font-size="8.0">assigns Shipper</text>
-<text x="116.19" y="50.20" font-size="8.0">can cancel CREATED</text>
-<text x="116.19" y="59.60" font-size="8.0">no payout</text>
-<rect x="217.38" y="20.00" width="101.19" height="66.40" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="222.38" y="31.40" font-size="8.0" font-weight="bold">Shipper</text>
-<text x="222.38" y="40.80" font-size="8.0">accepts assignment</text>
-<text x="222.38" y="50.20" font-size="8.0">marks delivery</text>
-<text x="222.38" y="59.60" font-size="8.0">can open disputes</text>
-<text x="222.38" y="69.00" font-size="8.0">payout depends on</text>
-<text x="222.38" y="78.40" font-size="8.0">settlement outcome</text>
-<polyline points="55.59,86.40 55.59,92.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polyline points="161.78,86.40 161.78,92.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polyline points="267.97,86.40 267.97,92.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polyline points="55.59,92.40 267.97,92.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<rect x="5.00" y="101.40" width="313.57" height="19.40" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="10.00" y="112.80" font-size="8.0" font-weight="bold">Frontend: role-based UI / viem hooks</text>
-<polyline points="161.78,92.40 161.78,96.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polygon points="161.78,101.40 159.58,96.40 163.98,96.40" fill="black" stroke="black" stroke-width="0.6"/>
-<rect x="5.00" y="130.80" width="112.00" height="28.80" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="10.00" y="142.20" font-size="8.0" font-weight="bold">publicClient</text>
-<text x="10.00" y="151.60" font-size="8.0">HTTP reads + receipt polling</text>
-<rect x="130.00" y="130.80" width="72.00" height="28.80" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="135.00" y="142.20" font-size="8.0" font-weight="bold">walletClient</text>
-<text x="135.00" y="151.60" font-size="8.0">writeContract()</text>
-<rect x="215.00" y="130.80" width="103.57" height="28.80" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="220.00" y="142.20" font-size="8.0" font-weight="bold">MetaMask (EIP-1193)</text>
-<text x="220.00" y="151.60" font-size="8.0">window.ethereum</text>
-<polyline points="61.00,120.80 61.00,125.80" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polygon points="61.00,130.80 58.80,125.80 63.20,125.80" fill="black" stroke="black" stroke-width="0.6"/>
-<polyline points="166.00,120.80 166.00,125.80" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polygon points="166.00,130.80 163.80,125.80 168.20,125.80" fill="black" stroke="black" stroke-width="0.6"/>
-<polyline points="202.00,145.80 210.00,145.80" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polygon points="215.00,145.80 210.00,148.00 210.00,143.60" fill="black" stroke="black" stroke-width="0.6"/>
-<rect x="5.00" y="179.60" width="313.57" height="47.60" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="10.00" y="191.00" font-size="8.0" font-weight="bold">Selected network (HTTP JSON-RPC)</text>
-<text x="10.00" y="200.40" font-size="8.0">Hardhat Local (default): chainId 31337 · 127.0.0.1:8545</text>
-<text x="10.00" y="209.80" font-size="8.0">Sepolia (optional): chainId 11155111 · 0x3188d803…E9B7</text>
-<text x="10.00" y="219.20" font-size="8.0">Sepolia source verified on Etherscan (saved snapshot)</text>
-<polyline points="61.00,159.60 61.00,174.60" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter" stroke-dasharray="3,2"/>
-<polygon points="61.00,179.60 58.80,174.60 63.20,174.60" fill="black" stroke="black" stroke-width="0.6"/>
-<polyline points="266.78,159.60 266.78,174.60" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polygon points="266.78,179.60 264.58,174.60 268.98,174.60" fill="black" stroke="black" stroke-width="0.6"/>
-<text x="66.00" y="170.60" font-size="8">read / receipt</text>
-<text x="261.78" y="170.60" font-size="8" text-anchor="end">signed tx</text>
-<rect x="5.00" y="239.20" width="313.57" height="47.60" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="10.00" y="250.60" font-size="8.0" font-weight="bold">DeliveryContract.sol · Solidity 0.8.28</text>
-<text x="10.00" y="260.00" font-size="8.0">Delivery-fee escrow · pull-payment withdraw() · bond 10% of A</text>
-<text x="10.00" y="269.40" font-size="8.0">Owner resolution allowed from 24 h after dispute opening through the 72 h deadline</text>
-<text x="10.00" y="278.80" font-size="8.0">Pause blocks createOrder() and assignShipper() only</text>
-<polyline points="161.78,227.20 161.78,234.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polygon points="161.78,239.20 159.58,234.20 163.98,234.20" fill="black" stroke="black" stroke-width="0.6"/>
-<rect x="5.00" y="298.80" width="103.00" height="38.20" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="10.00" y="310.20" font-size="8.0" font-weight="bold">OpenZeppelin 5.6.1</text>
-<text x="10.00" y="319.60" font-size="8.0">Ownable · Pausable</text>
-<text x="10.00" y="329.00" font-size="8.0">ReentrancyGuard</text>
-<rect x="120.00" y="298.80" width="198.57" height="47.60" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="125.00" y="310.20" font-size="8.0" font-weight="bold">Owner</text>
-<text x="125.00" y="319.60" font-size="8.0">Single EOA in the evaluated deployment</text>
-<text x="125.00" y="329.00" font-size="8.0">pause(), unpause(), setPlatformFeeRate(),</text>
-<text x="125.00" y="338.40" font-size="8.0">resolveDispute(), transferOwnership()</text>
-<polyline points="56.50,286.80 56.50,291.80" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polygon points="56.50,298.80 53.10,291.80 59.90,291.80" fill="white" stroke="black" stroke-width="0.6"/>
-<polyline points="219.28,298.80 219.28,291.80" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polygon points="219.28,286.80 221.48,291.80 217.08,291.80" fill="black" stroke="black" stroke-width="0.6"/>
-<rect x="5.00" y="354.40" width="313.57" height="28.80" fill="white" stroke="black" stroke-width="0.6" stroke-dasharray="3,2"/>
-<text x="10.00" y="365.80" font-size="8.0" font-weight="bold">Off-chain evidence (outside prototype scope)</text>
-<text x="10.00" y="375.20" font-size="8.0">Only URI/hash strings on-chain; demo uses placeholder ipfs:// references.</text>
-<rect x="330.57" y="20.00" width="169.00" height="57.00" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="335.57" y="31.40" font-size="8.0" font-weight="bold">Hardhat</text>
-<text x="335.57" y="40.80" font-size="8.0">90 functional and equivalence tests</text>
-<text x="335.57" y="50.20" font-size="8.0">passed (78 + 12)</text>
-<text x="335.57" y="59.60" font-size="8.0">6 v1 defect-reproduction tests also passed</text>
-<text x="335.57" y="69.00" font-size="8.0">Full suite: 96/96 passed</text>
-<rect x="330.57" y="83.00" width="169.00" height="38.20" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="335.57" y="94.40" font-size="8.0" font-weight="bold">Coverage · DeliveryContract</text>
-<text x="335.57" y="103.80" font-size="8.0">94/94 statements · 135/135 lines</text>
-<text x="335.57" y="113.20" font-size="8.0">28/28 functions · 153/154 branches (99.35%)</text>
-<rect x="330.57" y="127.20" width="169.00" height="38.20" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="335.57" y="138.60" font-size="8.0" font-weight="bold">Foundry and mutation</text>
-<text x="335.57" y="148.00" font-size="8.0">7 invariants · 3 fuzz tests passed</text>
-<text x="335.57" y="157.40" font-size="8.0">8/8 mutants killed</text>
-<rect x="330.57" y="171.40" width="169.00" height="28.80" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="335.57" y="182.80" font-size="8.0" font-weight="bold">Slither · DeliveryContract</text>
-<text x="335.57" y="192.20" font-size="8.0">0 High · 4 Medium · 10 Low · 1 Informational</text>
-<rect x="330.57" y="206.20" width="169.00" height="47.60" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="335.57" y="217.60" font-size="8.0" font-weight="bold">Sepolia createOrder() latency</text>
-<text x="335.57" y="227.00" font-size="8.0">30/30 successful in one session</text>
-<text x="335.57" y="236.40" font-size="8.0">Client start to receipt (one confirmation)</text>
-<text x="335.57" y="245.80" font-size="8.0">Mean 15.38 s · Median 12.14 s</text>
-<rect x="330.57" y="259.80" width="169.00" height="57.00" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="335.57" y="271.20" font-size="8.0" font-weight="bold">Gas benchmark (local Hardhat)</text>
-<text x="335.57" y="280.60" font-size="8.0">12 functions across 14 measured cases</text>
-<text x="335.57" y="290.00" font-size="8.0">Baseline: DeliveryContractBaseline.sol</text>
-<text x="335.57" y="299.40" font-size="8.0">cancelOrder(): separate script;</text>
-<text x="335.57" y="308.80" font-size="8.0">CREATED, ASSIGNED, IN_TRANSIT</text>
-<rect x="330.57" y="322.80" width="169.00" height="57.00" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="335.57" y="334.20" font-size="8.0" font-weight="bold">RQ3 reconstruction</text>
-<text x="335.57" y="343.60" font-size="8.0">8 scenarios · 153 fact rows</text>
-<text x="335.57" y="353.00" font-size="8.0">Two reconstruction passes over the same local</text>
-<text x="335.57" y="362.40" font-size="8.0">chain data matched</text>
-<text x="335.57" y="371.80" font-size="8.0">Digest: original MATCH; altered MISMATCH</text>
-<polyline points="5.00,396.20 20.00,396.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter" stroke-dasharray="3,2"/>
-<polygon points="25.00,396.20 20.00,398.40 20.00,394.00" fill="black" stroke="black" stroke-width="0.6"/>
-<text x="30.00" y="398.70" font-size="8.0">HTTP reads / receipt polling</text>
-<polyline points="160.00,396.20 175.00,396.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polygon points="180.00,396.20 175.00,398.40 175.00,394.00" fill="black" stroke="black" stroke-width="0.6"/>
-<text x="185.00" y="398.70" font-size="8.0">Calls / write transactions</text>
-<polyline points="312.00,396.20 325.00,396.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
-<polygon points="332.00,396.20 325.00,399.60 325.00,392.80" fill="white" stroke="black" stroke-width="0.6"/>
-<text x="337.00" y="398.70" font-size="8.0">Inheritance (derived to base)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="504.57pt" height="479.00pt" viewBox="0 0 504.57 479.00" font-family="Times New Roman">
+<rect x="0" y="0" width="504.57" height="479.00" fill="white"/>
+<text x="5.00" y="12.00" font-size="11.0" font-weight="bold">System architecture</text>
+<text x="330.57" y="12.00" font-size="11.0" font-weight="bold">Tooling</text>
+<rect x="5.00" y="22.00" width="101.19" height="77.20" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="10.00" y="34.60" font-size="9.5" font-weight="bold">Buyer</text>
+<text x="10.00" y="45.80" font-size="9.5">locks fee; confirms</text>
+<text x="10.00" y="57.00" font-size="9.5">opens disputes; cancels</text>
+<rect x="111.19" y="22.00" width="101.19" height="77.20" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="116.19" y="34.60" font-size="9.5" font-weight="bold">Seller</text>
+<text x="116.19" y="45.80" font-size="9.5">assigns Shipper</text>
+<text x="116.19" y="57.00" font-size="9.5">can cancel CREATED</text>
+<text x="116.19" y="68.20" font-size="9.5">no payout</text>
+<rect x="217.38" y="22.00" width="101.19" height="77.20" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="222.38" y="34.60" font-size="9.5" font-weight="bold">Shipper</text>
+<text x="222.38" y="45.80" font-size="9.5">accepts assignment</text>
+<text x="222.38" y="57.00" font-size="9.5">marks delivery</text>
+<text x="222.38" y="68.20" font-size="9.5">can open disputes</text>
+<text x="222.38" y="79.40" font-size="9.5">payout depends on</text>
+<text x="222.38" y="90.60" font-size="9.5">settlement outcome</text>
+<polyline points="55.59,99.20 55.59,105.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polyline points="161.78,99.20 161.78,105.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polyline points="267.97,99.20 267.97,105.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polyline points="55.59,105.20 267.97,105.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<rect x="5.00" y="114.20" width="313.57" height="21.20" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="10.00" y="126.80" font-size="9.5" font-weight="bold">Frontend: role-based UI / viem hooks</text>
+<polyline points="161.78,105.20 161.78,109.20" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="161.78,114.20 159.58,109.20 163.98,109.20" fill="black" stroke="black" stroke-width="0.6"/>
+<rect x="5.00" y="145.40" width="112.00" height="43.60" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="10.00" y="158.00" font-size="9.5" font-weight="bold">publicClient</text>
+<text x="10.00" y="169.20" font-size="9.5">HTTP reads + receipt</text>
+<text x="10.00" y="180.40" font-size="9.5">polling</text>
+<rect x="130.00" y="145.40" width="72.00" height="32.40" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="135.00" y="158.00" font-size="9.5" font-weight="bold">walletClient</text>
+<text x="135.00" y="169.20" font-size="9.5">writeContract()</text>
+<rect x="215.00" y="145.40" width="103.57" height="32.40" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="220.00" y="158.00" font-size="9.5" font-weight="bold">MetaMask (EIP-1193)</text>
+<text x="220.00" y="169.20" font-size="9.5">window.ethereum</text>
+<polyline points="61.00,135.40 61.00,140.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="61.00,145.40 58.80,140.40 63.20,140.40" fill="black" stroke="black" stroke-width="0.6"/>
+<polyline points="166.00,135.40 166.00,140.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="166.00,145.40 163.80,140.40 168.20,140.40" fill="black" stroke="black" stroke-width="0.6"/>
+<polyline points="202.00,162.40 210.00,162.40" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="215.00,162.40 210.00,164.60 210.00,160.20" fill="black" stroke="black" stroke-width="0.6"/>
+<rect x="5.00" y="215.00" width="313.57" height="54.80" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="10.00" y="227.60" font-size="9.5" font-weight="bold">Selected network (HTTP JSON-RPC)</text>
+<text x="10.00" y="238.80" font-size="9.5">Hardhat Local (default): chainId 31337 · 127.0.0.1:8545</text>
+<text x="10.00" y="250.00" font-size="9.5">Sepolia (optional): chainId 11155111 · 0x3188d803…E9B7</text>
+<text x="10.00" y="261.20" font-size="9.5">Source verified on Etherscan</text>
+<polyline points="61.00,189.00 61.00,210.00" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter" stroke-dasharray="3,2"/>
+<polygon points="61.00,215.00 58.80,210.00 63.20,210.00" fill="black" stroke="black" stroke-width="0.6"/>
+<polyline points="266.78,177.80 266.78,210.00" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="266.78,215.00 264.58,210.00 268.98,210.00" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="66.00" y="206.00" font-size="9.5">read / receipt</text>
+<text x="261.78" y="206.00" font-size="9.5" text-anchor="end">signed tx</text>
+<rect x="5.00" y="281.80" width="313.57" height="66.00" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="10.00" y="294.40" font-size="9.5" font-weight="bold">DeliveryContract.sol</text>
+<text x="10.00" y="305.60" font-size="9.5">Delivery-fee escrow · pull-payment withdraw() · bond 10% of net escrow</text>
+<text x="10.00" y="316.80" font-size="9.5">Owner resolution allowed from 24 h after dispute opening through the 72 h</text>
+<text x="10.00" y="328.00" font-size="9.5">deadline</text>
+<text x="10.00" y="339.20" font-size="9.5">Pause blocks createOrder() and assignShipper() only</text>
+<polyline points="161.78,269.80 161.78,276.80" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="161.78,281.80 159.58,276.80 163.98,276.80" fill="black" stroke="black" stroke-width="0.6"/>
+<rect x="5.00" y="359.80" width="108.00" height="43.60" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="10.00" y="372.40" font-size="9.5" font-weight="bold">OpenZeppelin</text>
+<text x="10.00" y="383.60" font-size="9.5">Ownable · Pausable</text>
+<text x="10.00" y="394.80" font-size="9.5">ReentrancyGuard</text>
+<rect x="125.00" y="359.80" width="193.57" height="54.80" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="130.00" y="372.40" font-size="9.5" font-weight="bold">Owner</text>
+<text x="130.00" y="383.60" font-size="9.5">Single EOA in the evaluated deployment</text>
+<text x="130.00" y="394.80" font-size="9.5">pause(), unpause(), setPlatformFeeRate(),</text>
+<text x="130.00" y="406.00" font-size="9.5">resolveDispute(), transferOwnership()</text>
+<polyline points="59.00,347.80 59.00,352.80" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="59.00,359.80 55.60,352.80 62.40,352.80" fill="white" stroke="black" stroke-width="0.6"/>
+<polyline points="221.78,359.80 221.78,352.80" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="221.78,347.80 223.98,352.80 219.58,352.80" fill="black" stroke="black" stroke-width="0.6"/>
+<rect x="5.00" y="422.60" width="313.57" height="32.40" fill="white" stroke="black" stroke-width="0.6" stroke-dasharray="3,2"/>
+<text x="10.00" y="435.20" font-size="9.5" font-weight="bold">Off-chain evidence (outside prototype scope)</text>
+<text x="10.00" y="446.40" font-size="9.5">Only URI/hash strings on-chain; demo uses placeholder ipfs:// references.</text>
+<rect x="330.57" y="22.00" width="169.00" height="43.60" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="335.57" y="34.60" font-size="9.5" font-weight="bold">Hardhat</text>
+<text x="335.57" y="45.80" font-size="9.5">Functional, equivalence, and</text>
+<text x="335.57" y="57.00" font-size="9.5">defect-reproduction tests</text>
+<rect x="330.57" y="71.60" width="169.00" height="32.40" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="335.57" y="84.20" font-size="9.5" font-weight="bold">solidity-coverage</text>
+<text x="335.57" y="95.40" font-size="9.5">Coverage of DeliveryContract</text>
+<rect x="330.57" y="110.00" width="169.00" height="32.40" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="335.57" y="122.60" font-size="9.5" font-weight="bold">Foundry</text>
+<text x="335.57" y="133.80" font-size="9.5">Invariant, fuzz and mutation tests</text>
+<rect x="330.57" y="148.40" width="169.00" height="32.40" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="335.57" y="161.00" font-size="9.5" font-weight="bold">Slither</text>
+<text x="335.57" y="172.20" font-size="9.5">Static analysis of DeliveryContract</text>
+<rect x="330.57" y="186.80" width="169.00" height="43.60" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="335.57" y="199.40" font-size="9.5" font-weight="bold">Gas benchmark</text>
+<text x="335.57" y="210.60" font-size="9.5">Compared against</text>
+<text x="335.57" y="221.80" font-size="9.5">DeliveryContractBaseline</text>
+<rect x="330.57" y="236.40" width="169.00" height="32.40" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="335.57" y="249.00" font-size="9.5" font-weight="bold">Sepolia latency measurement</text>
+<text x="335.57" y="260.20" font-size="9.5">createOrder() on Sepolia</text>
+<rect x="330.57" y="274.80" width="169.00" height="32.40" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="335.57" y="287.40" font-size="9.5" font-weight="bold">RQ3 reconstruction</text>
+<text x="335.57" y="298.60" font-size="9.5">Order history rebuilt from on-chain data</text>
+<polyline points="5.00,469.00 20.00,469.00" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter" stroke-dasharray="3,2"/>
+<polygon points="25.00,469.00 20.00,471.20 20.00,466.80" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="30.00" y="472.00" font-size="9.5">HTTP reads / receipt polling</text>
+<polyline points="152.34,469.00 167.34,469.00" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="172.34,469.00 167.34,471.20 167.34,466.80" fill="black" stroke="black" stroke-width="0.6"/>
+<text x="177.34" y="472.00" font-size="9.5">Calls / write transactions</text>
+<polyline points="285.53,469.00 298.53,469.00" fill="none" stroke="black" stroke-width="0.6" stroke-linejoin="miter"/>
+<polygon points="305.53,469.00 298.53,472.40 298.53,465.60" fill="white" stroke="black" stroke-width="0.6"/>
+<text x="310.53" y="472.00" font-size="9.5">Inheritance (derived to base)</text>
 </svg>

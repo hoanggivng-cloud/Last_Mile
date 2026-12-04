@@ -1,9 +1,9 @@
-"""Figure 2: landscape architecture and evaluation, 17.8 cm at print size.
+"""Figure 2: landscape architecture and tooling, 17.8 cm at print size.
 
 Evidence is pinned to deliveryescrow-paper-evaluation (c72a8ec1...). This
 standalone generator writes ONLY fig2_architecture.svg/.pdf/.png; shared
 provenance, reports, other figures and evaluation data are never rewritten.
-Body text is 8 pt at the final two-column width. Dashed arrows denote HTTP
+Body text is 9.5 pt at the final two-column width; no evaluation numbers or version labels are drawn. Dashed arrows denote HTTP
 reads/receipt polling, solid arrows denote calls/writes, hollow heads inheritance.
 """
 from __future__ import annotations
@@ -23,7 +23,9 @@ REFERENCE_TAG = "deliveryescrow-paper-evaluation"
 REFERENCE_SHA = "c72a8ec1e7bc2ab66384bc0430a6053e66e2a64e"
 PRINT_WIDTH_CM = 17.8
 PAD = 5.0
-LH = 9.4
+BODY = 9.5       # body font size (pt)
+TITLE = 11.0     # panel headings
+LH = 11.2
 
 
 def _locked(root, name):
@@ -131,14 +133,14 @@ class Draw:
         rows, line = [], ""
         for word in text.split():
             trial = (line + " " + word).strip()
-            if K.width(trial, bold=bold) > width and line:
+            if K.width(trial, size=BODY, bold=bold) > width and line:
                 rows.append(line)
                 line = word
             else:
                 line = trial
         if line:
             rows.append(line)
-        if any(K.width(row, bold=bold) > width + .01 for row in rows):
+        if any(K.width(row, size=BODY, bold=bold) > width + .01 for row in rows):
             raise ValueError(f"Unbreakable label exceeds box: {text}")
         return [(row, bold) for row in rows]
 
@@ -153,7 +155,7 @@ class Draw:
         needed = len(rows) * LH + 2 * PAD
         h = max(height or 0, needed)
         self.c.rect(x, y, w, h, dash=dash, fill="white")
-        self.c.lines(x + PAD, y + PAD, rows, lh=LH)
+        self.c.lines(x + PAD, y + PAD, rows, size=BODY, lh=LH)
         b = (x, y, w, h)
         self.boxes.append(b)
         return b
@@ -161,14 +163,7 @@ class Draw:
 
 def build():
     f = facts()
-    t, cov, fz, mu, sl, rq, sp = (f[n] for n in ("t", "cov", "fz", "mu", "sl", "rq", "sp"))
-    assert (t["functional"], t["equivalence"], t["v1_reproduction"], t["total"]) == (78, 12, 6, 96)
-    assert (fz["invariants"], fz["fuzz"], mu["killed"], mu["total"]) == (7, 3, 8, 8)
-    assert rq["identical"] and rq["orders"] == 8 and rq["matrix_rows"] == 153
-    assert (sp["n"], sp["requested"]) == (30, 30)
-    functions = len(f["gas"]["rows"])
-    measured_cases = functions - 1 + len(f["gas"]["cancel_states"])
-    assert (functions, measured_cases) == (12, 14)
+    sp = f["sp"]
     assert (f["k"]["EVIDENCE_WINDOW"], f["k"]["DISPUTE_TIMEOUT"]) == (86400, 259200)
     assert [n for n in F.LIFECYCLE if F.is_pausable(n)] == ["createOrder", "assignShipper"]
     F.require_in("resolveDispute", r"block.timestamp >= deadline - DISPUTE_TIMEOUT \+ EVIDENCE_WINDOW",
@@ -183,8 +178,8 @@ def build():
     main_x, main_w = margin, side_x - gap - margin
     c = K.Canvas(width, 600, F.FONT)
     d = Draw(c)
-    c.text(main_x, 11, "System architecture", bold=True, size=9)
-    c.text(side_x, 11, "Development and evaluation", bold=True, size=9)
+    c.text(main_x, 12, "System architecture", bold=True, size=TITLE)
+    c.text(side_x, 12, "Tooling", bold=True, size=TITLE)
 
     # Roles. Owner capabilities are shown in their dedicated box below.
     role_defs = [
@@ -192,16 +187,17 @@ def build():
         ("Seller", ["assigns Shipper", "can cancel CREATED", "no payout"]),
         ("Shipper", ["accepts assignment", "marks delivery", "can open disputes", "payout depends on", "settlement outcome"]),
     ]
+    TOP = 22
     role_gap = 5.0
     role_w = (main_w - 2 * role_gap) / 3
     role_h = max(len(d.rows(title, lines, role_w - 2 * PAD)) * LH + 2 * PAD
                  for title, lines in role_defs)
-    roles = [d.box(main_x + i * (role_w + role_gap), 20, role_w, title, lines, height=role_h)
+    roles = [d.box(main_x + i * (role_w + role_gap), TOP, role_w, title, lines, height=role_h)
              for i, (title, lines) in enumerate(role_defs)]
-    bus_y = 20 + role_h + 6
+    bus_y = TOP + role_h + 6
     centers = [b[0] + b[2] / 2 for b in roles]
     for x in centers:
-        c.line(x, 20 + role_h, x, bus_y)
+        c.line(x, TOP + role_h, x, bus_y)
     c.line(centers[0], bus_y, centers[-1], bus_y)
 
     ui_y = bus_y + 9
@@ -221,24 +217,24 @@ def build():
     for b in (public, wallet):
         x = b[0] + b[2] / 2
         c.poly([(x, ui[1] + ui[3]), (x, flow_y)])
-    write_y = flow_y + 15
+    write_y = flow_y + 17
     c.poly([(wallet[0] + wallet[2], write_y), (meta[0], write_y)])
 
-    network_y = max(b[1] + b[3] for b in (public, wallet, meta)) + 20
+    network_y = max(b[1] + b[3] for b in (public, wallet, meta)) + 26
     network = d.box(main_x, network_y, main_w, "Selected network (HTTP JSON-RPC)",
         ["Hardhat Local (default): chainId 31337 \u00b7 127.0.0.1:8545",
          "Sepolia (optional): chainId 11155111 \u00b7 " + F.short_addr(sp["address"]),
-         "Sepolia source verified on Etherscan (saved snapshot)"])
+         "Source verified on Etherscan"])
     read_x = public[0] + public[2] / 2
     tx_x = meta[0] + meta[2] / 2
     c.poly([(read_x, public[1] + public[3]), (read_x, network_y)], dash=True)
     c.poly([(tx_x, meta[1] + meta[3]), (tx_x, network_y)])
-    c.text(read_x + 5, network_y - 9, "read / receipt", size=8)
-    c.text(tx_x - 5, network_y - 9, "signed tx", size=8, anchor="end")
+    c.text(read_x + 5, network_y - 9, "read / receipt", size=BODY)
+    c.text(tx_x - 5, network_y - 9, "signed tx", size=BODY, anchor="end")
 
     contract_y = network[1] + network[3] + 12
-    contract = d.box(main_x, contract_y, main_w, "DeliveryContract.sol \u00b7 Solidity " + f["hdr"]["pragma"],
-        ["Delivery-fee escrow \u00b7 pull-payment withdraw() \u00b7 bond 10% of A",
+    contract = d.box(main_x, contract_y, main_w, "DeliveryContract.sol",
+        ["Delivery-fee escrow \u00b7 pull-payment withdraw() \u00b7 bond 10% of net escrow",
          "Owner resolution allowed from 24 h after dispute opening through the 72 h deadline",
          "Pause blocks createOrder() and assignShipper() only"])
     c.poly([(main_x + main_w / 2, network[1] + network[3]),
@@ -246,8 +242,8 @@ def build():
 
     # Inheritance points from the derived contract toward OpenZeppelin bases.
     admin_y = contract[1] + contract[3] + 12
-    oz_w = 103.0
-    oz = d.box(main_x, admin_y, oz_w, "OpenZeppelin " + f["ver"]["oz"],
+    oz_w = 108.0
+    oz = d.box(main_x, admin_y, oz_w, "OpenZeppelin",
                 ["Ownable \u00b7 Pausable", "ReentrancyGuard"])
     owner_x = main_x + oz_w + 12
     owner = d.box(owner_x, admin_y, main_w - oz_w - 12, "Owner",
@@ -263,44 +259,31 @@ def build():
     off = d.box(main_x, off_y, main_w, "Off-chain evidence (outside prototype scope)",
         ["Only URI/hash strings on-chain; demo uses placeholder ipfs:// references."], dash=True)
 
-    pc = lambda name: f"{cov[name]['covered']}/{cov[name]['total']}"
     side_defs = [
-        ("Hardhat", [f"{t['functional'] + t['equivalence']} functional and equivalence tests",
-                     f"passed ({t['functional']} + {t['equivalence']})",
-                     f"{t['v1_reproduction']} v1 defect-reproduction tests also passed", f"Full suite: {t['total']}/{t['total']} passed"]),
-        ("Coverage \u00b7 DeliveryContract", [f"{pc('statements')} statements \u00b7 {pc('lines')} lines",
-                     f"{pc('functions')} functions \u00b7 {pc('branches')} branches ({cov['branches']['pct']:.2f}%)"]),
-        ("Foundry and mutation", [f"{fz['invariants']} invariants \u00b7 {fz['fuzz']} fuzz tests passed",
-                     f"{mu['killed']}/{mu['total']} mutants killed"]),
-        ("Slither \u00b7 DeliveryContract", [f"{sl['High']} High \u00b7 {sl['Medium']} Medium \u00b7 {sl['Low']} Low \u00b7 {sl['Informational']} Informational"]),
-        ("Sepolia createOrder() latency", ["30/30 successful in one session",
-                     "Client start to receipt (one confirmation)",
-                     f"Mean {sp['mean']:.2f} s \u00b7 Median {sp['median']:.2f} s"]),
-        ("Gas benchmark (local Hardhat)", [f"{functions} functions across {measured_cases} measured cases",
-                     "Baseline: DeliveryContractBaseline.sol",
-                     "cancelOrder(): separate script;",
-                     "CREATED, ASSIGNED, IN_TRANSIT"]),
-        ("RQ3 reconstruction", [f"{rq['orders']} scenarios \u00b7 {rq['matrix_rows']} fact rows",
-                     "Two reconstruction passes over the same local chain data matched",
-                     f"Digest: original {rq['integrity']['originalVsOnChain']}; altered {rq['integrity']['alteredVsOnChain']}"]),
+        ("Hardhat", ["Functional, equivalence, and defect-reproduction tests"]),
+        ("solidity-coverage", ["Coverage of DeliveryContract"]),
+        ("Foundry", ["Invariant, fuzz and mutation tests"]),
+        ("Slither", ["Static analysis of DeliveryContract"]),
+        ("Gas benchmark", ["Compared against DeliveryContractBaseline"]),
+        ("Sepolia latency measurement", ["createOrder() on Sepolia"]),
+        ("RQ3 reconstruction", ["Order history rebuilt from on-chain data"]),
     ]
-    y = 20
+    y = TOP
     for title, lines in side_defs:
         b = d.box(side_x, y, side_w, title, lines)
         y += b[3] + 6
     bottom = max(off[1] + off[3], y - 6)
 
     # Actual line samples, not colour, distinguish each pathway at print size.
-    ly = bottom + 13
-    c.poly([(main_x, ly), (main_x + 20, ly)], dash=True)
-    c.text(main_x + 25, ly + 2.5, "HTTP reads / receipt polling")
-    x = main_x + 155
-    c.poly([(x, ly), (x + 20, ly)])
-    c.text(x + 25, ly + 2.5, "Calls / write transactions")
-    x = main_x + 307
-    c.poly([(x, ly), (x + 20, ly)], head="hollow")
-    c.text(x + 25, ly + 2.5, "Inheritance (derived to base)")
-    c.h = ly + 9
+    ly = bottom + 14
+    x = main_x
+    for label, head, dash in (("HTTP reads / receipt polling", "filled", True),
+                              ("Calls / write transactions", "filled", False),
+                              ("Inheritance (derived to base)", "hollow", False)):
+        c.poly([(x, ly), (x + 20, ly)], head=head, dash=dash)
+        c.text(x + 25, ly + 3, label, size=BODY)
+        x += 25 + K.width(label, size=BODY) + 14
+    c.h = ly + 10
     if c.h >= c.w:
         raise ValueError(f"Figure must remain landscape: {c.w} x {c.h}")
     return c, f
@@ -317,7 +300,7 @@ def main():
     export(svg)
     print(FIG, {k: round(v, 2) for k, v in size.items()},
           {"reference": REFERENCE_SHA, "verified_inputs": checked,
-           "min_font_pt": 8, "writes": [FIG + ext for ext in (".svg", ".pdf", ".png")]})
+           "body_font_pt": BODY, "writes": [FIG + ext for ext in (".svg", ".pdf", ".png")]})
 
 
 def export(svg):
