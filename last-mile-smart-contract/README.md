@@ -2,6 +2,30 @@
 
 [Tổng quan dự án](../README.md) · [Frontend](frontend/README.md) · [Hồ sơ đánh giá](notebook/README.md)
 
+## Paper reproduction map (SCI-2027 manuscript)
+
+Evaluated contract: `contracts/DeliveryContract.sol` (v1.1), deployed on Sepolia at
+`0x3188d803430fE73ed04cF4127FC9452F7Ae8E9B7`.
+Pre-revision contract (v1): `contracts/legacy/` — used only by `test/V1Reproduction_test.js`.
+Release tag for the paper: `deliveryescrow-paper-evaluation-r3`.
+
+| Paper item | Evidence in this repository |
+|---|---|
+| Table 4 – Hardhat tests (50 + 28 + 12, plus 6 v1 reproductions) | `results/tests-v1.1/hardhat-tests.json`, `results/test-logs/hardhat-test.log` |
+| Table 4 – coverage | `results/coverage-v1.1/coverage-summary.json` |
+| Table 4 – Foundry invariants and fuzz (Forge 1.5.1) | `results/test-logs/foundry-invariant.log`, `results/test-logs/foundry-fuzz.log` |
+| Table 4 – injected faults | `results/mutants-v1.1/` |
+| Table 4 – Slither | `results/slither-v1.1/slither-main-report.json` |
+| Table 5 – gas | `results/gas-v1.1/gas-final.json`, `results/gas-v1.1/cancelOrder-gas.txt`, `scripts/measure-gas.js` |
+| Sect. 5.2 – Sepolia latency | `results/sepolia-v1.1/sepolia-latency-30.csv`, `sepolia-latency-stats.json` |
+| Excluded Sepolia runs | `results/sepolia-pilot-interrupted/`, `results/sepolia-aborted-attempt-20261111/` |
+| Sect. 6 – ownership transfer | `results/sepolia-v1.1/ownership-transfer.json` |
+| Sect. 5.3 – RQ3 reconstruction | `results/rq3-v1.1/`, `scripts/rq3-reconstruct.js` |
+
+Runtime bytecode size (compiled with the settings in `hardhat.config.js`):
+DeliveryContract 13,829 bytes; DeliveryContractBaseline 35,205 bytes (exceeds EIP-170,
+so the baseline runs only on the local Hardhat network with `allowUnlimitedContractSize`).
+
 Chạy các lệnh dưới đây tại thư mục `last-mile-smart-contract/`.
 
 ## Cài đặt và kiểm thử
@@ -91,8 +115,8 @@ Ví `0xd0f8B50505fb22092725a17706cA2B208e0b7F31`, có khóa riêng xuất hiện
 
 | Phiên bản | Mã nguồn | Ghi chú |
 |---|---|---|
-| v1 | Commit `c2a54101e2e3c16cf2396c8801ead7ff5e981a97`, tag cục bộ `deliveryescrow-final-evaluation-v1` (tag này chưa được đẩy lên GitHub) | Bản đã triển khai Sepolia và dùng cho mọi số liệu trong mục kết quả v1 bên dưới |
-| v1.1 | Thư mục `contracts/` hiện tại, commit `c72a8ec1e7bc2ab66384bc0430a6053e66e2a64e`, tag `deliveryescrow-paper-evaluation` | Sửa bốn lỗi của v1 (xem dưới) |
+| v1 | Bản sao mã nguồn trong [`contracts/legacy/`](contracts/legacy/), tag `deliveryescrow-final-evaluation-v1` | Bản đã triển khai Sepolia và dùng cho mọi số liệu trong mục kết quả v1 bên dưới |
+| v1.1 | Thư mục `contracts/` hiện tại, tag `deliveryescrow-paper-evaluation-r3` | Sửa bốn lỗi của v1 (xem dưới) |
 
 Bản sao mã nguồn v1 nằm ở [`contracts/legacy/`](contracts/legacy/) (chỉ đổi tên contract thành `DeliveryContractV1`, `DeliveryContractBaselineV1`), dùng bởi [`test/V1Reproduction_test.js`](test/V1Reproduction_test.js) để chứng minh bốn lỗi tồn tại trên v1. Thư mục này không được deploy và bị loại khỏi coverage và Slither.
 

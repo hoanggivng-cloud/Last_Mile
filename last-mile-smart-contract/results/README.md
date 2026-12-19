@@ -1,6 +1,6 @@
 # Kết quả đánh giá v1 và v1.1
 
-Số liệu trong thư mục này được chạy ngày 03/11/2026 trên máy local. Bản v1 là tag `deliveryescrow-final-evaluation-v1` (`c2a54101`); bản v1.1 là nhánh `v1.1`. Hồ sơ v1 gốc trong [`notebook/`](../notebook/README.md) không bị ghi đè.
+Số liệu trong thư mục này được chạy ngày 03/11/2026 trên máy local. Bản v1 là mã nguồn trong [`contracts/legacy/`](../contracts/legacy/) và tag `deliveryescrow-final-evaluation-v1`; bản v1.1 là tag `deliveryescrow-paper-evaluation-r3`. Hồ sơ v1 gốc trong [`notebook/`](../notebook/README.md) không bị ghi đè.
 
 | Thư mục | Nội dung |
 |---|---|
