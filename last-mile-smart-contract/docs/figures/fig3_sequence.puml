@@ -24,7 +24,7 @@ hide footbox
 participant Buyer
 participant Seller
 participant Shipper
-participant "Owner/Admin" as Owner
+participant "Owner" as Owner
 participant DeliveryContract as C
 
 Buyer -> C : createOrder() [value ≥ 10,000 wei]

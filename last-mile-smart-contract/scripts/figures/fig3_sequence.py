@@ -1,6 +1,6 @@
 """Figure 3 - interaction sequence (PlantUML, one diagram).
 
-Lifelines: Buyer, Seller, Shipper, Owner/Admin, DeliveryContract. State changes
+Lifelines: Buyer, Seller, Shipper, Owner, DeliveryContract. State changes
 are self-messages on DeliveryContract. PlantUML draws dashed lifelines straight
 through message and guard labels; after rendering, every lifeline is
 interrupted where it passes behind a label (a standard typographic knockout),
@@ -68,7 +68,7 @@ hide footbox
 participant Buyer
 participant Seller
 participant Shipper
-participant "Owner/Admin" as Owner
+participant "Owner" as Owner
 participant DeliveryContract as C
 
 Buyer -> C : createOrder() [value ≥ {min_wei} wei]
