@@ -24,6 +24,7 @@ import pdfplumber
 import figlib as F
 
 FIGS = ["fig1_fsm", "fig2_architecture", "fig3_sequence", "fig4_gas"]
+MAX_WIDTH_CM = {"fig1_fsm": 22.0}  # 11 pt native-size landscape export
 SHRINK_X, SHRINK_Y_FRAC = 0.4, 0.18
 MAX_HEIGHT_CM = {"fig3_sequence": 25.7}   # Figure 3: one full A4 text block (2 cm top/bottom margins)
 DEFAULT_MAX_HEIGHT_CM = 23.0             # others: leave room for the caption on the page
@@ -131,7 +132,8 @@ def check(fig: str) -> dict:
         "stroke_segments": len(segs), "min_font_pt": round(min_size, 2) if min_size else None,
         "a_text_overlaps": overl, "b_text_crossed_by_line": crossed, "c_text_outside_page": outside,
         "d_font_below_8pt": bool(min_size is not None and min_size < F.MIN_FONT_PT - 0.05),
-        "width_ok": width_cm <= F.PRINT_WIDTH_CM + 0.01,
+        "max_width_cm": MAX_WIDTH_CM.get(fig, F.PRINT_WIDTH_CM),
+        "width_ok": width_cm <= MAX_WIDTH_CM.get(fig, F.PRINT_WIDTH_CM) + 0.01,
         "height_ok": height_cm <= MAX_HEIGHT_CM.get(fig, DEFAULT_MAX_HEIGHT_CM),
     }
     res["pass"] = (not overl and not crossed and not outside and not res["d_font_below_8pt"]
@@ -153,7 +155,7 @@ def main(argv):
             f"  (b) text crossed by a line/arrow: {len(r['b_text_crossed_by_line'])} {r['b_text_crossed_by_line'][:15]}",
             f"  (c) text outside page: {len(r['c_text_outside_page'])} {r['c_text_outside_page'][:10]}",
             f"  (d) glyphs below 8 pt: {'yes' if r['d_font_below_8pt'] else 'no'}; "
-            f"width <= 16 cm: {r['width_ok']}; height limit ok: {r['height_ok']}",
+            f"width <= {r['max_width_cm']:g} cm: {r['width_ok']}; height limit ok: {r['height_ok']}",
         ]
     report = "\n".join(lines)
     print(report)

@@ -336,8 +336,8 @@ def normalize_svg_size(svg_path: Path, max_width_cm: float = PRINT_WIDTH_CM) -> 
             "print_width_cm": nw / PT_PER_CM, "print_height_cm": nh / PT_PER_CM, "scale": scale}
 
 
-def export(svg_path: Path) -> dict:
-    """SVG -> PDF (cairosvg) -> PNG (300 dpi at 16 cm print width)."""
+def export(svg_path: Path, print_width_cm: float = PRINT_WIDTH_CM) -> dict:
+    """SVG -> PDF (cairosvg) -> PNG (300 dpi at the requested print width)."""
     _enable_cairo()
     import cairosvg  # noqa: E402
     import pypdfium2 as pdfium  # comes with pdfplumber
@@ -348,7 +348,7 @@ def export(svg_path: Path) -> dict:
     doc = pdfium.PdfDocument(str(pdf_path))
     page = doc[0]
     w_pt = page.get_width()
-    target_px = round(PRINT_WIDTH_CM / 2.54 * 300)
+    target_px = round(print_width_cm / 2.54 * 300)
     img = page.render(scale=target_px / w_pt).to_pil()
     img.save(png_path, dpi=(300, 300))
     doc.close()
