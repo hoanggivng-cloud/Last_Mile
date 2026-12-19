@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="453.54pt" height="290.80pt" viewBox="0 0 453.54 290.80" font-family="Times New Roman">
-<rect x="0" y="0" width="453.54" height="290.80" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="623.62pt" height="399.85pt" viewBox="0 0 623.62 399.85" font-family="Times New Roman">
+<rect x="0" y="0" width="623.62" height="399.85" fill="white"/>
+<g transform="scale(1.375)">
 <rect x="30.00" y="70.40" width="50.52" height="18.00" fill="none" stroke="black" stroke-width="0.6"/>
 <text x="55.26" y="82.20" font-size="8.0" font-weight="bold" text-anchor="middle">CREATED</text>
 <rect x="106.53" y="70.40" width="52.90" height="18.00" fill="none" stroke="black" stroke-width="0.6"/>
@@ -107,4 +108,5 @@
 <text x="234.89" y="265.00" font-size="8.0">fee: platform fee, credited to owner, never refunded</text>
 <text x="234.89" y="274.40" font-size="8.0">† rejected while paused</text>
 <text x="234.89" y="283.80" font-size="8.0">double border: terminal state</text>
+</g>
 </svg>

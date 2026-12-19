@@ -12,6 +12,8 @@ import figlib as F
 import svgkit as K
 
 FIG = "fig1_fsm"
+FONT_SIZE_PT = 11.0
+PRINT_WIDTH_CM = F.PRINT_WIDTH_CM * FONT_SIZE_PT / K.FS
 
 
 def assert_code():
@@ -217,6 +219,12 @@ def build():
         lx0 = b[2] + 18
 
     lab.check(W, Hh)
+    # Preserve the existing layout and clearances while increasing print type.
+    # Do not normalize back to 16 cm: that would reduce the type to 8 pt again.
+    scale = FONT_SIZE_PT / K.FS
+    c.items = [f'<g transform="scale({scale})">', *c.items, '</g>']
+    c.w *= scale
+    c.h *= scale
     prov = [
         {"label": f"{acc} / {conf} / {disp} / {dlv}, evidence window {evw}, {min_wei} wei, D = {bond} x A",
          "source": "contracts/DeliveryContract.sol",
@@ -236,8 +244,8 @@ def main():
     c, prov = build()
     svg = F.OUT_DIR / f"{FIG}.svg"
     c.save(svg)
-    size = F.normalize_svg_size(svg)
-    F.export(svg)
+    size = F.normalize_svg_size(svg, max_width_cm=PRINT_WIDTH_CM)
+    F.export(svg, print_width_cm=PRINT_WIDTH_CM)
     F.write_provenance(FIG, prov)
     print(FIG, {k: round(v, 2) for k, v in size.items()})
 

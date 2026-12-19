@@ -1,0 +1,22 @@
+{
+  "figure": "fig1_fsm",
+  "page_cm": [
+    22.0,
+    14.11
+  ],
+  "words": 231,
+  "stroke_segments": 170,
+  "min_font_pt": 11.0,
+  "a_text_overlaps": [],
+  "b_text_crossed_by_line": [],
+  "c_text_outside_page": [],
+  "d_font_below_8pt": false,
+  "max_width_cm": 22.0,
+  "width_ok": true,
+  "height_ok": true,
+  "pass": true,
+  "text_labels_unchanged": true,
+  "font_sizes_pt": [
+    11.0
+  ]
+}

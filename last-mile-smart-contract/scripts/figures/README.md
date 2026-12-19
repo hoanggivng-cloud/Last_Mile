@@ -1,5 +1,13 @@
 # Paper figures (v1.1)
 
+Figure 1 now keeps its original landscape layout at a native print size of
+22.0 x 14.11 cm, with all text at 11 pt. Its generator scales the complete
+layout uniformly and exports SVG/PDF plus a 300 dpi PNG. Reducing its width
+back to 16 cm also reduces the type back to 8 pt. Figure 1's width check uses
+22 cm; the shared 8 pt drawing defaults for the other generators are unchanged.
+The figure-specific verification is saved in
+`docs/figures/fig1_fsm-validation.json`.
+
 Generators for Figures 1–4. Every label and number is read from `contracts/DeliveryContract.sol` or `results/**`; each guard drawn in Figures 1 and 3 is asserted against the function body, so a script fails if the code changes.
 
 | Figure | Script | Engine | Output (`docs/figures/`) |
