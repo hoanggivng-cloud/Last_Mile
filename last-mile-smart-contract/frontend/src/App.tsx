@@ -1,65 +1,122 @@
-import './App.css'
-import ConnectScreen from './screens/ConnectScreen'
-import BuyerScreen from './screens/BuyerScreen'
-import SellerScreen from './screens/SellerScreen'
-import ShipperScreen from './screens/ShipperScreen'
-import AdminScreen from './screens/AdminScreen'
+import { useState } from 'react'
+import { AppHeader, Chip } from './components/AppHeader'
+import { Button, NoticeToast } from './components/ui'
 import { useDeliveryContract } from './hooks/useDeliveryContract'
 import { useRole } from './hooks/useRole'
+import { formatEth, formatPercentBps, shortAddress } from './lib/format'
+import { BuyerWorkspace } from './screens/BuyerWorkspace'
+import { ConnectGate, NetworkBanners } from './screens/ConnectGate'
+import { OwnerDisputeWorkstation } from './screens/OwnerDisputeWorkstation'
+import { SellerDispatchDesk } from './screens/SellerDispatchDesk'
+import { ShipperMobile } from './screens/ShipperMobile'
+import { L, term, useLang } from './lib/i18n'
 
 function App() {
+  // Doc ngon ngu o goc de doi VI/EN la re-render toan bo cay.
+  useLang()
   const contract = useDeliveryContract()
-  const role = useRole(
-    contract.walletAddress,
-    contract.ownerAddress,
-    contract.buyerOrders,
-    contract.sellerOrders,
-    contract.shipperOrders,
+  const roles = useRole(contract.walletAddress, contract.ownerAddress, contract.buyerOrders, contract.sellerOrders, contract.shipperOrders)
+  const [createOpen, setCreateOpen] = useState(false)
+  const connected = Boolean(contract.walletAddress)
+  const busy = contract.busyAction !== null
+  const role = roles.activeRole
+
+  const walletChip = (
+    <Chip dot={contract.wrongNetwork ? 'warn' : 'ok'}>
+      <span className="font-mono text-mono-sm text-on-ink" title={contract.walletAddress}>
+        {shortAddress(contract.walletAddress)}
+      </span>
+    </Chip>
   )
 
+  const withdrawChip = (label: string) => (
+    <Chip>
+      <span className="font-body text-label-md text-soft-steel">{label}</span>
+      <span className="font-mono text-mono-sm text-on-ink tabular-nums">{formatEth(contract.withdrawable)}</span>
+      {contract.withdrawable > 0n ? (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => contract.withdraw()}
+          className="ml-1 px-1.5 rounded-sm bg-primary text-on-primary font-body text-label-md hover:bg-muted-steel"
+        >
+          {L('Rút', 'Withdraw')}
+        </button>
+      ) : null}
+    </Chip>
+  )
+
+  let right = null
+  if (connected) {
+    if (role === 'buyer') {
+      right = (
+        <>
+          {withdrawChip(`${term.withdrawable}:`)}
+          {walletChip}
+          <Button className="!py-1 !px-sm" onClick={() => setCreateOpen(true)} disabled={contract.paused}>
+            + {L('Tạo đơn hàng', 'Create order')}
+          </Button>
+        </>
+      )
+    } else if (role === 'seller') {
+      right = (
+        <>
+          <span className="font-body text-body-sm text-soft-steel hidden md:inline">
+            {L('Bàn điều phối — Người bán không nhận phí dịch vụ giao hàng', 'Dispatch desk — the Seller does not receive the delivery fee')}
+          </span>
+          {walletChip}
+        </>
+      )
+    } else if (role === 'shipper') {
+      right = (
+        <>
+          {withdrawChip(`${term.withdrawable}:`)}
+          {walletChip}
+        </>
+      )
+    } else {
+      right = (
+        <>
+          <Chip>
+            <span className="font-body text-label-md text-soft-steel">{term.platformFee}:</span>
+            <span className="font-mono text-mono-sm text-on-ink tabular-nums">{formatPercentBps(contract.platformFeeRate)}</span>
+          </Chip>
+          <Chip dot={contract.paused ? 'bad' : 'ok'}>
+            <span className="font-mono text-mono-sm text-on-ink">
+              {contract.paused ? L('Hệ thống tạm dừng', 'System paused') : L('Hệ thống hoạt động', 'System active')}
+            </span>
+          </Chip>
+          {withdrawChip(L('Phí tích lũy:', 'Accrued fees:'))}
+          {walletChip}
+        </>
+      )
+    }
+  }
+
+  if (!connected) {
+    return (
+      <>
+        <ConnectGate contract={contract} />
+        <NoticeToast notice={contract.notice} onClose={contract.dismissNotice} />
+      </>
+    )
+  }
+
   return (
-    <main className="page-shell">
-      <ConnectScreen contract={contract} role={role} />
-
-      <section className="content-section access-section">
-        <div className="section-heading">
-          <span className="section-tag">Role Access</span>
-          <h2>Phan quyen giao dien theo role</h2>
-        </div>
-
-        <div className="access-grid">
-          <article className="access-card">
-            <strong>Buyer</strong>
-            <span>{role.canAccessBuyer ? 'Co quyen truy cap' : 'Chua ket noi vi'}</span>
-          </article>
-          <article className="access-card">
-            <strong>Seller</strong>
-            <span>
-              {role.canAccessSeller
-                ? `Co ${role.sellerOrderCount} don can xu ly`
-                : 'Khong co don nao gan voi seller nay'}
-            </span>
-          </article>
-          <article className="access-card">
-            <strong>Shipper</strong>
-            <span>
-              {role.canAccessShipper
-                ? `Co ${role.shipperOrderCount} don duoc phan cong`
-                : 'Khong co don duoc phan cong cho vi nay'}
-            </span>
-          </article>
-          <article className="access-card">
-            <strong>Admin</strong>
-            <span>{role.canAccessAdmin ? 'Vi nay la owner cua contract' : 'Khong phai owner'}</span>
-          </article>
-        </div>
-      </section>
-
-      {role.canAccessBuyer ? <BuyerScreen contract={contract} /> : null}
-      {role.canAccessSeller ? <SellerScreen contract={contract} /> : null}
-      {role.canAccessShipper ? <ShipperScreen contract={contract} /> : null}
-      {role.canAccessAdmin ? <AdminScreen contract={contract} /> : null}
-    </main>
+    <div className="min-h-screen flex flex-col bg-background text-on-background">
+      <AppHeader roles={roles} right={right} />
+      <NetworkBanners contract={contract} />
+      {role === 'buyer' ? (
+        <BuyerWorkspace contract={contract} createOpen={createOpen} setCreateOpen={setCreateOpen} />
+      ) : role === 'seller' ? (
+        <SellerDispatchDesk contract={contract} />
+      ) : role === 'shipper' ? (
+        <ShipperMobile contract={contract} />
+      ) : (
+        <OwnerDisputeWorkstation contract={contract} />
+      )}
+      <NoticeToast notice={contract.notice} onClose={contract.dismissNotice} />
+    </div>
   )
 }
 
