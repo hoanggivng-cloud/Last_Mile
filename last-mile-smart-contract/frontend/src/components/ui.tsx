@@ -175,7 +175,7 @@ export function NoticeToast({ notice, onClose }: { notice: TxNotice | null; onCl
     error: 'bg-error-container text-on-error-container',
   }[notice.kind]
   return (
-    <div role="status" aria-live="polite" className={cx('fixed z-50 right-md bottom-20 sm:bottom-md max-w-[26rem] rounded-sm border border-border shadow-lg px-md py-sm flex items-start gap-sm font-body text-body-md', tone)}>
+    <div role="status" aria-live="polite" className={cx('fixed z-50 inset-x-md top-md sm:left-auto sm:right-md sm:top-16 sm:max-w-[26rem] rounded-sm border border-border shadow-lg px-md py-sm flex items-start gap-sm font-body text-body-md', tone)}>
       <span className="flex-1 break-words">{notice.message}</span>
       <button type="button" onClick={onClose} aria-label={L('Ẩn thông báo', 'Dismiss notification')} className="opacity-70 hover:opacity-100 leading-none text-[18px]">
         ×
