@@ -15,10 +15,10 @@ type Message = { kind: 'wallet' | 'network' | 'contract'; title: string; body: s
 /** Man hinh ket noi: trai la khoi thuong hieu + vong doi ky quy, phai la bieu mau ket noi. */
 export function ConnectGate({ contract }: { contract: DeliveryHook }) {
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[55fr_45fr] bg-surface">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[55fr_45fr] max-lg:grid-rows-[auto_1fr] bg-surface">
       <BrandPanel />
       <section className="flex flex-col min-h-0 bg-surface">
-        <div className="flex justify-end px-lg pt-lg lg:px-xl">
+        <div className="flex justify-end px-lg pt-lg lg:px-xl max-lg:absolute max-lg:right-0 max-lg:top-0 max-lg:pt-5">
           <LangSwitch />
         </div>
         <div className="flex-1 flex px-lg py-lg lg:px-xl">
@@ -48,12 +48,12 @@ function BrandPanel() {
       </div>
 
       <div className="flex flex-col gap-5">
-        <h2 className="m-0 text-[30px] leading-[38px] lg:text-[46px] lg:leading-[56px] font-semibold tracking-[-0.02em]">
+        <h2 className="m-0 text-[26px] leading-[34px] lg:text-[40px] lg:leading-[50px] 2xl:text-[46px] 2xl:leading-[56px] font-semibold tracking-[-0.02em]">
           {L('Giao hàng minh bạch.', 'Transparent delivery.')}
           <br />
           <span className="text-soft-steel">{L('Thanh toán có bảo đảm.', 'Guaranteed payment.')}</span>
         </h2>
-        <p className="m-0 max-w-[540px] text-[16px] leading-[26px] text-[#B8C7D8]">
+        <p className="m-0 max-w-[540px] text-[15px] leading-6 lg:text-[16px] lg:leading-[26px] text-[#B8C7D8] max-md:hidden">
           {L(
             'DeliveryEscrow giữ phí dịch vụ giao hàng chặng cuối trong hợp đồng thông minh. Tiền chỉ được giải ngân khi Người mua xác nhận, khi hết thời hạn chờ, hoặc theo phán quyết tranh chấp.',
             'DeliveryEscrow holds last-mile delivery service fees in a smart contract. Funds are released only when the Buyer confirms, when a waiting period expires, or by a dispute ruling.',
@@ -61,7 +61,7 @@ function BrandPanel() {
         </p>
       </div>
 
-      <figure className="m-0 hidden md:block">
+      <figure className="m-0 hidden lg:block">
         <LifecycleFigure />
       </figure>
 
@@ -224,7 +224,7 @@ function ConnectPanel({ contract }: { contract: DeliveryHook }) {
     [term.buyer, L('Mọi ví đã kết nối', 'Any connected wallet')],
     [term.seller, L('Ví được ghi là Người bán trong đơn', 'Wallet recorded as seller on an order')],
     [term.shipper, L('Ví được phân công giao đơn', 'Wallet assigned to deliver an order')],
-    [term.owner, L('Ví là owner của hợp đồng', 'The contract owner wallet')],
+    [term.owner, L('Ví quản trị của hợp đồng', 'The contract admin wallet')],
   ]
   const steps = [
     L('Mở MetaMask và chọn tài khoản muốn dùng.', 'Open MetaMask and choose the account to use.'),
@@ -235,7 +235,6 @@ function ConnectPanel({ contract }: { contract: DeliveryHook }) {
   return (
     <div className="flex flex-col gap-lg font-body text-on-surface">
       <div className="flex flex-col gap-sm">
-        <span className="font-mono text-mono-sm tracking-[0.08em] text-muted-steel">{L('TRUY CẬP BẰNG VÍ', 'WALLET ACCESS')}</span>
         <h1 className="m-0 text-[30px] leading-[38px] font-semibold tracking-[-0.015em]">{L('Kết nối tài khoản', 'Connect your account')}</h1>
         <p className="m-0 text-[15px] leading-6 text-on-surface-muted">
           {L(
@@ -256,7 +255,7 @@ function ConnectPanel({ contract }: { contract: DeliveryHook }) {
         </div>
         <div className="flex-1 min-w-0 flex flex-col gap-0.5">
           <span className="text-[15px] leading-[22px] font-semibold">MetaMask</span>
-          <span className="text-[13px] leading-[18px] text-on-surface-muted">{L('Ví trình duyệt · chuẩn EIP-1193', 'Browser wallet · EIP-1193')}</span>
+          <span className="text-[13px] leading-[18px] text-on-surface-muted">{L('Ví trên trình duyệt', 'Browser wallet')}</span>
         </div>
         <span className="text-[12px] leading-4">
           <StatusDot tone={noWallet ? 'warn' : 'ok'}>{noWallet ? L('Chưa cài đặt', 'Not installed') : L('Đã phát hiện', 'Detected')}</StatusDot>
