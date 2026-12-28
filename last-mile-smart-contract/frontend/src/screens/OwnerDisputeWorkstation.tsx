@@ -154,7 +154,7 @@ function CaseReview({ contract, order }: { contract: DeliveryHook; order: OrderD
             ).map(([t, v]) => (
               <div key={t} className="p-sm rounded-sm bg-background border border-border">
                 <span className="font-body text-label-md text-on-surface-muted block">{t}</span>
-                <Mono className="text-mono-md">{formatEth(v)}</Mono>
+                <Mono className="text-mono-md break-words">{formatEth(v)}</Mono>
               </div>
             ))}
           </div>
@@ -169,8 +169,6 @@ function CaseReview({ contract, order }: { contract: DeliveryHook; order: OrderD
           ) : null}
         </div>
       </section>
-
-      <LifecycleRail order={order} />
 
       {isOpen ? (
         <section className="bg-surface border border-border-strong rounded-md p-md flex flex-col gap-md">
@@ -209,19 +207,21 @@ function CaseReview({ contract, order }: { contract: DeliveryHook; order: OrderD
               <Button
                 key={a.kind}
                 variant="secondary"
-                disabled={Boolean(a.disabledReason) || busy}
+                disabled={Boolean(a.disabledReason) || contract.writeBlocked}
                 title={a.disabledReason}
                 onClick={() => open(order, a)}
               >
                 {a.label}
               </Button>
             ))}
-            <Button disabled={!resolveState.ok || busy} onClick={() => setConfirmOpen(true)}>
+            <Button disabled={!resolveState.ok || contract.writeBlocked} onClick={() => setConfirmOpen(true)}>
               {L('Ghi nhận phán quyết', 'Record verdict')}
             </Button>
           </div>
         </section>
       ) : null}
+
+      <LifecycleRail order={order} />
 
       <TimelineTable order={order} />
 
@@ -235,7 +235,7 @@ function CaseReview({ contract, order }: { contract: DeliveryHook; order: OrderD
             <Button variant="secondary" onClick={() => setConfirmOpen(false)}>
               {L('Quay lại', 'Back')}
             </Button>
-            <Button disabled={busy} onClick={resolve}>
+            <Button disabled={contract.writeBlocked} onClick={resolve}>
               {busy ? term.sending : L('Ký và gửi giao dịch', 'Sign and send transaction')}
             </Button>
           </>

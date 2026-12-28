@@ -65,8 +65,10 @@ Tại thư mục `last-mile-smart-contract`:
 ```bash
 npx hardhat node
 # terminal khác:
-npx hardhat ignition deploy ignition/modules/DeliveryContract.js --network localNode
+npx hardhat ignition deploy ignition/modules/DeliveryContract.js --network localNode --deployment-id local-dev
 ```
+
+`--deployment-id local-dev` ghi bản ghi deploy vào `ignition/deployments/local-dev/` thay vì ghi đè hồ sơ `chain-31337` đang được git theo dõi; không commit thư mục này.
 
 Trên node mới, địa chỉ deploy đầu tiên là `0x5FbDB2315678afecb367f032d93F642f64180aa3`, trùng với `LOCAL_CONTRACT_ADDRESS` trong frontend.
 
@@ -95,6 +97,11 @@ src/hooks/useDeliveryContract.ts   -> localChain (31337), sepoliaChain (11155111
 ```
 
 Nếu deploy ra địa chỉ khác, sửa hằng số địa chỉ tương ứng trong file trên.
+
+## Trạng thái dữ liệu và số tiền
+
+- `dataStatus` trong `useDeliveryContract.ts`: `loading` (đang đọc lần đầu), `ready`, `stale` (từng đọc được, hiện mất kết nối), `unavailable` (chưa lần nào đọc được). Khi `loading`/`unavailable`, giao diện hiện `DataStatePanel` thay cho không gian làm việc và dấu "—" thay cho số tiền; không hiện số 0 hay danh sách rỗng. Khi `stale`, dữ liệu cũ vẫn hiện kèm giờ đọc và mọi thao tác ghi bị khóa.
+- `formatEth` định dạng trực tiếp từ `bigint` wei, không làm tròn: `0 ETH`, `0.01000 ETH`, `0.000001 ETH`; khoản dưới 1 gwei hiện theo wei.
 
 ## Hạn chế đã biết
 

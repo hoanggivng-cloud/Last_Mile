@@ -61,7 +61,7 @@ export function useOrderActionDialog(contract: DeliveryHook) {
           <Button variant="secondary" onClick={close}>
             {L('Quay lại', 'Back')}
           </Button>
-          <Button variant={pending?.action.variant === 'destructive' ? 'destructive' : 'primary'} disabled={busy} onClick={submit}>
+          <Button variant={pending?.action.variant === 'destructive' ? 'destructive' : 'primary'} disabled={contract.writeBlocked} onClick={submit}>
             {busy ? term.sending : L('Ký và gửi giao dịch', 'Sign and send transaction')}
           </Button>
         </>

@@ -184,7 +184,6 @@ function DispatchPanel({ contract, order, onAssigned }: { contract: DeliveryHook
   const [submitted, setSubmitted] = useState(false)
   const { open, dialog } = useOrderActionDialog(contract)
   const isCreated = order.status === OrderStatus.CREATED
-  const busy = contract.busyAction !== null
   const actions = orderActions(order, 'seller', { wallet: contract.walletAddress, now: contract.nowSec })
 
   const shipperError = !isAddress(shipper.trim())
@@ -265,7 +264,7 @@ function DispatchPanel({ contract, order, onAssigned }: { contract: DeliveryHook
 
       <div className="pt-md border-t border-border flex flex-col gap-sm">
         {isCreated ? (
-          <Button size="lg" className="w-full" onClick={assign} disabled={busy || contract.paused}>
+          <Button size="lg" className="w-full" onClick={assign} disabled={contract.writeBlocked || contract.paused}>
             {contract.busyAction === `assign-${order.orderId}` ? term.sending : L('Xác nhận phân công', 'Confirm assignment')}
           </Button>
         ) : null}
@@ -274,7 +273,7 @@ function DispatchPanel({ contract, order, onAssigned }: { contract: DeliveryHook
             key={a.kind}
             variant={a.variant === 'primary' ? 'primary' : a.variant}
             className="w-full"
-            disabled={Boolean(a.disabledReason) || busy}
+            disabled={Boolean(a.disabledReason) || contract.writeBlocked}
             title={a.disabledReason}
             onClick={() => open(order, a)}
           >

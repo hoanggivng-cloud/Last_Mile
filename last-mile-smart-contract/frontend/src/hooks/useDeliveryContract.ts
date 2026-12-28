@@ -291,7 +291,7 @@ export type TxNotice = {
   message: string
 }
 
-const publicClient = createPublicClient({
+export const publicClient = createPublicClient({
   chain: activeChain,
   transport: http(activeChain.rpcUrls.default.http[0]),
 })
@@ -332,6 +332,13 @@ export function sameAddress(a: string, b: string) {
   return Boolean(a && b) && a.toLowerCase() === b.toLowerCase()
 }
 
+/**
+ * Tinh trang du lieu doc tu hop dong:
+ * - loading: chua doc xong lan dau; - unavailable: chua lan nao doc duoc;
+ * - ready: vua dong bo; - stale: tung doc duoc nhung hien mat ket noi (du lieu cu).
+ */
+export type DataStatus = 'loading' | 'ready' | 'stale' | 'unavailable'
+
 export type ConnectError = { kind: 'noWallet' | 'rejected' | 'other'; detail: string }
 
 // Lay thong diep revert ngan gon (vd "Order: chi buyer") thay vi ca stack loi cua viem.
@@ -361,9 +368,11 @@ export function useDeliveryContract() {
   const [contractReachable, setContractReachable] = useState<boolean | null>(null)
   const [contractError, setContractError] = useState('')
   const [connectError, setConnectError] = useState<ConnectError | null>(null)
-  const [platformFeeRate, setPlatformFeeRate] = useState(0n)
+  const [platformFeeRate, setPlatformFeeRate] = useState<bigint | null>(null)
   const [paused, setPaused] = useState(false)
-  const [withdrawable, setWithdrawable] = useState(0n)
+  // Gan so du voi dia chi da doc, de khong hien so du cua vi cu (hoac so 0) khi vua doi tai khoan.
+  const [balance, setBalance] = useState<{ address: string; value: bigint } | null>(null)
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null)
   const [ownerAddress, setOwnerAddress] = useState('')
   const [allOrders, setAllOrders] = useState<OrderDetails[]>([])
   // Chenh lech giua dong ho chain va dong ho may, de tinh han chot dung ca khi Hardhat tua thoi gian.
@@ -374,6 +383,18 @@ export function useDeliveryContract() {
 
   const nowSec = BigInt(tick + chainClockOffset)
   const wrongNetwork = walletChainId !== null && walletChainId !== activeChain.id
+
+  const dataStatus: DataStatus =
+    lastSyncedAt === null
+      ? contractReachable === false
+        ? 'unavailable'
+        : 'loading'
+      : contractReachable === false
+        ? 'stale'
+        : 'ready'
+  const withdrawable = balance && sameAddress(balance.address, walletAddress) ? balance.value : null
+  // Khoa nut gui giao dich khi dang co giao dich cho, hoac khi khong doc duoc trang thai hien hanh.
+  const writeBlocked = busyAction !== null || dataStatus !== 'ready'
 
   const buyerOrders = allOrders.filter((order) => sameAddress(order.buyer, walletAddress))
   const sellerOrders = allOrders.filter((order) => sameAddress(order.seller, walletAddress))
@@ -407,6 +428,7 @@ export function useDeliveryContract() {
     setOwnerAddress(owner)
     setPaused(isPaused)
     setAllOrders(orders.map(mapOrder))
+    setLastSyncedAt(localNow)
     setContractReachable(true)
     setContractError('')
 
@@ -417,9 +439,7 @@ export function useDeliveryContract() {
         functionName: 'pendingWithdrawals',
         args: [activeAddress as `0x${string}`],
       })
-      setWithdrawable(pending)
-    } else {
-      setWithdrawable(0n)
+      setBalance({ address: activeAddress, value: pending })
     }
   }, [])
 
@@ -501,6 +521,10 @@ export function useDeliveryContract() {
       setNotice({ kind: 'error', message: L(`Ví đang ở sai mạng. Hãy chuyển sang ${activeChain.name}.`, `Wrong wallet network. Switch to ${activeChain.name}.`) })
       return false
     }
+    if (dataStatus !== 'ready') {
+      setNotice({ kind: 'error', message: L('Chưa đọc được trạng thái hợp đồng nên chưa thể gửi giao dịch.', 'Contract state is unavailable, so the transaction was not sent.') })
+      return false
+    }
     try {
       setBusyAction(actionKey)
       setNotice({ kind: 'info', message: L('Đang chờ ký trong ví và xác nhận trên chain…', 'Waiting for wallet signature and on-chain confirmation…') })
@@ -508,7 +532,8 @@ export function useDeliveryContract() {
       const hash = await send(walletClient, walletAddress as `0x${string}`)
       const receipt = await publicClient.waitForTransactionReceipt({ hash })
       if (receipt.status !== 'success') throw new Error(L('Giao dịch bị revert trên chain.', 'The transaction reverted on-chain.'))
-      await refreshContractState(walletAddress)
+      // Giao dich da thanh cong: loi doc lai chi doi dataStatus, khong duoc bao thanh giao dich that bai.
+      await safeRefresh(walletAddress)
       setNotice({ kind: 'success', message: successMessage })
       return true
     } catch (error) {
@@ -669,6 +694,9 @@ export function useDeliveryContract() {
     contractError,
     wrongNetwork,
     contractReachable,
+    dataStatus,
+    lastSyncedAt,
+    writeBlocked,
     notice,
     dismissNotice,
     busyAction,

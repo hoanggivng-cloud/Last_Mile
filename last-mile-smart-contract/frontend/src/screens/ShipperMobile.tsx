@@ -2,7 +2,7 @@ import { useOrderActionDialog } from '../hooks/useOrderActionDialog'
 import { cx } from '../lib/cx'
 import { useMemo, useState } from 'react'
 import { OrderStatus, type DeliveryHook, type OrderDetails } from '../hooks/useDeliveryContract'
-import { formatDate, formatDateTime, formatEth, formatShortDateTime, orderCode, shortAddress } from '../lib/format'
+import { formatDate, formatDateTime, formatEth, formatEthOrDash, formatShortDateTime, orderCode, shortAddress } from '../lib/format'
 import { L, term } from '../lib/i18n'
 import { deadlineRows, isActive, lifecycleStep, lifecycleSteps, nextDeadline, orderActions, settlement, statusMeta } from '../lib/orderModel'
 import { Button, EmptyState, EvidenceRef, Mono, Row, StatusBadge } from '../components/ui'
@@ -146,7 +146,7 @@ export function ShipperMobile({ contract }: { contract: DeliveryHook }) {
                           key={a.kind}
                           variant="secondary"
                           className="w-full min-h-11"
-                          disabled={Boolean(a.disabledReason) || busy}
+                          disabled={Boolean(a.disabledReason) || contract.writeBlocked}
                           title={a.disabledReason}
                           onClick={() => open(task, a)}
                         >
@@ -164,7 +164,7 @@ export function ShipperMobile({ contract }: { contract: DeliveryHook }) {
             <footer className="fixed bottom-0 inset-x-0 z-20">
               <div className="max-w-[480px] mx-auto bg-surface border-t border-border p-sm">
                 {dominant ? (
-                  <Button size="lg" className="w-full" disabled={Boolean(dominant.disabledReason) || busy} onClick={() => open(task, dominant)}>
+                  <Button size="lg" className="w-full" disabled={Boolean(dominant.disabledReason) || contract.writeBlocked} onClick={() => open(task, dominant)}>
                     {busy ? term.sending : dominant.label}
                   </Button>
                 ) : (
@@ -226,7 +226,7 @@ export function ShipperMobile({ contract }: { contract: DeliveryHook }) {
                       size="lg"
                       variant={a.variant}
                       className="w-full"
-                      disabled={Boolean(a.disabledReason) || busy}
+                      disabled={Boolean(a.disabledReason) || contract.writeBlocked}
                       title={a.disabledReason}
                       onClick={() => open(o, a)}
                     >
@@ -251,10 +251,10 @@ export function ShipperMobile({ contract }: { contract: DeliveryHook }) {
             </div>
             <div className="flex justify-between items-baseline pt-sm border-t border-border">
               <span className="font-body text-title-md text-on-surface">{term.withdrawable}</span>
-              <Mono className="text-headline-md text-success">{formatEth(contract.withdrawable)}</Mono>
+              <Mono className="text-headline-md text-success text-right break-words min-w-0">{formatEthOrDash(contract.withdrawable)}</Mono>
             </div>
-            <Button size="lg" className="w-full" disabled={contract.withdrawable === 0n || busy} onClick={() => contract.withdraw()}>
-              {contract.busyAction === 'withdraw' ? term.sending : L(`Rút toàn bộ ${formatEth(contract.withdrawable)}`, `Withdraw ${formatEth(contract.withdrawable)}`)}
+            <Button size="lg" className="w-full" disabled={!contract.withdrawable || contract.writeBlocked} onClick={() => contract.withdraw()}>
+              {contract.busyAction === 'withdraw' ? term.sending : L(`Rút toàn bộ ${formatEthOrDash(contract.withdrawable)}`, `Withdraw ${formatEthOrDash(contract.withdrawable)}`)}
             </Button>
           </section>
         </main>

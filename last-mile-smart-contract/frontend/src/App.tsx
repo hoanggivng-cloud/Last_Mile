@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { AppHeader, Chip } from './components/AppHeader'
+import { DataStatePanel } from './components/DataState'
 import { Button, NoticeToast } from './components/ui'
 import { useDeliveryContract } from './hooks/useDeliveryContract'
 import { useRole } from './hooks/useRole'
-import { formatEth, formatPercentBps, shortAddress } from './lib/format'
+import { formatEthOrDash, formatPercentBps, shortAddress } from './lib/format'
 import { BuyerWorkspace } from './screens/BuyerWorkspace'
 import { ConnectGate, NetworkBanners } from './screens/ConnectGate'
 import { OwnerDisputeWorkstation } from './screens/OwnerDisputeWorkstation'
@@ -15,10 +16,11 @@ function App() {
   // Doc ngon ngu o goc de doi VI/EN la re-render toan bo cay.
   useLang()
   const contract = useDeliveryContract()
-  const roles = useRole(contract.walletAddress, contract.ownerAddress, contract.buyerOrders, contract.sellerOrders, contract.shipperOrders)
+  // 'stale' van co du lieu da doc truoc do; 'loading'/'unavailable' thi chua co gi de hien.
+  const hasData = contract.dataStatus === 'ready' || contract.dataStatus === 'stale'
+  const roles = useRole(contract.walletAddress, contract.ownerAddress, contract.buyerOrders, contract.sellerOrders, contract.shipperOrders, hasData)
   const [createOpen, setCreateOpen] = useState(false)
   const connected = Boolean(contract.walletAddress)
-  const busy = contract.busyAction !== null
   const role = roles.activeRole
 
   const walletChip = (
@@ -32,11 +34,11 @@ function App() {
   const withdrawChip = (label: string) => (
     <Chip>
       <span className="font-body text-label-md text-soft-steel">{label}</span>
-      <span className="font-mono text-mono-sm text-on-ink tabular-nums">{formatEth(contract.withdrawable)}</span>
-      {contract.withdrawable > 0n ? (
+      <span className="font-mono text-mono-sm text-on-ink tabular-nums">{formatEthOrDash(contract.withdrawable)}</span>
+      {contract.withdrawable !== null && contract.withdrawable > 0n ? (
         <button
           type="button"
-          disabled={busy}
+          disabled={contract.writeBlocked}
           onClick={() => contract.withdraw()}
           className="ml-1 px-1.5 rounded-sm bg-primary text-on-primary font-body text-label-md hover:bg-muted-steel"
         >
@@ -53,7 +55,7 @@ function App() {
         <>
           {withdrawChip(`${term.withdrawable}:`)}
           {walletChip}
-          <Button className="!py-1 !px-sm" onClick={() => setCreateOpen(true)} disabled={contract.paused}>
+          <Button className="!py-1 !px-sm" onClick={() => setCreateOpen(true)} disabled={contract.paused || contract.writeBlocked}>
             + {L('Tạo đơn hàng', 'Create order')}
           </Button>
         </>
@@ -79,7 +81,7 @@ function App() {
         <>
           <Chip>
             <span className="font-body text-label-md text-soft-steel">{term.platformFee}:</span>
-            <span className="font-mono text-mono-sm text-on-ink tabular-nums">{formatPercentBps(contract.platformFeeRate)}</span>
+            <span className="font-mono text-mono-sm text-on-ink tabular-nums">{contract.platformFeeRate === null ? '—' : formatPercentBps(contract.platformFeeRate)}</span>
           </Chip>
           <Chip dot={contract.paused ? 'bad' : 'ok'}>
             <span className="font-mono text-mono-sm text-on-ink">
@@ -106,7 +108,9 @@ function App() {
     <div className="min-h-screen flex flex-col bg-background text-on-background">
       <AppHeader roles={roles} right={right} />
       <NetworkBanners contract={contract} />
-      {role === 'buyer' ? (
+      {!hasData ? (
+        <DataStatePanel contract={contract} />
+      ) : role === 'buyer' ? (
         <BuyerWorkspace contract={contract} createOpen={createOpen} setCreateOpen={setCreateOpen} />
       ) : role === 'seller' ? (
         <SellerDispatchDesk contract={contract} />

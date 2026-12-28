@@ -285,10 +285,43 @@ export function nextDeadline(order: OrderDetails): bigint {
 
 // ---------- Nhat ky ----------
 
-export type TimelineEntry = { at: bigint; text: string }
+/** Don da ket thuc: ky quy khong con bi khoa. */
+export function isSettled(order: OrderDetails) {
+  return order.status === OrderStatus.COMPLETED || order.status === OrderStatus.CANCELLED || order.status === OrderStatus.SPLIT
+}
 
-export function timeline(order: OrderDetails): TimelineEntry[] {
-  const rows: TimelineEntry[] = [
+/** at = null: buoc da xay ra nhung chua doc duoc thoi diem. */
+export type TimelineEntry = { at: bigint | null; text: string }
+
+function settlementText(order: OrderDetails, settledAt: bigint | null): string {
+  const s = settlement(order)
+  const toShipper = formatEth(s.shipper)
+  const toBuyer = formatEth(s.buyer)
+  const disputed = hadDispute(order)
+  if (order.status === OrderStatus.SPLIT)
+    return L(
+      `Quá hạn phán quyết 72 giờ — ghi có ${toBuyer} cho Người mua và ${toShipper} cho Người giao hàng`,
+      `72-hour ruling deadline passed — ${toBuyer} credited to the Buyer and ${toShipper} to the Shipper`,
+    )
+  if (order.status === OrderStatus.COMPLETED) {
+    const credit = L(`ghi có ${toShipper} cho Người giao hàng`, `${toShipper} credited to the Shipper`)
+    if (disputed) return L(`${term.owner} phán quyết Người giao hàng thắng — ${credit}`, `${term.owner} ruled for the Shipper — ${credit}`)
+    if (settledAt === null) return L(`Đơn hoàn thành — ${credit}`, `Order completed — ${credit}`)
+    // confirmDelivery chi hop le den het han 48 gio, claimTimeout chi hop le sau do.
+    return settledAt <= order.confirmationDeadline
+      ? L(`Người mua xác nhận đã nhận hàng — ${credit}`, `Buyer confirmed receipt — ${credit}`)
+      : L(`Quá hạn xác nhận 48 giờ, đơn tự hoàn thành — ${credit}`, `48-hour confirmation deadline passed, order completed — ${credit}`)
+  }
+  const refund = L(`hoàn ${toBuyer} cho Người mua`, `${toBuyer} refunded to the Buyer`)
+  if (disputed) return L(`${term.owner} phán quyết Người mua thắng — ${refund}`, `${term.owner} ruled for the Buyer — ${refund}`)
+  if (order.assignedAt === 0n) return L(`Đơn bị hủy trước khi phân công — ${refund}`, `Order cancelled before assignment — ${refund}`)
+  if (order.pickupTime === 0n)
+    return L(`Đơn bị hủy do Người giao hàng không nhận việc trong 24 giờ — ${refund}`, `Order cancelled: not accepted within 24 hours — ${refund}`)
+  return L(`Đơn bị hủy do không giao trong 7 ngày — ${refund}`, `Order cancelled: not delivered within 7 days — ${refund}`)
+}
+
+export function timeline(order: OrderDetails, settledAt: bigint | null): TimelineEntry[] {
+  const rows: { at: bigint; text: string }[] = [
     {
       at: order.createdAt,
       text: L(
@@ -319,7 +352,9 @@ export function timeline(order: OrderDetails): TimelineEntry[] {
       ),
     })
   }
-  return rows.sort((a, b) => (a.at === b.at ? 0 : a.at > b.at ? -1 : 1))
+  const history: TimelineEntry[] = rows.sort((a, b) => (a.at === b.at ? 0 : a.at > b.at ? -1 : 1))
+  // Quyet toan luon la buoc cuoi cung cua don.
+  return isSettled(order) ? [{ at: settledAt, text: settlementText(order, settledAt) }, ...history] : history
 }
 
 // ---------- Thao tac hop le theo role ----------

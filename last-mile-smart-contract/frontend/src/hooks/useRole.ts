@@ -28,10 +28,13 @@ export function useRole(
   buyerOrders: OrderDetails[],
   sellerOrders: OrderDetails[],
   shipperOrders: OrderDetails[],
+  dataAvailable: boolean,
 ): RoleState {
   const [preferred, setPreferred] = useState<Role | null>(null)
   const connected = Boolean(walletAddress)
   const isOwner = connected && sameAddress(walletAddress, ownerAddress)
+
+  const unknown = L('Chưa đọc được dữ liệu hợp đồng nên chưa xác định được vai trò.', 'Contract data is unavailable, so this role cannot be determined yet.')
 
   const access: RoleAccess[] = [
     {
@@ -43,19 +46,19 @@ export function useRole(
     {
       role: 'seller',
       allowed: connected && sellerOrders.length > 0,
-      reason: L('Ví này chưa được ghi là Người bán trong đơn nào.', 'This wallet is not the Seller on any order.'),
+      reason: !dataAvailable ? unknown : L('Ví này chưa được ghi là Người bán trong đơn nào.', 'This wallet is not the Seller on any order.'),
       count: sellerOrders.length,
     },
     {
       role: 'shipper',
       allowed: connected && shipperOrders.length > 0,
-      reason: L('Ví này chưa được phân công giao đơn nào.', 'This wallet has not been assigned any delivery.'),
+      reason: !dataAvailable ? unknown : L('Ví này chưa được phân công giao đơn nào.', 'This wallet has not been assigned any delivery.'),
       count: shipperOrders.length,
     },
     {
       role: 'owner',
       allowed: isOwner,
-      reason: L('Chỉ ví owner() của hợp đồng mới vào được bàn xét duyệt tranh chấp.', 'Only the contract owner() wallet can open the dispute workstation.'),
+      reason: !dataAvailable ? unknown : L('Chỉ ví owner() của hợp đồng mới vào được bàn xét duyệt tranh chấp.', 'Only the contract owner() wallet can open the dispute workstation.'),
       count: 0,
     },
   ]
