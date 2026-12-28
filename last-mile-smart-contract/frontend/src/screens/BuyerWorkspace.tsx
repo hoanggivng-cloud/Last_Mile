@@ -1,141 +1,179 @@
-import { cx } from '../lib/cx'
 import { useMemo, useState } from 'react'
 import { isAddress, parseEther } from 'viem'
-import { sameAddress, type DeliveryHook } from '../hooks/useDeliveryContract'
-import { formatDate, formatDateTime, formatEth, formatEthOrDash, formatPercentBps, orderCode } from '../lib/format'
+import { sameAddress, type DeliveryHook, type OrderDetails } from '../hooks/useDeliveryContract'
+import { formatEth, formatEthOrDash, formatPercentBps, orderCode } from '../lib/format'
 import { L, term } from '../lib/i18n'
 import { grossAmount, isActive, orderHint, statusFilterOptions } from '../lib/orderModel'
-import { ActionDock, Deadlines, DisputeSubmissions, EscrowFlow, LifecycleRail, Participants, TimelineTable } from '../components/OrderPanels'
-import { Button, Dialog, EmptyState, Mono, StatusBadge, TextField } from '../components/ui'
+import { ActionPanel, Deadlines, DisputeComparison, EscrowLedger, LifecycleRail, OrderHeading, Participants, TimelineTable } from '../components/OrderPanels'
+import { OrderListItem } from '../components/OrderListItem'
+import { DetailBody, Fact, MasterDetail, Tabs, WithdrawFact, WorkspaceBar } from '../components/Workspace'
+import { Button, Dialog, EmptyState, Mono, TextField } from '../components/ui'
+import { needsAttention } from '../lib/workspaceModel'
 
 const MIN_ORDER_WEI = 10_000n
+
+type Group = 'all' | 'attention' | 'active' | 'closed'
 
 export function BuyerWorkspace({ contract, createOpen, setCreateOpen }: { contract: DeliveryHook; createOpen: boolean; setCreateOpen: (v: boolean) => void }) {
   const orders = useMemo(() => [...contract.buyerOrders].sort((a, b) => Number(b.orderId - a.orderId)), [contract.buyerOrders])
   const [query, setQuery] = useState('')
+  const [group, setGroup] = useState<Group>('all')
   const [statusFilter, setStatusFilter] = useState('ALL')
-  const [selectedId, setSelectedId] = useState<bigint | null>(null)
+  const [selectedId, setSelectedId] = useState<bigint | 'newest' | null>(null)
+  const [showDetail, setShowDetail] = useState(false)
 
-  const filtered = orders.filter((o) => {
-    if (statusFilter !== 'ALL' && o.status !== Number(statusFilter)) return false
-    const q = query.trim().toLowerCase()
-    if (!q) return true
-    return orderCode(o.orderId).toLowerCase().includes(q) || o.orderId.toString() === q.replace('#', '') || o.metadataURI.toLowerCase().includes(q)
-  })
-  const selected = orders.find((o) => o.orderId === selectedId) ?? filtered[0] ?? orders[0]
+  const ctx = { wallet: contract.walletAddress, now: contract.nowSec }
+  const attention = (o: OrderDetails) => needsAttention(o, 'buyer', ctx)
+  const inGroup: Record<Group, (o: OrderDetails) => boolean> = { all: () => true, attention, active: isActive, closed: (o) => !isActive(o) }
+  const q = query.trim().toLowerCase()
+  const filtered = orders.filter(
+    (o) =>
+      inGroup[group](o) &&
+      (statusFilter === 'ALL' || o.status === Number(statusFilter)) &&
+      (!q ||
+        orderCode(o.orderId).toLowerCase().includes(q) ||
+        o.orderId.toString() === q.replace('#', '') ||
+        o.metadataURI.toLowerCase().includes(q)),
+  )
+  // Mac dinh mo don dang cho Nguoi mua hanh dong; vua tao don thi mo don moi nhat.
+  const selected = selectedId === 'newest' ? orders[0] : (orders.find((o) => o.orderId === selectedId) ?? filtered.find(attention) ?? filtered[0] ?? orders[0])
   const locked = orders.filter(isActive).reduce((sum, o) => sum + o.amount, 0n)
+  const createButton = (
+    <Button onClick={() => setCreateOpen(true)} disabled={contract.paused || contract.writeBlocked}>
+      {L('Tạo đơn hàng', 'Create order')}
+    </Button>
+  )
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row min-h-0">
-      <aside className="lg:w-[380px] shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border flex flex-col">
-        <div className="p-md border-b border-border flex flex-col gap-sm">
-          <div className="flex items-center justify-between">
-            <h1 className="font-body text-title-lg text-on-surface">{L('Hồ sơ giao hàng', 'Delivery files')} ({orders.length})</h1>
-            <Mono className="text-on-surface-muted">{L('Đang khóa', 'Locked')}: {formatEth(locked)}</Mono>
-          </div>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={L('Tìm mã đơn (#DE-0001) hoặc mô tả', 'Search order ID (#DE-0001) or description')}
-            className="w-full px-3 py-1.5 rounded-sm bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-          />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label={L('Lọc theo trạng thái', 'Filter by status')}
-            className="w-full px-2.5 py-1.5 rounded-sm bg-background border border-border font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-          >
-            <option value="ALL">{L('Tất cả trạng thái', 'All statuses')}</option>
-            {statusFilterOptions().map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex-1 divide-y divide-border overflow-y-auto max-h-[40vh] lg:max-h-none">
-          {filtered.length === 0 ? (
-            <EmptyState>{orders.length === 0
-                ? L('Bạn chưa có đơn nào. Bấm “Tạo đơn hàng” để bắt đầu.', 'You have no orders yet. Click “Create order” to start.')
-                : L('Không có đơn hàng phù hợp.', 'No matching orders.')}</EmptyState>
-          ) : (
-            filtered.map((o) => (
-              <button
-                key={o.orderId.toString()}
-                type="button"
-                onClick={() => setSelectedId(o.orderId)}
-                className={cx(
-                  'w-full text-left p-md flex flex-col gap-1 transition-colors',
-                  selected?.orderId === o.orderId ? 'bg-surface-muted border-l-2 border-l-primary' : 'bg-surface hover:bg-background',
-                )}
-              >
-                <div className="flex items-center justify-between gap-sm">
-                  <span className="font-mono text-title-md text-on-surface">{orderCode(o.orderId)}</span>
-                  <StatusBadge order={o} />
-                </div>
-                <span className="font-body text-body-sm text-on-surface-muted line-clamp-1">{o.metadataURI || '—'}</span>
-                <div className="flex items-center justify-between pt-0.5">
-                  <Mono className="text-on-surface-muted">{formatDate(o.createdAt)}</Mono>
-                  <Mono className="text-on-surface">{formatEth(grossAmount(o))}</Mono>
-                </div>
-              </button>
-            ))
-          )}
-        </div>
-      </aside>
-
-      {/* Khong dat overflow o day: ActionDock dung sticky theo cuon trang. */}
-      <main className="flex-1 min-w-0 bg-background p-md lg:p-lg flex flex-col gap-md">
-        {selected ? (
+    <>
+      <WorkspaceBar
+        hideOnPhone={showDetail && orders.length > 0}
+        title={L('Đơn hàng của bạn', 'Your orders')}
+        facts={
           <>
-            <section className="bg-surface border border-border rounded-md p-md flex flex-wrap items-center justify-between gap-md">
-              <div className="flex flex-col gap-xs min-w-0">
-                <div className="flex items-center gap-sm">
-                  <h2 className="font-mono text-headline-md text-on-surface">{orderCode(selected.orderId)}</h2>
-                  <StatusBadge order={selected} size="md" />
-                </div>
-                <p className="font-body text-body-md text-on-surface-muted break-all">{selected.metadataURI || '—'}</p>
-              </div>
-              <div className="flex items-center gap-lg text-right">
-                <div>
-                  <span className="font-body text-label-md text-on-surface-muted block">{L('Ngày tạo đơn', 'Created')}</span>
-                  <Mono className="text-mono-md text-on-surface">{formatDateTime(selected.createdAt)}</Mono>
-                </div>
-                <div>
-                  <span className="font-body text-label-md text-on-surface-muted block">{term.serviceFee}</span>
-                  <Mono className="text-mono-md text-on-surface">{formatEth(grossAmount(selected))}</Mono>
-                </div>
-              </div>
-            </section>
-            <LifecycleRail order={selected} />
-            <section className="grid grid-cols-1 lg:grid-cols-2 gap-md">
-              <Participants order={selected} you="buyer" />
-              <Deadlines order={selected} now={contract.nowSec} />
-            </section>
-            <EscrowFlow order={selected} />
-            <DisputeSubmissions order={selected} />
-            <TimelineTable order={selected} />
-            <ActionDock contract={contract} order={selected} role="buyer" hint={orderHint(selected, 'buyer')} />
+            <Fact label={L('Đang ký quỹ', 'In escrow')}>{formatEth(locked)}</Fact>
+            <WithdrawFact contract={contract} />
           </>
-        ) : (
-          <section className="bg-surface border border-border rounded-md p-xl flex flex-col items-center gap-md text-center">
-            <h2 className="font-body text-title-lg">{L('Chưa có hồ sơ giao hàng', 'No delivery files yet')}</h2>
-            <p className="font-body text-body-md text-on-surface-muted max-w-[28rem]">
+        }
+        action={createButton}
+      />
+      {orders.length === 0 ? (
+        <main className="flex-1 p-md lg:p-xl">
+          <section className="mx-auto max-w-[40rem] py-xl flex flex-col items-start gap-md">
+            <h2 className="font-body text-headline-md">{L('Bạn chưa có đơn hàng nào', 'You have no orders yet')}</h2>
+            <p className="font-body text-body-lg text-on-surface-muted">
               {L(
                 'Tạo đơn để nạp phí dịch vụ giao hàng vào ký quỹ. Người bán sẽ phân công Người giao hàng, và tiền chỉ được giải ngân khi bạn xác nhận hoặc theo quy tắc quá hạn.',
                 'Create an order to deposit the Delivery Service Fee into escrow. The Seller assigns a Shipper, and funds are released only when you confirm or by the timeout rules.',
               )}
             </p>
-            <Button onClick={() => setCreateOpen(true)} disabled={contract.paused || contract.writeBlocked}>
-              {L('Tạo đơn hàng', 'Create order')}
-            </Button>
+            {createButton}
           </section>
-        )}
-      </main>
-
-      <CreateOrderDialog contract={contract} open={createOpen} onClose={() => setCreateOpen(false)} onCreated={() => setSelectedId(null)} />
-    </div>
+        </main>
+      ) : (
+        <MasterDetail
+          showDetail={showDetail}
+          onBack={() => setShowDetail(false)}
+          backLabel={L('Danh sách đơn', 'All orders')}
+          list={
+            <>
+              <div className="px-md pt-3 border-b border-border flex flex-col gap-1">
+                <div className="flex gap-2">
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    aria-label={L('Tìm đơn hàng', 'Search orders')}
+                    placeholder={L('Tìm mã đơn, mô tả', 'Search orders')}
+                    className="flex-1 min-w-0 min-h-11 md:min-h-10 px-3 rounded-sm bg-surface border border-border-strong font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                  />
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => {
+                      setStatusFilter(e.target.value)
+                      setGroup('all')
+                    }}
+                    aria-label={L('Lọc theo trạng thái', 'Filter by status')}
+                    className="w-[8.5rem] shrink-0 min-h-11 md:min-h-10 px-2 rounded-sm bg-surface border border-border-strong font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                  >
+                    <option value="ALL">{L('Mọi trạng thái', 'Any status')}</option>
+                    {statusFilterOptions().map((s) => (
+                      <option key={s.value} value={s.value}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <Tabs<Group>
+                  label={L('Lọc đơn hàng', 'Filter orders')}
+                  className="!gap-2.5 [&>button]:!text-label-md"
+                  value={group}
+                  onChange={(g) => {
+                    setGroup(g)
+                    setStatusFilter('ALL')
+                  }}
+                  items={[
+                    { key: 'all', label: L('Tất cả', 'All'), count: orders.length },
+                    { key: 'attention', label: L('Cần xử lý', 'To do'), count: orders.filter(attention).length, alert: true },
+                    { key: 'active', label: L('Đang chạy', 'Active') },
+                    { key: 'closed', label: L('Đã xong', 'Closed') },
+                  ]}
+                />
+              </div>
+              <div className="flex-1 md:min-h-0 md:overflow-y-auto divide-y divide-border">
+                {filtered.length === 0 ? <EmptyState>{L('Không có đơn hàng phù hợp.', 'No matching orders.')}</EmptyState> : null}
+                {filtered.map((o) => (
+                  <OrderListItem
+                    key={o.orderId.toString()}
+                    order={o}
+                    now={contract.nowSec}
+                    attention={attention(o)}
+                    active={selected?.orderId === o.orderId}
+                    amount={grossAmount(o)}
+                    onClick={() => {
+                      setSelectedId(o.orderId)
+                      setShowDetail(true)
+                    }}
+                  />
+                ))}
+              </div>
+            </>
+          }
+          detail={
+            selected ? (
+              <DetailBody key={selected.orderId.toString()}>
+                <OrderHeading order={selected} amountLabel={term.serviceFee} amount={grossAmount(selected)} />
+                <ActionPanel contract={contract} order={selected} role="buyer" hint={orderHint(selected, 'buyer')} />
+                <div className="grid gap-md lg:gap-5 @min-[940px]:grid-cols-[minmax(0,1fr)_320px] items-start">
+                  <div className="flex flex-col gap-md lg:gap-5 min-w-0">
+                    <LifecycleRail order={selected} />
+                    <EscrowLedger order={selected} />
+                    <DisputeComparison order={selected} />
+                  </div>
+                  <div className="flex flex-col gap-md lg:gap-5 min-w-0">
+                    <Deadlines order={selected} now={contract.nowSec} />
+                    <Participants order={selected} you="buyer" />
+                  </div>
+                </div>
+                <TimelineTable order={selected} />
+              </DetailBody>
+            ) : null
+          }
+        />
+      )}
+      <CreateOrderDialog
+        contract={contract}
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreated={() => {
+          setSelectedId('newest')
+          setGroup('all')
+          setStatusFilter('ALL')
+          setQuery('')
+          setShowDetail(true)
+        }}
+      />
+    </>
   )
 }
 
@@ -169,7 +207,7 @@ function CreateOrderDialog({ contract, open, onClose, onCreated }: { contract: D
         : tooPrecise
           ? L('ETH chỉ có tối đa 18 chữ số thập phân.', 'ETH supports at most 18 decimal places.')
           : amountWei < MIN_ORDER_WEI
-            ? L('Dưới mức tối thiểu của hợp đồng (10 000 wei).', 'Below the contract minimum (10,000 wei).')
+            ? L('Số tiền quá nhỏ, hợp đồng không chấp nhận.', 'This amount is too small for the contract.')
             : undefined,
   }
   const valid = !errors.seller && !errors.description && !errors.amount
@@ -211,13 +249,13 @@ function CreateOrderDialog({ contract, open, onClose, onCreated }: { contract: D
       ) : null}
       <TextField label={L('Địa chỉ ví Người bán', 'Seller wallet address')} mono value={seller} onChange={setSeller} placeholder="0x..." error={submitted ? errors.seller : undefined} />
       <TextField
-        label={L('Mô tả / mã tham chiếu đơn hàng (lưu on-chain dạng metadataURI)', 'Description / order reference (stored on-chain as metadataURI)')}
+        label={L('Mô tả đơn hàng (công khai trên chuỗi khối)', 'Order description (public on the blockchain)')}
         value={description}
         onChange={setDescription}
         placeholder={L('vd: Giao kiện hồ sơ đến 18 Hai Bà Trưng, Q.1', 'e.g. Document parcel to 18 Hai Ba Trung, District 1')}
         error={submitted ? errors.description : undefined}
       />
-      <TextField label={L('Phí dịch vụ giao hàng (ETH) — không bao gồm tiền hàng COD', 'Delivery Service Fee (ETH) — excludes COD goods value')} mono value={amount} onChange={setAmount} error={submitted ? errors.amount : undefined} />
+      <TextField label={L('Phí dịch vụ giao hàng (ETH), không gồm tiền hàng', 'Delivery Service Fee (ETH), goods value not included')} mono value={amount} onChange={setAmount} error={submitted ? errors.amount : undefined} />
       <div className="p-sm rounded-sm bg-surface-muted border border-border flex flex-col gap-1 font-body text-body-sm">
         <div className="flex justify-between">
           <span className="text-on-surface-muted">
