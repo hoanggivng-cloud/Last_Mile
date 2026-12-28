@@ -1,9 +1,26 @@
 import { formatEther } from 'viem'
 import { getLang } from './i18n'
 
-export function formatEth(wei: bigint, digits = 5) {
-  const value = Number(formatEther(wei))
-  return `${value.toFixed(digits)} ETH`
+const ONE_GWEI = 1_000_000_000n
+const MIN_DECIMALS = 5
+
+/**
+ * Hien thi chinh xac tung wei: chi xu ly bigint/chuoi, khong qua Number va khong lam tron.
+ * - 0 -> "0 ETH" (phan biet voi khoan rat nho);
+ * - duoi 1 gwei -> so nguyen wei ("9 900 wei") de tranh day so 0 kho doc;
+ * - con lai -> ETH du so le, dem toi thieu 5 chu so ("0.01000 ETH", "0.000001 ETH").
+ */
+export function formatEth(wei: bigint) {
+  if (wei === 0n) return '0 ETH'
+  const abs = wei < 0n ? -wei : wei
+  if (abs < ONE_GWEI) return `${wei.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')} wei`
+  const [whole, fraction = ''] = formatEther(wei).split('.')
+  return `${whole}.${fraction.padEnd(MIN_DECIMALS, '0')} ETH`
+}
+
+/** Gia tri chua doc duoc tu hop dong (null) hien dau gach, khong bao gio hien thanh 0. */
+export function formatEthOrDash(wei: bigint | null) {
+  return wei === null ? '—' : formatEth(wei)
 }
 
 export function shortAddress(value: string) {
