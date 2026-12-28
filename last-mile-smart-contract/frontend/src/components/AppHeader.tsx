@@ -7,7 +7,7 @@ import { LangSwitch } from './LangSwitch'
 
 export function Chip({ children, dot }: { children: ReactNode; dot?: 'ok' | 'warn' | 'bad' }) {
   return (
-    <div className="flex items-center gap-xs px-sm py-1 rounded-sm bg-deep-navy border border-muted-steel whitespace-nowrap">
+    <div className="flex items-center gap-xs md:px-sm md:py-1 rounded-sm md:bg-deep-navy md:border border-muted-steel whitespace-nowrap">
       {dot ? (
         <span
           aria-hidden="true"
@@ -21,17 +21,14 @@ export function Chip({ children, dot }: { children: ReactNode; dot?: 'ok' | 'war
 
 export function AppHeader({ roles, right }: { roles: RoleState | null; right?: ReactNode }) {
   return (
-    <header className="bg-ink-navy text-on-ink px-md min-h-12 py-1.5 flex flex-wrap items-center justify-between gap-x-lg gap-y-1.5 border-b border-deep-navy shrink-0 md:sticky md:top-0 z-30">
-      <div className="flex flex-wrap items-center gap-x-lg gap-y-1.5 min-w-0 w-full md:w-auto">
-        <div className="flex items-center gap-sm shrink-0">
+    <header className="bg-ink-navy text-on-ink px-md lg:px-lg pt-1.5 md:pt-0 md:h-14 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-md shrink-0 z-30">
+      <div className="contents md:flex md:items-center md:gap-lg md:min-w-0 md:h-full">
+        <div className="flex items-center gap-sm shrink-0 min-h-11">
           <span className="w-6 h-6 rounded-sm bg-primary text-on-primary flex items-center justify-center font-mono text-mono-sm">DE</span>
-          <span className="font-body text-title-lg text-on-ink">DeliveryEscrow</span>
-        </div>
-        <div className="ml-auto md:hidden">
-          <LangSwitch tone="dark" />
+          <span className="font-body text-title-lg text-on-ink md:max-lg:sr-only">DeliveryEscrow</span>
         </div>
         {roles ? (
-          <nav className="grid grid-cols-4 gap-xs w-full md:flex md:items-center md:w-auto" aria-label={L('Chuyển đổi vai trò', 'Switch role')}>
+          <nav className="order-3 grid grid-cols-4 w-full md:flex md:gap-xs md:w-auto md:h-full" aria-label={L('Chuyển đổi vai trò', 'Switch role')}>
             {roles.access.map((a) => {
               const active = roles.activeRole === a.role
               return (
@@ -43,23 +40,20 @@ export function AppHeader({ roles, right }: { roles: RoleState | null; right?: R
                   aria-current={active ? 'page' : undefined}
                   onClick={() => roles.setActiveRole(a.role)}
                   className={cx(
-                    'px-1 min-h-11 rounded-sm font-body text-label-md text-center leading-4 md:px-sm md:py-1 md:min-h-0 md:whitespace-nowrap',
-                    active ? 'bg-primary text-on-primary' : a.allowed ? 'text-soft-steel hover:text-on-ink' : 'text-soft-steel/40',
+                    'px-1 min-h-11 border-b-2 font-body text-label-md md:text-label-lg text-center leading-4 md:px-3 md:h-full md:whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-soft-steel',
+                    active ? 'border-soft-steel text-on-ink font-semibold' : a.allowed ? 'border-transparent text-soft-steel hover:text-on-ink' : 'border-transparent text-soft-steel/55',
                   )}
                 >
                   {roleLabels[a.role]}
-                  {a.allowed && a.count > 0 && a.role !== 'owner' ? <span className="ml-1 font-mono text-mono-sm opacity-70">{a.count}</span> : null}
                 </button>
               )
             })}
           </nav>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-center gap-sm">
+      <div className="flex items-center gap-sm shrink-0">
         {right}
-        <div className="hidden md:block">
-          <LangSwitch tone="dark" />
-        </div>
+        <LangSwitch tone="dark" />
       </div>
     </header>
   )
