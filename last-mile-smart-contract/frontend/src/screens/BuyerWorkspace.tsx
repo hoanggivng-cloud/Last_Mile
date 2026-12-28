@@ -2,7 +2,7 @@ import { cx } from '../lib/cx'
 import { useMemo, useState } from 'react'
 import { isAddress, parseEther } from 'viem'
 import { sameAddress, type DeliveryHook } from '../hooks/useDeliveryContract'
-import { formatDate, formatDateTime, formatEth, formatPercentBps, orderCode } from '../lib/format'
+import { formatDate, formatDateTime, formatEth, formatEthOrDash, formatPercentBps, orderCode } from '../lib/format'
 import { L, term } from '../lib/i18n'
 import { grossAmount, isActive, orderHint, statusFilterOptions } from '../lib/orderModel'
 import { ActionDock, Deadlines, DisputeSubmissions, EscrowFlow, LifecycleRail, Participants, TimelineTable } from '../components/OrderPanels'
@@ -85,7 +85,8 @@ export function BuyerWorkspace({ contract, createOpen, setCreateOpen }: { contra
         </div>
       </aside>
 
-      <main className="flex-1 bg-background p-md lg:p-lg flex flex-col gap-md overflow-y-auto">
+      {/* Khong dat overflow o day: ActionDock dung sticky theo cuon trang. */}
+      <main className="flex-1 min-w-0 bg-background p-md lg:p-lg flex flex-col gap-md">
         {selected ? (
           <>
             <section className="bg-surface border border-border rounded-md p-md flex flex-wrap items-center justify-between gap-md">
@@ -126,7 +127,7 @@ export function BuyerWorkspace({ contract, createOpen, setCreateOpen }: { contra
                 'Create an order to deposit the Delivery Service Fee into escrow. The Seller assigns a Shipper, and funds are released only when you confirm or by the timeout rules.',
               )}
             </p>
-            <Button onClick={() => setCreateOpen(true)} disabled={contract.paused}>
+            <Button onClick={() => setCreateOpen(true)} disabled={contract.paused || contract.writeBlocked}>
               {L('Tạo đơn hàng', 'Create order')}
             </Button>
           </section>
@@ -150,7 +151,10 @@ function CreateOrderDialog({ contract, open, onClose, onCreated }: { contract: D
   } catch {
     amountWei = null
   }
-  const fee = amountWei !== null ? (amountWei * contract.platformFeeRate) / 10_000n : 0n
+  // parseEther lam tron phan le qua 18 chu so: tu choi thay vi am tham doi so tien.
+  const tooPrecise = /\.\d{19,}$/.test(amount.trim())
+  const feeRate = contract.platformFeeRate
+  const fee = amountWei !== null && feeRate !== null ? (amountWei * feeRate) / 10_000n : null
 
   const errors = {
     seller: !isAddress(seller.trim())
@@ -162,9 +166,11 @@ function CreateOrderDialog({ contract, open, onClose, onCreated }: { contract: D
     amount:
       amountWei === null
         ? L('Số tiền không hợp lệ.', 'Invalid amount.')
-        : amountWei < MIN_ORDER_WEI
-          ? L('Dưới mức tối thiểu của hợp đồng (10 000 wei).', 'Below the contract minimum (10,000 wei).')
-          : undefined,
+        : tooPrecise
+          ? L('ETH chỉ có tối đa 18 chữ số thập phân.', 'ETH supports at most 18 decimal places.')
+          : amountWei < MIN_ORDER_WEI
+            ? L('Dưới mức tối thiểu của hợp đồng (10 000 wei).', 'Below the contract minimum (10,000 wei).')
+            : undefined,
   }
   const valid = !errors.seller && !errors.description && !errors.amount
   const busy = contract.busyAction !== null
@@ -192,7 +198,7 @@ function CreateOrderDialog({ contract, open, onClose, onCreated }: { contract: D
           <Button variant="secondary" onClick={onClose}>
             {L('Quay lại', 'Back')}
           </Button>
-          <Button onClick={submit} disabled={busy || contract.paused}>
+          <Button onClick={submit} disabled={contract.writeBlocked || contract.paused}>
             {busy ? term.sending : L(`Nạp ký quỹ ${amountWei !== null ? formatEth(amountWei) : ''}`, `Fund escrow ${amountWei !== null ? formatEth(amountWei) : ''}`)}
           </Button>
         </>
@@ -215,13 +221,13 @@ function CreateOrderDialog({ contract, open, onClose, onCreated }: { contract: D
       <div className="p-sm rounded-sm bg-surface-muted border border-border flex flex-col gap-1 font-body text-body-sm">
         <div className="flex justify-between">
           <span className="text-on-surface-muted">
-            {term.platformFee} ({formatPercentBps(contract.platformFeeRate)} — {L('không hoàn lại', 'non-refundable')})
+            {term.platformFee} ({feeRate === null ? '—' : formatPercentBps(feeRate)} — {L('không hoàn lại', 'non-refundable')})
           </span>
-          <Mono>{formatEth(fee)}</Mono>
+          <Mono>{formatEthOrDash(fee)}</Mono>
         </div>
         <div className="flex justify-between text-title-md text-on-surface">
           <span>{term.netEscrow}</span>
-          <Mono>{formatEth(amountWei !== null ? amountWei - fee : 0n)}</Mono>
+          <Mono>{formatEthOrDash(amountWei !== null && fee !== null ? amountWei - fee : null)}</Mono>
         </div>
       </div>
     </Dialog>
