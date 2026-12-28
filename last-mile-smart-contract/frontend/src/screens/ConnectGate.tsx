@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { activeChain, contractAddress, type DeliveryHook } from '../hooks/useDeliveryContract'
+import { LocalSetupGuide, RetryButton } from '../components/DataState'
 import { Button, Mono } from '../components/ui'
 import { LangSwitch } from '../components/LangSwitch'
 import { cx } from '../lib/cx'
+import { formatDateTime } from '../lib/format'
 import { L, term } from '../lib/i18n'
 
 const isLocal = activeChain.id === 31337
@@ -284,9 +286,7 @@ function ConnectPanel({ contract }: { contract: DeliveryHook }) {
           </Button>
         ) : null}
         {contractDown ? (
-          <Button size="lg" onClick={() => contract.refresh()}>
-            {L('Thử đọc lại hợp đồng', 'Retry reading contract')}
-          </Button>
+          <RetryButton contract={contract} size="lg" label={L('Thử đọc lại hợp đồng', 'Retry reading contract')} />
         ) : null}
         {noWallet ? (
           <>
@@ -353,16 +353,7 @@ function ConnectPanel({ contract }: { contract: DeliveryHook }) {
           <TechRow label="RPC">{rpcUrl}</TechRow>
           {contractDown ? (
             <div className="flex flex-col gap-1.5 pt-1">
-              {isLocal ? (
-                <>
-                  <span className="text-on-surface-muted">
-                    {L('Khởi động node và deploy hợp đồng (thư mục last-mile-smart-contract):', 'Start the node and deploy the contract (in last-mile-smart-contract):')}
-                  </span>
-                  <code className="block px-3 py-2.5 rounded-md bg-ink-navy text-surface-muted font-mono text-mono-sm whitespace-pre-wrap">
-                    {'npx hardhat node\nnpx hardhat console --network localNode'}
-                  </code>
-                </>
-              ) : null}
+              {isLocal ? <LocalSetupGuide /> : null}
               {contract.contractError ? (
                 <span className="text-on-surface-muted break-words">
                   {L('Chi tiết lỗi', 'Error detail')}: <Mono>{contract.contractError}</Mono>
@@ -389,19 +380,16 @@ function TechRow({ label, children }: { label: string; children: ReactNode }) {
 export function NetworkBanners({ contract }: { contract: DeliveryHook }) {
   return (
     <>
-      {contract.contractReachable === false ? (
+      {contract.dataStatus === 'stale' ? (
         <div role="alert" className="px-md py-sm bg-error-container text-on-error-container border-b border-border font-body text-body-md flex flex-wrap items-center justify-between gap-sm">
           <span>
             <strong className="font-mono text-mono-sm tracking-[0.08em] mr-2">{L('HỢP ĐỒNG', 'CONTRACT')}</strong>
-            {L(`Không đọc được hợp đồng tại `, `Cannot read the contract at `)}
-            <Mono>{contractAddress}</Mono> {L(`trên ${activeChain.name}.`, `on ${activeChain.name}.`)}{' '}
-            {isLocal
-              ? L('Hãy chạy “npx hardhat node” và deploy hợp đồng.', 'Run “npx hardhat node” and deploy the contract.')
-              : L('Kiểm tra RPC Sepolia (VITE_SEPOLIA_RPC_URL).', 'Check the Sepolia RPC (VITE_SEPOLIA_RPC_URL).')}
+            {L(
+              `Mất kết nối tới hợp đồng trên ${activeChain.name}. Đang hiển thị dữ liệu đọc lúc ${formatDateTime(BigInt(contract.lastSyncedAt ?? 0))}, có thể đã cũ; các thao tác tạm khóa đến khi đọc lại được.`,
+              `Lost connection to the contract on ${activeChain.name}. Showing data read at ${formatDateTime(BigInt(contract.lastSyncedAt ?? 0))}, which may be out of date; actions are locked until it can be read again.`,
+            )}
           </span>
-          <Button variant="secondary" onClick={() => contract.refresh()}>
-            {L('Thử lại', 'Retry')}
-          </Button>
+          <RetryButton contract={contract} />
         </div>
       ) : null}
       {contract.wrongNetwork ? (
