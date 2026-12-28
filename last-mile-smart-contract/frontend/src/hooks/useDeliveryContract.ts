@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { L } from '../lib/i18n'
+import { orderCode } from '../lib/format'
 import {
   createPublicClient,
   createWalletClient,
@@ -6,6 +8,7 @@ import {
   formatEther,
   http,
   parseEther,
+  type WalletClient,
 } from 'viem'
 
 declare global {
@@ -70,17 +73,12 @@ export const OrderStatus = {
   SPLIT: 8,
 } as const
 
-export const orderStatusLabels = [
-  'CREATED',
-  'ASSIGNED',
-  'IN_TRANSIT',
-  'DELIVERED',
-  'CONFIRMED',
-  'COMPLETED',
-  'DISPUTED',
-  'CANCELLED',
-  'SPLIT',
-]
+// Hang so thoi gian khop voi DeliveryContract.sol (chi doc de hien thi han chot, khong anh huong contract).
+export const CONFIRMATION_TIMEOUT = 48n * 3600n
+export const DISPUTE_TIMEOUT = 72n * 3600n
+export const EVIDENCE_WINDOW = 24n * 3600n
+export const ACCEPT_TIMEOUT = 24n * 3600n
+export const DELIVERY_TIMEOUT = 7n * 24n * 3600n
 
 export const deliveryAbi = [
   {
@@ -286,34 +284,21 @@ export type OrderDetails = {
   disputeDeadline: bigint
 }
 
-export type DeliveryForms = {
-  createSeller: string
-  createMetadata: string
-  createAmount: string
-  sellerAssignOrderId: string
-  sellerShipperAddress: string
-  buyerConfirmOrderId: string
-  buyerDisputeOrderId: string
-  disputeReason: string
-  evidenceOrderId: string
-  evidenceHash: string
-  timeoutOrderId: string
-  shipperOrderId: string
-  proofHash: string
-  adminResolveOrderId: string
-  adminLookupOrderId: string
-  disputeTimeoutOrderId: string
-  cancelOrderId: string
-}
-
 export type DeliveryHook = ReturnType<typeof useDeliveryContract>
+
+export type TxNotice = {
+  kind: 'info' | 'success' | 'error'
+  message: string
+}
 
 const publicClient = createPublicClient({
   chain: activeChain,
   transport: http(activeChain.rpcUrls.default.http[0]),
 })
 
-function mapOrder(result: Awaited<ReturnType<typeof publicClient.readContract>>): OrderDetails {
+const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000'
+
+function mapOrder(result: unknown): OrderDetails {
   const order = result as OrderDetails
   return {
     orderId: order.orderId,
@@ -339,109 +324,91 @@ function mapOrder(result: Awaited<ReturnType<typeof publicClient.readContract>>)
   }
 }
 
-export function shortAddress(value: string) {
-  if (!value || value === '0x0000000000000000000000000000000000000000') return '-'
-  return `${value.slice(0, 6)}...${value.slice(-4)}`
+export function isZeroAddress(value: string) {
+  return !value || value.toLowerCase() === ZERO_ADDRESS
 }
 
-export function formatDate(value: bigint) {
-  if (value === 0n) return '-'
-  return new Date(Number(value) * 1000).toLocaleString('vi-VN')
+export function sameAddress(a: string, b: string) {
+  return Boolean(a && b) && a.toLowerCase() === b.toLowerCase()
 }
 
+export type ConnectError = { kind: 'noWallet' | 'rejected' | 'other'; detail: string }
+
+// Lay thong diep revert ngan gon (vd "Order: chi buyer") thay vi ca stack loi cua viem.
 function getErrorMessage(error: unknown) {
-  if (error instanceof Error) return error.message
-  return 'Da xay ra loi khong xac dinh.'
+  if (error && typeof error === 'object') {
+    const err = error as { shortMessage?: string; message?: string; details?: string; code?: number }
+    if (err.code === 4001) return L('Bạn đã từ chối yêu cầu trong ví.', 'You rejected the request in your wallet.')
+    const text = err.shortMessage || err.details || err.message || ''
+    const reason = text.match(/reverted with reason string '([^']+)'/) ?? text.match(/reason:\s*([^\n]+)/)
+    if (reason) return L(`Hợp đồng từ chối: ${reason[1].trim()}`, `Contract rejected: ${reason[1].trim()}`)
+    if (text) return text.split('\n')[0]
+  }
+  return L('Đã xảy ra lỗi không xác định.', 'An unknown error occurred.')
+}
+
+function chainLabel(chainId: number) {
+  if (chainId === 31337) return 'Hardhat Local (31337)'
+  if (chainId === 11155111) return 'Sepolia (11155111)'
+  return `Chain ${chainId}`
 }
 
 export function useDeliveryContract() {
   const [walletAddress, setWalletAddress] = useState('')
-  const [networkName, setNetworkName] = useState('Chua ket noi')
-  const [statusMessage, setStatusMessage] = useState('San sang ket noi contract local.')
-  const [loading, setLoading] = useState(false)
-  const [totalOrders, setTotalOrders] = useState('0')
-  const [platformFeeRate, setPlatformFeeRate] = useState('0')
-  const [withdrawableAmount, setWithdrawableAmount] = useState('0')
+  const [walletChainId, setWalletChainId] = useState<number | null>(null)
+  const [notice, setNotice] = useState<TxNotice | null>(null)
+  const [busyAction, setBusyAction] = useState<string | null>(null)
+  const [contractReachable, setContractReachable] = useState<boolean | null>(null)
+  const [contractError, setContractError] = useState('')
+  const [connectError, setConnectError] = useState<ConnectError | null>(null)
+  const [platformFeeRate, setPlatformFeeRate] = useState(0n)
+  const [paused, setPaused] = useState(false)
+  const [withdrawable, setWithdrawable] = useState(0n)
   const [ownerAddress, setOwnerAddress] = useState('')
   const [allOrders, setAllOrders] = useState<OrderDetails[]>([])
-  const [selectedOrder, setSelectedOrder] = useState<OrderDetails | null>(null)
-  const [forms, setForms] = useState<DeliveryForms>({
-    createSeller: '',
-    createMetadata: 'ipfs://metadata-demo',
-    createAmount: '0.1',
-    sellerAssignOrderId: '1',
-    sellerShipperAddress: '',
-    buyerConfirmOrderId: '1',
-    buyerDisputeOrderId: '1',
-    disputeReason: 'Hang co van de',
-    evidenceOrderId: '1',
-    evidenceHash: 'ipfs://evidence-demo',
-    timeoutOrderId: '1',
-    shipperOrderId: '1',
-    proofHash: 'ipfs://proof-demo',
-    adminResolveOrderId: '1',
-    adminLookupOrderId: '1',
-    disputeTimeoutOrderId: '1',
-    cancelOrderId: '1',
-  })
+  // Chenh lech giua dong ho chain va dong ho may, de tinh han chot dung ca khi Hardhat tua thoi gian.
+  const [chainClockOffset, setChainClockOffset] = useState(0)
+  const [tick, setTick] = useState(() => Math.floor(Date.now() / 1000))
+  const walletRef = useRef('')
+  const dismissNotice = useCallback(() => setNotice(null), [])
 
-  const buyerOrders = allOrders.filter(
-    (order) => walletAddress && order.buyer.toLowerCase() === walletAddress.toLowerCase(),
-  )
-  const shipperOrders = allOrders.filter(
-    (order) => walletAddress && order.shipper.toLowerCase() === walletAddress.toLowerCase(),
-  )
-  const sellerOrders = allOrders.filter(
-    (order) => walletAddress && order.seller.toLowerCase() === walletAddress.toLowerCase(),
-  )
+  const nowSec = BigInt(tick + chainClockOffset)
+  const wrongNetwork = walletChainId !== null && walletChainId !== activeChain.id
+
+  const buyerOrders = allOrders.filter((order) => sameAddress(order.buyer, walletAddress))
+  const sellerOrders = allOrders.filter((order) => sameAddress(order.seller, walletAddress))
+  const shipperOrders = allOrders.filter((order) => sameAddress(order.shipper, walletAddress))
   const disputedOrders = allOrders.filter((order) => order.status === OrderStatus.DISPUTED)
 
-  function setField<K extends keyof DeliveryForms>(field: K, value: DeliveryForms[K]) {
-    setForms((current) => ({ ...current, [field]: value }))
-  }
-
-  async function loadAllOrders(count: bigint) {
-    if (count === 0n) {
-      setAllOrders([])
-      return
-    }
-
-    const requests = Array.from({ length: Number(count) }, (_, index) =>
-      publicClient.readContract({
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'getOrder',
-        args: [BigInt(index + 1)],
-      }),
-    )
-
-    const results = await Promise.all(requests)
-    setAllOrders(results.map(mapOrder))
-  }
-
-  async function refreshContractState(activeAddress?: string) {
-    const [ordersCount, feeRate, owner] = await Promise.all([
-      publicClient.readContract({
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'totalOrders',
-      }),
-      publicClient.readContract({
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'platformFeeRate',
-      }),
-      publicClient.readContract({
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'owner',
-      }),
+  const refreshContractState = useCallback(async (activeAddress = walletRef.current) => {
+    const [ordersCount, feeRate, owner, isPaused, block] = await Promise.all([
+      publicClient.readContract({ address: contractAddress, abi: deliveryAbi, functionName: 'totalOrders' }),
+      publicClient.readContract({ address: contractAddress, abi: deliveryAbi, functionName: 'platformFeeRate' }),
+      publicClient.readContract({ address: contractAddress, abi: deliveryAbi, functionName: 'owner' }),
+      publicClient.readContract({ address: contractAddress, abi: deliveryAbi, functionName: 'paused' }),
+      publicClient.getBlock(),
     ])
 
-    setTotalOrders(String(ordersCount))
-    setPlatformFeeRate(String(feeRate))
+    const orders = await Promise.all(
+      Array.from({ length: Number(ordersCount) }, (_, index) =>
+        publicClient.readContract({
+          address: contractAddress,
+          abi: deliveryAbi,
+          functionName: 'getOrder',
+          args: [BigInt(index + 1)],
+        }),
+      ),
+    )
+
+    const localNow = Math.floor(Date.now() / 1000)
+    setChainClockOffset(Number(block.timestamp) - localNow)
+    setTick(localNow)
+    setPlatformFeeRate(feeRate)
     setOwnerAddress(owner)
-    await loadAllOrders(ordersCount)
+    setPaused(isPaused)
+    setAllOrders(orders.map(mapOrder))
+    setContractReachable(true)
+    setContractError('')
 
     if (activeAddress) {
       const pending = await publicClient.readContract({
@@ -450,352 +417,285 @@ export function useDeliveryContract() {
         functionName: 'pendingWithdrawals',
         args: [activeAddress as `0x${string}`],
       })
-      setWithdrawableAmount(formatEther(pending))
+      setWithdrawable(pending)
     } else {
-      setWithdrawableAmount('0')
+      setWithdrawable(0n)
     }
+  }, [])
+
+  const safeRefresh = useCallback(
+    (activeAddress?: string) =>
+      refreshContractState(activeAddress).catch((error: unknown) => {
+        setContractReachable(false)
+        const err = error as { shortMessage?: string; message?: string }
+        setContractError(String(err?.shortMessage || err?.message || error).split('\n')[0])
+      }),
+    [refreshContractState],
+  )
+
+  async function readWalletChain() {
+    if (!window.ethereum) return
+    const chainIdHex = (await window.ethereum.request({ method: 'eth_chainId' })) as string
+    setWalletChainId(Number.parseInt(chainIdHex, 16))
   }
 
   async function connectWallet() {
     if (!window.ethereum) {
-      setStatusMessage('Can MetaMask hoac vi EVM inject vao trinh duyet.')
+      setConnectError({ kind: 'noWallet', detail: '' })
       return
     }
-
     try {
-      setLoading(true)
-      const accounts = (await window.ethereum.request({
-        method: 'eth_requestAccounts',
-      })) as string[]
-      const chainId = (await window.ethereum.request({
-        method: 'eth_chainId',
-      })) as string
-
+      setConnectError(null)
+      setBusyAction('connect')
+      const accounts = (await window.ethereum.request({ method: 'eth_requestAccounts' })) as string[]
       const active = accounts[0] ?? ''
+      walletRef.current = active
       setWalletAddress(active)
-      setNetworkName(
-        chainId === '0x7a69'
-          ? 'Hardhat Local (31337)'
-          : chainId === '0xaa36a7'
-            ? 'Sepolia (11155111)'
-            : `Chain ${chainId}`,
-      )
-      await refreshContractState(active)
-      setStatusMessage('Da ket noi MetaMask va dong bo du lieu contract.')
+      await readWalletChain()
+      await safeRefresh(active)
     } catch (error) {
-      setStatusMessage(getErrorMessage(error))
+      const code = (error as { code?: number }).code
+      setConnectError({ kind: code === 4001 ? 'rejected' : 'other', detail: getErrorMessage(error) })
     } finally {
-      setLoading(false)
+      setBusyAction(null)
     }
   }
 
-  async function runWriteAction(
-    callback: (walletClient: ReturnType<typeof createWalletClient>) => Promise<void>,
+  async function switchNetwork() {
+    if (!window.ethereum) return
+    const chainIdHex = `0x${activeChain.id.toString(16)}`
+    try {
+      await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: chainIdHex }] })
+    } catch (error) {
+      const code = (error as { code?: number }).code
+      if (code !== 4902) {
+        setNotice({ kind: 'error', message: getErrorMessage(error) })
+        return
+      }
+      // Mang chua co trong vi: them moi roi chuyen sang.
+      await window.ethereum.request({
+        method: 'wallet_addEthereumChain',
+        params: [
+          {
+            chainId: chainIdHex,
+            chainName: activeChain.name,
+            nativeCurrency: activeChain.nativeCurrency,
+            rpcUrls: activeChain.rpcUrls.default.http,
+          },
+        ],
+      })
+    }
+    await readWalletChain()
+  }
+
+  async function runWrite(
+    actionKey: string,
+    send: (walletClient: WalletClient, account: `0x${string}`) => Promise<`0x${string}`>,
     successMessage: string,
   ) {
     if (!window.ethereum || !walletAddress) {
-      setStatusMessage('Hay ket noi MetaMask truoc khi gui transaction.')
-      return
+      setNotice({ kind: 'error', message: L('Hãy kết nối MetaMask trước khi gửi giao dịch.', 'Connect MetaMask before sending a transaction.') })
+      return false
     }
-
+    if (wrongNetwork) {
+      setNotice({ kind: 'error', message: L(`Ví đang ở sai mạng. Hãy chuyển sang ${activeChain.name}.`, `Wrong wallet network. Switch to ${activeChain.name}.`) })
+      return false
+    }
     try {
-      setLoading(true)
-      const walletClient = createWalletClient({
-        chain: activeChain,
-        transport: custom(window.ethereum),
-      })
-
-      await callback(walletClient)
+      setBusyAction(actionKey)
+      setNotice({ kind: 'info', message: L('Đang chờ ký trong ví và xác nhận trên chain…', 'Waiting for wallet signature and on-chain confirmation…') })
+      const walletClient = createWalletClient({ chain: activeChain, transport: custom(window.ethereum) })
+      const hash = await send(walletClient, walletAddress as `0x${string}`)
+      const receipt = await publicClient.waitForTransactionReceipt({ hash })
+      if (receipt.status !== 'success') throw new Error(L('Giao dịch bị revert trên chain.', 'The transaction reverted on-chain.'))
       await refreshContractState(walletAddress)
-
-      if (forms.adminLookupOrderId.trim()) {
-        await lookupOrder(forms.adminLookupOrderId)
-      }
-
-      setStatusMessage(successMessage)
+      setNotice({ kind: 'success', message: successMessage })
+      return true
     } catch (error) {
-      setStatusMessage(getErrorMessage(error))
+      setNotice({ kind: 'error', message: getErrorMessage(error) })
+      return false
     } finally {
-      setLoading(false)
+      setBusyAction(null)
     }
   }
 
-  async function lookupOrder(orderIdValue = forms.adminLookupOrderId) {
-    if (!orderIdValue.trim()) {
-      setStatusMessage('Nhap order id de truy van.')
-      return
-    }
+  function write(
+    actionKey: string,
+    functionName: string,
+    args: readonly unknown[],
+    successMessage: string,
+    value?: bigint,
+  ) {
+    return runWrite(
+      actionKey,
+      (walletClient, account) =>
+        walletClient.writeContract({
+          account,
+          chain: activeChain,
+          address: contractAddress,
+          abi: deliveryAbi,
+          functionName,
+          args,
+          value,
+        } as Parameters<WalletClient['writeContract']>[0]),
+      successMessage,
+    )
+  }
 
+  const code = orderCode
+
+  const createOrder = (seller: string, metadataURI: string, amountEth: string) =>
+    write(
+      'createOrder',
+      'createOrder',
+      [seller as `0x${string}`, metadataURI],
+      L('Đã tạo đơn và nạp ký quỹ.', 'Order created and escrow funded.'),
+      parseEther(amountEth),
+    )
+
+  const assignShipper = (orderId: bigint, shipper: string) =>
+    write(`assign-${orderId}`, 'assignShipper', [orderId, shipper as `0x${string}`], L(`Đã phân công Người giao hàng cho đơn ${code(orderId)}.`, `Shipper assigned to order ${code(orderId)}.`))
+
+  const acceptAssignment = (orderId: bigint) =>
+    write(`accept-${orderId}`, 'acceptAssignment', [orderId], L(`Đã nhận việc đơn ${code(orderId)}.`, `Accepted order ${code(orderId)}.`))
+
+  const markDelivered = (orderId: bigint, proofHash: string) =>
+    write(`deliver-${orderId}`, 'markDelivered', [orderId, proofHash], L(`Đã báo cáo giao hàng đơn ${code(orderId)}.`, `Delivery reported for order ${code(orderId)}.`))
+
+  const confirmDelivery = (orderId: bigint) =>
+    write(`confirm-${orderId}`, 'confirmDelivery', [orderId], L(`Đã xác nhận nhận hàng đơn ${code(orderId)}. Thù lao đã ghi có cho Người giao hàng.`, `Receipt confirmed for order ${code(orderId)}. Payout credited to the Shipper.`))
+
+  const claimTimeout = (orderId: bigint) =>
+    write(`claimTimeout-${orderId}`, 'claimTimeout', [orderId], L(`Đã quyết toán quá hạn 48 giờ cho đơn ${code(orderId)}.`, `48-hour timeout settled for order ${code(orderId)}.`))
+
+  const cancelOrder = (orderId: bigint) =>
+    write(`cancel-${orderId}`, 'cancelOrder', [orderId], L(`Đã hủy đơn ${code(orderId)}, ký quỹ ròng hoàn về Người mua.`, `Order ${code(orderId)} cancelled; Net Escrow refunded to the Buyer.`))
+
+  async function raiseDispute(orderId: bigint, reason: string) {
+    // raiseDispute la payable: nguoi mo (buyer hoac shipper) phai gui dung disputeBond(orderId).
+    let bond: bigint
     try {
-      setLoading(true)
-      const result = await publicClient.readContract({
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'getOrder',
-        args: [BigInt(orderIdValue)],
-      })
-
-      setSelectedOrder(mapOrder(result))
-      setStatusMessage(`Da tai thong tin order #${orderIdValue}.`)
-    } catch (error) {
-      setSelectedOrder(null)
-      setStatusMessage(getErrorMessage(error))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function createOrder() {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'createOrder',
-        args: [forms.createSeller as `0x${string}`, forms.createMetadata],
-        value: parseEther(forms.createAmount),
-      })
-
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Buyer da tao order thanh cong.')
-  }
-
-  async function assignShipper() {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'assignShipper',
-        args: [BigInt(forms.sellerAssignOrderId), forms.sellerShipperAddress as `0x${string}`],
-      })
-
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Seller da gan shipper cho order.')
-  }
-
-  async function confirmDelivery() {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'confirmDelivery',
-        args: [BigInt(forms.buyerConfirmOrderId)],
-      })
-
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Buyer da xac nhan nhan hang.')
-  }
-
-  async function claimTimeout() {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'claimTimeout',
-        args: [BigInt(forms.timeoutOrderId)],
-      })
-
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Da claim timeout cho order da qua 48 gio.')
-  }
-
-  async function raiseDispute() {
-    await runWriteAction(async (walletClient) => {
-      const orderId = BigInt(forms.buyerDisputeOrderId)
-      // raiseDispute la payable: nguoi mo tranh chap (buyer HOAC shipper) phai dat coc
-      // dung bang disputeBond(orderId) (10% gia tri don), bi tich thu neu tranh chap vo can cu.
-      const bond = await publicClient.readContract({
+      bond = await publicClient.readContract({
         address: contractAddress,
         abi: deliveryAbi,
         functionName: 'disputeBond',
         args: [orderId],
       })
-
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'raiseDispute',
-        args: [orderId, forms.disputeReason],
-        value: bond,
-      })
-
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Da mo tranh chap va dat coc (se bi tich thu neu tranh chap vo can cu).')
+    } catch (error) {
+      setNotice({ kind: 'error', message: getErrorMessage(error) })
+      return false
+    }
+    return write(
+      `dispute-${orderId}`,
+      'raiseDispute',
+      [orderId, reason],
+      L(`Đã mở tranh chấp đơn ${code(orderId)} với tiền bảo chứng ${formatEther(bond)} ETH.`, `Dispute raised on order ${code(orderId)} with a ${formatEther(bond)} ETH bond.`),
+      bond,
+    )
   }
 
-  async function submitEvidence() {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'submitEvidence',
-        args: [BigInt(forms.evidenceOrderId), forms.evidenceHash],
-      })
+  const submitEvidence = (orderId: bigint, evidenceHash: string) =>
+    write(`evidence-${orderId}`, 'submitEvidence', [orderId, evidenceHash], L(`Đã nộp tham chiếu chứng cứ cho đơn ${code(orderId)}.`, `Evidence Reference submitted for order ${code(orderId)}.`))
 
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Da nop bang chung cho dispute.')
-  }
+  const resolveDispute = (orderId: bigint, favorBuyer: boolean) =>
+    write(
+      `resolve-${orderId}`,
+      'resolveDispute',
+      [orderId, favorBuyer],
+      favorBuyer
+        ? L(`Đã phán quyết Người mua thắng (đơn ${code(orderId)}).`, `Ruled for the Buyer (order ${code(orderId)}).`)
+        : L(`Đã phán quyết Người giao hàng thắng (đơn ${code(orderId)}).`, `Ruled for the Shipper (order ${code(orderId)}).`),
+    )
 
-  async function acceptAssignment() {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'acceptAssignment',
-        args: [BigInt(forms.shipperOrderId)],
-      })
+  const claimDisputeTimeout = (orderId: bigint) =>
+    write(`disputeTimeout-${orderId}`, 'claimDisputeTimeout', [orderId], L(`Đã chia ký quỹ 50/50 do tranh chấp quá hạn (đơn ${code(orderId)}).`, `Escrow split 50/50 after the dispute expired (order ${code(orderId)}).`))
 
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Shipper da nhan don.')
-  }
-
-  async function markDelivered() {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'markDelivered',
-        args: [BigInt(forms.shipperOrderId), forms.proofHash],
-      })
-
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Shipper da cap nhat trang thai giao hang.')
-  }
-
-  async function resolveDispute(favorBuyer: boolean) {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'resolveDispute',
-        args: [BigInt(forms.adminResolveOrderId), favorBuyer],
-      })
-
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, favorBuyer ? 'Admin da hoan tien cho buyer.' : 'Admin da giai ngan cho shipper.')
-  }
-
-  async function claimDisputeTimeout() {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'claimDisputeTimeout',
-        args: [BigInt(forms.disputeTimeoutOrderId)],
-      })
-
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Da claim dispute timeout va hoan tien cho buyer.')
-  }
-
-  // v1.1: CREATED (buyer/seller), ASSIGNED sau 24h, IN_TRANSIT sau 7 ngay - tien hoan ve buyer.
-  async function cancelOrder() {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'cancelOrder',
-        args: [BigInt(forms.cancelOrderId)],
-      })
-
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Da huy don va hoan tien cho buyer.')
-  }
-
-  async function withdraw() {
-    await runWriteAction(async (walletClient) => {
-      const hash = await walletClient.writeContract({
-        account: walletAddress as `0x${string}`,
-        chain: activeChain,
-        address: contractAddress,
-        abi: deliveryAbi,
-        functionName: 'withdraw',
-      })
-
-      await publicClient.waitForTransactionReceipt({ hash })
-    }, 'Da gui lenh withdraw thanh cong.')
-  }
+  const withdraw = () => write('withdraw', 'withdraw', [], L('Đã rút toàn bộ số dư có thể rút về ví.', 'Withdrawable Balance sent to your wallet.'))
 
   useEffect(() => {
-    refreshContractState().catch(() => {
-      setStatusMessage('Khong doc duoc contract local. Hay mo node Hardhat (npx hardhat node) hoac Anvil.')
-    })
-  }, [])
+    safeRefresh()
+    readWalletChain().catch(() => undefined)
+    // Tu ket noi lai neu vi da cap quyen tu truoc (khong bat popup).
+    window.ethereum
+      ?.request({ method: 'eth_accounts' })
+      .then((accounts) => {
+        const active = (accounts as string[])[0] ?? ''
+        if (active) {
+          walletRef.current = active
+          setWalletAddress(active)
+          safeRefresh(active)
+        }
+      })
+      .catch(() => undefined)
+  }, [safeRefresh])
+
+  // Dong ho cho dem nguoc va tu dong bo du lieu chain dinh ky.
+  useEffect(() => {
+    const clock = window.setInterval(() => setTick(Math.floor(Date.now() / 1000)), 1000)
+    const poll = window.setInterval(() => safeRefresh(), 15000)
+    return () => {
+      window.clearInterval(clock)
+      window.clearInterval(poll)
+    }
+  }, [safeRefresh])
 
   useEffect(() => {
     if (!window.ethereum?.on) return
-
     const handleAccountsChanged = (accounts: unknown) => {
-      const nextAccount = Array.isArray(accounts) ? String(accounts[0] ?? '') : ''
-      setWalletAddress(nextAccount)
-      refreshContractState(nextAccount).catch(() => undefined)
+      const next = Array.isArray(accounts) ? String(accounts[0] ?? '') : ''
+      walletRef.current = next
+      setWalletAddress(next)
+      safeRefresh(next)
     }
-
-    const handleChainChanged = () => {
-      connectWallet().catch(() => undefined)
+    const handleChainChanged = (chainIdHex: unknown) => {
+      setWalletChainId(Number.parseInt(String(chainIdHex), 16))
+      safeRefresh()
     }
-
     window.ethereum.on('accountsChanged', handleAccountsChanged)
     window.ethereum.on('chainChanged', handleChainChanged)
-
     return () => {
       window.ethereum?.removeListener?.('accountsChanged', handleAccountsChanged)
       window.ethereum?.removeListener?.('chainChanged', handleChainChanged)
     }
-  }, [])
+  }, [safeRefresh])
 
   return {
     walletAddress,
-    networkName,
-    statusMessage,
-    loading,
-    totalOrders,
+    walletChainId,
+    walletNetworkName: walletChainId === null ? L('Chưa xác định', 'Unknown') : chainLabel(walletChainId),
+    hasWallet: typeof window !== 'undefined' && Boolean(window.ethereum),
+    connectError,
+    dismissConnectError: () => setConnectError(null),
+    contractError,
+    wrongNetwork,
+    contractReachable,
+    notice,
+    dismissNotice,
+    busyAction,
     platformFeeRate,
-    withdrawableAmount,
+    paused,
+    withdrawable,
     ownerAddress,
+    nowSec,
     allOrders,
     buyerOrders,
     sellerOrders,
     shipperOrders,
     disputedOrders,
-    selectedOrder,
-    forms,
-    setField,
     connectWallet,
-    refreshContractState,
-    lookupOrder,
+    switchNetwork,
+    refresh: () => safeRefresh(),
     createOrder,
     assignShipper,
-    confirmDelivery,
-    claimTimeout,
-    raiseDispute,
-    submitEvidence,
     acceptAssignment,
     markDelivered,
+    confirmDelivery,
+    claimTimeout,
+    cancelOrder,
+    raiseDispute,
+    submitEvidence,
     resolveDispute,
     claimDisputeTimeout,
-    cancelOrder,
     withdraw,
   }
 }

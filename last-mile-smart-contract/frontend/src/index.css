@@ -1,80 +1,102 @@
-:root {
-  --bg: #f7f1ea;
-  --panel: rgba(255, 253, 250, 0.94);
-  --surface: #fffaf5;
-  --text: #63574f;
-  --text-muted: #7f7269;
-  --text-strong: #211912;
-  --border: #e5d6c8;
-  --border-soft: #efe3d8;
-  --accent: #cd542c;
-  --accent-strong: #a6401f;
-  --badge-bg: rgba(205, 84, 44, 0.12);
-  --shadow-soft: 0 18px 50px rgba(83, 53, 35, 0.08);
-  --sans: "Segoe UI", "Trebuchet MS", sans-serif;
-  --mono: "Consolas", "Courier New", monospace;
+@import 'tailwindcss';
 
-  color: var(--text);
-  background:
-    radial-gradient(circle at top left, rgba(240, 191, 157, 0.35), transparent 28%),
-    linear-gradient(180deg, #fdf8f3 0%, #f7f1ea 100%);
-  font-family: var(--sans);
-  font-size: 16px;
-  line-height: 1.6;
-  font-weight: 400;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Design tokens dong bo tu bo mockup DeliveryEscrow (ink navy / steel, IBM Plex). */
+@theme {
+  --color-ink-navy: #080f1c;
+  --color-on-ink: #ffffff;
+  --color-deep-navy: #101b2d;
+  --color-primary: #20334b;
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #101b2d;
+  --color-muted-steel: #354c66;
+  --color-soft-steel: #8da8c4;
+  --color-background: #f5f7fa;
+  --color-on-background: #080f1c;
+  --color-surface: #ffffff;
+  --color-on-surface: #080f1c;
+  --color-surface-muted: #edf1f6;
+  --color-on-surface-muted: #354c66;
+  --color-border: #d8e0ea;
+  --color-border-strong: #b8c4d4;
+  --color-success: #14532d;
+  --color-success-container: #ecfdf5;
+  --color-on-success-container: #14532d;
+  --color-warning: #92400e;
+  --color-warning-container: #fffbeb;
+  --color-on-warning-container: #92400e;
+  --color-error: #991b1b;
+  --color-on-error: #ffffff;
+  --color-error-container: #fef2f2;
+  --color-on-error-container: #991b1b;
+  --color-info: #1e3a8a;
+  --color-info-container: #eff6ff;
+  --color-on-info-container: #1e3a8a;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --text-headline-lg: 20px;
+  --text-headline-lg--line-height: 28px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 24px;
+  --text-headline-md--font-weight: 600;
+  --text-title-lg: 15px;
+  --text-title-lg--line-height: 22px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 13px;
+  --text-title-md--line-height: 18px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 14px;
+  --text-body-lg--line-height: 20px;
+  --text-body-md: 13px;
+  --text-body-md--line-height: 18px;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-label-lg: 13px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--font-weight: 600;
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--font-weight: 500;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
+html,
+body,
+#root {
+  min-height: 100%;
 }
 
 body {
   margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-on-background);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
 
-a {
-  color: inherit;
+dialog::backdrop {
+  background: rgb(8 15 28 / 0.5);
 }
 
-#root {
-  min-height: 100vh;
-}
-
-h1,
-h2,
-h3,
-p {
-  margin-top: 0;
-}
-
-h1,
-h2,
-h3 {
-  color: var(--text-strong);
-  line-height: 1.15;
-}
-
-h1 {
-  margin: 18px 0 16px;
-  font-size: clamp(2.25rem, 5vw, 4.4rem);
-  letter-spacing: -0.05em;
-}
-
-h2 {
-  font-size: clamp(1.6rem, 3vw, 2.3rem);
-  letter-spacing: -0.03em;
-}
-
-p {
-  margin-bottom: 0;
+button:disabled {
+  cursor: not-allowed;
 }

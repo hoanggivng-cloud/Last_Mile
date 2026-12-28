@@ -6,22 +6,51 @@ Giao diện demo React 19 + Vite + TypeScript cho `DeliveryContract`. Frontend k
 
 ## Kiến trúc
 
+Giao diện gồm 4 không gian làm việc theo vai trò, đồng bộ từ bộ mockup DeliveryEscrow (ink navy / steel, IBM Plex), dựng bằng Tailwind CSS v4 (`@tailwindcss/vite`; design token nằm trong `src/index.css`).
+
 | Thành phần | Vai trò |
 |---|---|
-| `src/hooks/useDeliveryContract.ts` | ABI (đã cập nhật theo v1.1), state form, mọi lệnh đọc/ghi contract, chọn mạng theo `VITE_NETWORK`. `publicClient` đọc qua HTTP JSON-RPC (`127.0.0.1:8545` khi chạy local, RPC Sepolia khi `VITE_NETWORK=sepolia`); `walletClient` gửi transaction qua MetaMask (EIP-1193). |
-| `src/hooks/useRole.ts` | Suy ra role từ dữ liệu on-chain: mọi ví đã kết nối thấy màn Buyer; màn Seller/Shipper hiện khi ví có đơn tương ứng; màn Admin hiện khi ví là `owner()`. |
-| `src/screens/*` | `ConnectScreen`, `BuyerScreen`, `SellerScreen`, `ShipperScreen`, `AdminScreen`. |
+| `src/hooks/useDeliveryContract.ts` | ABI v1.1 (không đổi), đọc/ghi contract qua viem. `publicClient` đọc qua HTTP JSON-RPC; `walletClient` gửi transaction qua MetaMask (EIP-1193). Theo dõi đồng hồ chain (đúng cả khi Hardhat tua thời gian), `paused()`, `pendingWithdrawals`, tự đồng bộ 15 giây/lần, rút gọn thông điệp revert. |
+| `src/hooks/useRole.ts` | Suy ra vai trò từ dữ liệu on-chain và chọn tab mặc định. |
+| `src/lib/orderModel.ts` | Nhãn trạng thái, hạn chót, phân bổ ký quỹ và danh sách thao tác hợp lệ theo vai trò — phản chiếu đúng các `require` của `DeliveryContract.sol`. |
+| `src/screens/BuyerWorkspace.tsx` | Người mua: danh sách đơn (tìm kiếm, lọc 8 trạng thái), trục trạng thái, sổ cái ký quỹ, nhật ký, thanh thao tác; hộp thoại tạo đơn có xem trước phí nền tảng. |
+| `src/screens/SellerDispatchDesk.tsx` | Người bán: hàng đợi theo giai đoạn, chế độ bảng, phân công Shipper. |
+| `src/screens/ShipperMobile.tsx` | Người giao hàng (bố cục mobile): Nhiệm vụ, Lịch sử, Tranh chấp, Thu nhập & rút tiền. |
+| `src/screens/OwnerDisputeWorkstation.tsx` | Quản trị viên: hàng đợi tranh chấp, trình bày & bằng chứng hai bên, xem trước giải ngân, ban hành phán quyết. |
 
-## Chức năng
+## Phân quyền
 
-- **Buyer**: tạo order, xác nhận nhận hàng, mở tranh chấp (tự đọc `disputeBond` và gửi kèm cọc), nộp bằng chứng, claim timeout 48h, xem lịch sử order.
-- **Seller**: xem đơn của mình, gán shipper.
-- **Shipper**: nhận đơn, đánh dấu đã giao (`proofHash`), nộp bằng chứng, rút tiền. Shipper mở tranh chấp qua form ở màn Buyer (hiển thị cho mọi ví).
-- **Admin (owner)**: xem tất cả order và danh sách tranh chấp, tra cứu chi tiết order, phân xử tranh chấp, claim dispute timeout, rút phí.
+| Vai trò | Điều kiện mở tab |
+|---|---|
+| Người mua | Mọi ví đã kết nối. |
+| Người bán | Ví là `seller` của ít nhất một đơn. |
+| Người giao hàng | Ví là `shipper` của ít nhất một đơn. |
+| Quản trị viên | Ví trùng `owner()`. |
 
-Chưa có trên giao diện: nút `cancelOrder` (hook đã có hàm `cancelOrder()`), `pause`/`unpause`, `setPlatformFeeRate` (owner gọi qua Hardhat console/script nếu cần).
+Tab không đủ điều kiện bị khóa (kèm lý do). Một ví có thể giữ nhiều vai trò và chuyển tab trên thanh điều hướng.
 
-`metadataURI`, `proofHash`, `evidenceHash` được nhập dạng chuỗi (mặc định `ipfs://…-demo`). Frontend **không** upload hay mã hóa file lên IPFS.
+## Luồng nghiệp vụ trên giao diện
+
+| Trạng thái | Người mua | Người bán | Người giao hàng | Quản trị viên |
+|---|---|---|---|---|
+| Chờ phân công | Hủy đơn | Phân công Shipper, hủy đơn | — | — |
+| Chờ nhận việc | Hủy sau 24h | Hủy sau 24h | Nhận việc | — |
+| Đang giao hàng | Hủy sau 7 ngày | Hủy sau 7 ngày | Báo cáo đã giao (`proofHash`) | — |
+| Chờ xác nhận | Xác nhận, mở tranh chấp (≤48h); tất toán quá hạn (>48h) | Tất toán quá hạn (>48h) | Mở tranh chấp (≤48h); tất toán quá hạn (>48h) | — |
+| Đang tranh chấp | Nộp bằng chứng (≤72h); tất toán 50/50 (>72h) | Tất toán 50/50 (>72h) | Nộp bằng chứng (≤72h); tất toán 50/50 (>72h) | Phán quyết trong cửa sổ [mở + 24h, mở + 72h]; tất toán 50/50 (>72h) |
+
+Mở tranh chấp tự đọc `disputeBond(orderId)` và gửi kèm cọc. Số dư `pendingWithdrawals` rút được ở thanh tiêu đề (Người mua, Quản trị viên) hoặc tab Thu nhập (Người giao hàng).
+
+Giao diện **không** có `pause`/`unpause`, `setPlatformFeeRate`, `transferOwnership` (owner gọi qua Hardhat console/script nếu cần).
+
+`metadataURI`, `proofHash`, `evidenceHash` được nhập dạng chuỗi. Frontend **không** upload hay mã hóa file lên IPFS; tham chiếu bằng chứng là do bên gửi tự khai.
+
+## Ngôn ngữ giao diện (VI/EN)
+
+- Bộ chuyển VI/EN nằm ở góc trên bên phải màn hình kết nối và trên thanh đầu trang, cạnh ví. Lựa chọn được lưu trong `localStorage` (`deliveryescrow.lang`) và gán vào `<html lang>`.
+- Chuỗi giao diện viết theo cặp `L('tiếng Việt', 'English')` (`src/lib/i18n.ts`). Thuật ngữ chuẩn nằm trong `term`: Người mua/Buyer, Người bán/Seller, Người giao hàng/Shipper, Quản trị viên/Owner, Phí dịch vụ giao hàng/Delivery Service Fee, Phí nền tảng/Platform Fee, Ký quỹ ròng/Net Escrow, Tiền bảo chứng tranh chấp/Dispute Bond, Số dư có thể rút/Withdrawable Balance, Quyết toán/Settlement, Tham chiếu chứng cứ/Evidence Reference.
+- Ngày giờ: VI `20/12/2026 08:15`, EN `20 Dec 2026, 08:15`. Dữ liệu người dùng nhập (mô tả đơn, lý do tranh chấp) hiển thị nguyên văn, không dịch.
+- Màn hình kết nối tách lỗi theo nguồn: VÍ (chưa cài MetaMask, từ chối kết nối), MẠNG (sai chain), HỢP ĐỒNG (không đọc được hợp đồng; kèm hướng dẫn và chi tiết lỗi trong mục "Thông tin kỹ thuật").
 
 ## Yêu cầu
 
@@ -69,6 +98,6 @@ Nếu deploy ra địa chỉ khác, sửa hằng số địa chỉ tương ứng
 
 ## Hạn chế đã biết
 
-- Thông báo sau `claimDisputeTimeout` ghi "hoàn tiền cho buyer", nhưng contract thực tế **chia đôi** `amount` (trạng thái `SPLIT`).
-- Sau mỗi lệnh ghi, hook tự tải lại order theo ô "Order ID" của Admin (mặc định `1`); nếu order đó chưa tồn tại, dòng trạng thái có thể hiện lỗi thoáng qua trước khi hiện thông báo thành công.
 - Toàn bộ order được tải bằng `getOrder(1..N)` mỗi lần làm mới — phù hợp demo, không phù hợp dữ liệu lớn.
+- Nhật ký đơn dựng từ các mốc thời gian lưu trong `Order` (tạo, phân công, nhận việc, giao, mở tranh chấp); thời điểm tất toán và nộp bằng chứng không được lưu on-chain nên không hiển thị giờ.
+- Hạn chót trên giao diện tính theo timestamp của block mới nhất; giao dịch sát hạn vẫn có thể bị contract từ chối nếu block kế tiếp vượt hạn.
