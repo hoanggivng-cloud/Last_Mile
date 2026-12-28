@@ -86,7 +86,7 @@ export function EscrowFlow({ order, feeRate }: { order: OrderDetails; feeRate?: 
         {cells.map(([t, v, sub]) => (
           <div key={t} className="p-sm rounded-sm bg-background border border-border flex flex-col justify-between gap-1">
             <span className="font-body text-label-md text-on-surface-muted">{t}</span>
-            <Mono className="text-mono-md text-on-surface">{v}</Mono>
+            <Mono className="text-mono-md text-on-surface break-words">{v}</Mono>
             <span className="font-body text-body-sm text-on-surface-muted">{sub}</span>
           </div>
         ))}
@@ -207,32 +207,36 @@ export function ActionDock({
   const { open, dialog } = useOrderActionDialog(contract)
   const actions = orderActions(order, role, { wallet: contract.walletAddress, now: contract.nowSec })
   return (
-    <section className="bg-surface border border-border-strong rounded-md p-md flex flex-wrap items-center justify-between gap-md">
-      <div className="flex flex-col min-w-0">
-        <span className="font-body text-title-md text-on-surface">{L('Thao tác khả dụng', 'Available actions')}</span>
-        <span className="font-body text-body-sm text-on-surface-muted">{hint}</span>
-      </div>
-      <div className="flex flex-wrap items-center gap-sm">
-        {actions.length === 0 ? (
-          <span className="font-body text-body-sm text-on-surface-muted">
-            {L('Không có thao tác nào cho vai trò của bạn ở trạng thái này.', 'No actions for your role in this state.')}
-          </span>
-        ) : (
-          actions.map((a) => (
-            <Button
-              key={a.kind}
-              variant={a.variant}
-              disabled={Boolean(a.disabledReason) || contract.busyAction !== null}
-              title={a.disabledReason}
-              onClick={() => open(order, a)}
-            >
-              {a.label}
-              {a.disabledReason ? <span className="font-normal text-body-sm">({a.disabledReason})</span> : null}
-            </Button>
-          ))
-        )}
-      </div>
-      {dialog}
-    </section>
+    // Dinh day man hinh de thao tac luon trong tam tay; nen dac de noi dung cuon phia sau khong lan vao.
+    <div className="sticky bottom-0 z-20 mt-auto -mx-md -mb-md lg:-mx-lg lg:-mb-lg px-md lg:px-lg py-sm bg-surface border-t border-border-strong">
+      <section aria-label={L('Thao tác khả dụng', 'Available actions')} className="flex flex-wrap items-center justify-between gap-x-md gap-y-sm">
+        <div className="flex flex-col min-w-0 flex-1 basis-[16rem]">
+          <span className="font-body text-title-md text-on-surface">{L('Thao tác khả dụng', 'Available actions')}</span>
+          <span className="font-body text-body-sm text-on-surface-muted">{hint}</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-sm w-full sm:w-auto">
+          {actions.length === 0 ? (
+            <span className="font-body text-body-sm text-on-surface-muted">
+              {L('Không có thao tác nào cho vai trò của bạn ở trạng thái này.', 'No actions for your role in this state.')}
+            </span>
+          ) : (
+            actions.map((a) => (
+              <Button
+                key={a.kind}
+                variant={a.variant}
+                className="flex-1 min-h-11 sm:flex-none sm:min-h-0"
+                disabled={Boolean(a.disabledReason) || contract.writeBlocked}
+                title={a.disabledReason}
+                onClick={() => open(order, a)}
+              >
+                {a.label}
+                {a.disabledReason ? <span className="font-normal text-body-sm">({a.disabledReason})</span> : null}
+              </Button>
+            ))
+          )}
+        </div>
+        {dialog}
+      </section>
+    </div>
   )
 }
