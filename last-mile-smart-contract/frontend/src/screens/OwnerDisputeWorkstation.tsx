@@ -1,12 +1,14 @@
+import { useMemo, useState } from 'react'
+import { OrderListItem } from '../components/OrderListItem'
+import { DisputeComparison, DisputePhases, EscrowLedger, LifecycleRail, OrderHeading, Participants, TimelineTable } from '../components/OrderPanels'
+import { DetailBody, Fact, MasterDetail, WithdrawFact, WorkspaceBar } from '../components/Workspace'
+import { Button, Card, Dialog, EmptyState } from '../components/ui'
+import { OrderStatus, type DeliveryHook, type OrderDetails } from '../hooks/useDeliveryContract'
 import { useOrderActionDialog } from '../hooks/useOrderActionDialog'
 import { cx } from '../lib/cx'
-import { useMemo, useState, type ReactNode } from 'react'
-import { EVIDENCE_WINDOW, OrderStatus, type DeliveryHook, type OrderDetails } from '../hooks/useDeliveryContract'
-import { formatDateTime, formatDuration, formatEth, orderCode, shortAddress } from '../lib/format'
-import { disputeOpenedAt, grossAmount, hadDispute, initiatorRole, orderActions, resolveWindow, roleLabels } from '../lib/orderModel'
-import { Deadlines, DisputeSubmissions, LifecycleRail, TimelineTable } from '../components/OrderPanels'
-import { Button, Dialog, EmptyState, Mono, StatusBadge } from '../components/ui'
+import { formatDateTime, formatEth, formatPercentBps, orderCode, shortAddress } from '../lib/format'
 import { L, term } from '../lib/i18n'
+import { hadDispute, initiatorRole, orderActions, resolveWindow, roleLabels } from '../lib/orderModel'
 
 export function OwnerDisputeWorkstation({ contract }: { contract: DeliveryHook }) {
   const cases = useMemo(
@@ -26,65 +28,85 @@ export function OwnerDisputeWorkstation({ contract }: { contract: DeliveryHook }
   const [selectedId, setSelectedId] = useState<bigint | null>(null)
   const selected = cases.find((o) => o.orderId === selectedId) ?? cases[0]
 
-  return (
-    <div className="flex-1 flex flex-col lg:flex-row min-h-0">
-      <aside className="lg:w-[320px] shrink-0 bg-surface border-b lg:border-b-0 lg:border-r border-border flex flex-col">
-        <div className="p-md border-b border-border flex items-center justify-between">
-          <h1 className="font-body text-title-lg text-on-surface">{L('Hàng đợi tranh chấp', 'Dispute queue')}</h1>
-          <Mono className={pending.length ? 'text-error' : 'text-on-surface-muted'}>{L(`${pending.length} chờ xử lý`, `${pending.length} pending`)}</Mono>
-        </div>
-        <div className="divide-y divide-border overflow-y-auto max-h-[40vh] lg:max-h-none">
-          {cases.length === 0 ? (
-            <EmptyState>{L('Chưa có tranh chấp nào trên hợp đồng.', 'No disputes on the contract yet.')}</EmptyState>
-          ) : (
-            cases.map((o) => {
-              const who = initiatorRole(o)
-              const open = o.status === OrderStatus.DISPUTED
-              return (
-                <button
-                  key={o.orderId.toString()}
-                  type="button"
-                  onClick={() => setSelectedId(o.orderId)}
-                  className={cx(
-                    'w-full text-left p-md flex flex-col gap-1',
-                    selected?.orderId === o.orderId ? 'bg-surface-muted border-l-2 border-l-primary' : 'bg-surface hover:bg-background',
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-sm">
-                    <span className="font-mono text-title-md text-on-surface">{orderCode(o.orderId)}</span>
-                    <StatusBadge order={o} />
-                  </div>
-                  <span className="font-body text-body-sm text-on-surface-muted">
-                    {L('Mở bởi', 'Raised by')}: {who ? roleLabels[who] : '—'} · {formatEth(o.amount)}
-                  </span>
-                  <Mono className={open ? 'text-warning' : 'text-on-surface-muted'}>
-                    {open ? `${L('Hạn', 'Deadline')}: ${formatDateTime(o.disputeDeadline)}` : L('Đã quyết toán', 'Settled')}
-                  </Mono>
-                </button>
-              )
-            })
-          )}
-        </div>
-      </aside>
+  const [showDetail, setShowDetail] = useState(false)
 
-      <main className="flex-1 bg-background p-md lg:p-lg flex flex-col gap-md overflow-y-auto">
-        {selected ? <CaseReview key={selected.orderId.toString()} contract={contract} order={selected} /> : (
-          <section className="bg-surface border border-border rounded-md">
-            <EmptyState>
-              {L(
-                'Không có hồ sơ để xem. Tranh chấp xuất hiện khi Người mua hoặc Người giao hàng mở tranh chấp trong 48 giờ sau khi giao.',
-                'Nothing to review. Disputes appear when the Buyer or Shipper raises one within 48 hours of delivery.',
-              )}
-            </EmptyState>
-          </section>
-        )}
-      </main>
-    </div>
+  return (
+    <>
+      <WorkspaceBar
+        hideOnPhone={showDetail && cases.length > 0}
+        title={L('Xử lý tranh chấp', 'Dispute resolution')}
+        facts={
+          <>
+            <Fact label={L('Trạng thái hợp đồng', 'Contract status')}>
+              <span className={cx('font-body text-body-md', contract.paused ? 'text-error' : 'text-success')}>{contract.paused ? L('Tạm dừng', 'Paused') : L('Đang hoạt động', 'Active')}</span>
+            </Fact>
+            <Fact label={term.platformFee}>{contract.platformFeeRate === null ? '—' : formatPercentBps(contract.platformFeeRate)}</Fact>
+            <WithdrawFact contract={contract} label={L('Phí có thể rút', 'Withdrawable fees')} />
+          </>
+        }
+      />
+      {cases.length === 0 ? (
+        <main className="flex-1 p-md lg:p-xl">
+          <EmptyState>
+            {L(
+              'Chưa có tranh chấp nào. Tranh chấp xuất hiện khi Người mua hoặc Người giao hàng mở trong 48 giờ sau khi giao.',
+              'No disputes yet. They appear when the Buyer or Shipper raises one within 48 hours of delivery.',
+            )}
+          </EmptyState>
+        </main>
+      ) : (
+        <MasterDetail
+          showDetail={showDetail}
+          onBack={() => setShowDetail(false)}
+          backLabel={L('Danh sách hồ sơ', 'All cases')}
+          list={
+            <div className="flex-1 md:min-h-0 md:overflow-y-auto">
+              {(
+                [
+                  [L('Chờ phân xử', 'Awaiting a ruling'), pending],
+                  [L('Đã quyết toán', 'Settled'), cases.filter((o) => o.status !== OrderStatus.DISPUTED)],
+                ] as [string, OrderDetails[]][]
+              ).map(([title, group]) => (
+                <section key={title}>
+                  <h2 className="sticky top-0 px-md py-2 bg-surface-muted border-b border-border flex justify-between font-body text-label-md text-on-surface-muted">
+                    {title}
+                    <span className="font-mono text-mono-sm">{group.length}</span>
+                  </h2>
+                  <div className="divide-y divide-border border-b border-border">
+                    {group.length === 0 ? <p className="px-md py-3 font-body text-body-sm text-on-surface-muted">{L('Không có hồ sơ.', 'No cases.')}</p> : null}
+                    {group.map((o) => {
+                      const who = initiatorRole(o)
+                      return (
+                        <OrderListItem
+                          key={o.orderId.toString()}
+                          order={o}
+                          now={contract.nowSec}
+                          amount={o.amount}
+                          active={selected?.orderId === o.orderId}
+                          attention={resolveWindow(o, contract.nowSec).ok}
+                          note={L(`${who ? roleLabels[who] : '—'} mở tranh chấp`, `Raised by the ${who ? roleLabels[who] : '—'}`)}
+                          onClick={() => {
+                            setSelectedId(o.orderId)
+                            setShowDetail(true)
+                          }}
+                        />
+                      )
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          }
+          detail={selected ? <CaseReview key={selected.orderId.toString()} contract={contract} order={selected} /> : null}
+        />
+      )}
+    </>
   )
 }
 
 function CaseReview({ contract, order }: { contract: DeliveryHook; order: OrderDetails }) {
-  const [verdict, setVerdict] = useState<'buyer' | 'shipper'>('buyer')
+  // Khong chon san ben thang: Quan tri vien phai chu dong chon.
+  const [verdict, setVerdict] = useState<'buyer' | 'shipper' | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const { open, dialog } = useOrderActionDialog(contract)
   const now = contract.nowSec
@@ -93,137 +115,81 @@ function CaseReview({ contract, order }: { contract: DeliveryHook; order: OrderD
   const resolveState = resolveWindow(order, now)
   const busy = contract.busyAction !== null
   const payout = order.amount + order.disputeBond
-  const winnerAddr = verdict === 'buyer' ? order.buyer : order.shipper
-  const winnerLabel = verdict === 'buyer' ? L('Người mua thắng', 'Rule for the Buyer') : L('Người giao hàng thắng', 'Rule for the Shipper')
+  const shipperHalf = order.amount / 2n
+  const buyerHalf = order.amount - shipperHalf
+  const winnerAddr = verdict === 'shipper' ? order.shipper : order.buyer
+  const winnerLabel = verdict === 'shipper' ? L('Người giao hàng thắng', 'Rule for the Shipper') : L('Người mua thắng', 'Rule for the Buyer')
   const otherActions = orderActions(order, 'owner', { wallet: contract.walletAddress, now })
 
-  const metaCells: [string, ReactNode][] = [
-    [L('Hồ sơ tranh chấp', 'Dispute case'), <span className="font-mono text-title-lg text-on-surface">{orderCode(order.orderId)}</span>],
-    [L('Bên mở tranh chấp', 'Raised by'), <Mono className="text-on-surface">{who ? `${roleLabels[who]} (${shortAddress(order.disputeInitiator)})` : '—'}</Mono>],
-    [term.netEscrow, <Mono className="text-mono-md text-on-surface">{formatEth(order.amount)}</Mono>],
-    [term.bond, <Mono className="text-mono-md text-on-surface">{formatEth(order.disputeBond)}</Mono>],
-    [
-      L('Điều kiện phán quyết', 'Ruling window'),
-      <span className={cx('font-body text-body-sm', resolveState.ok ? 'text-success' : 'text-warning')}>
-        {!isOpen
-          ? L('Đã quyết toán', 'Settled')
-          : resolveState.ok
-            ? L(`Đang mở (còn ${formatDuration(order.disputeDeadline - now)})`, `Open (${formatDuration(order.disputeDeadline - now)} left)`)
-            : now > order.disputeDeadline
-              ? L('Đã quá hạn 72 giờ', 'Past the 72-hour deadline')
-              : L(
-                  `Chưa mở (còn ${formatDuration(disputeOpenedAt(order) + EVIDENCE_WINDOW - now)})`,
-                  `Not open yet (${formatDuration(disputeOpenedAt(order) + EVIDENCE_WINDOW - now)} left)`,
-                )}
-      </span>,
-    ],
-  ]
-
   const resolve = async () => {
+    if (!verdict) return
     const ok = await contract.resolveDispute(order.orderId, verdict === 'buyer')
     if (ok) setConfirmOpen(false)
   }
 
   return (
-    <>
-      <section className="bg-surface border border-border rounded-md p-md grid grid-cols-2 md:grid-cols-5 gap-md">
-        {metaCells.map(([label, value]) => (
-          <div key={label}>
-            <span className="font-body text-label-md text-on-surface-muted block">{label}</span>
-            {value}
-          </div>
-        ))}
-      </section>
-
-      <DisputeSubmissions order={order} />
-
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-md">
-        <div className="lg:col-span-5 flex flex-col gap-md">
-          <Deadlines order={order} now={now} />
-        </div>
-        <div className="lg:col-span-7 bg-surface border border-border rounded-md p-md flex flex-col gap-sm">
-          <h3 className="font-body text-title-md text-on-surface">{L('Quyết toán dự kiến', 'Projected settlement')}</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-sm">
-            {(
-              [
-                [term.serviceFee, grossAmount(order)],
-                [term.platformFee, order.platformFee],
-                [term.netEscrow, order.amount],
-                [term.bond, order.disputeBond],
-              ] as [string, bigint][]
-            ).map(([t, v]) => (
-              <div key={t} className="p-sm rounded-sm bg-background border border-border">
-                <span className="font-body text-label-md text-on-surface-muted block">{t}</span>
-                <Mono className="text-mono-md break-words">{formatEth(v)}</Mono>
-              </div>
-            ))}
-          </div>
-          {isOpen ? (
-            <p className="p-sm rounded-sm bg-surface-muted border border-border font-body text-body-md text-on-surface">
-              {L('Xem trước phán quyết', 'Ruling preview')} <strong>{winnerLabel}</strong>:{' '}
-              {L(
-                `ghi có ${formatEth(payout)} (${formatEth(order.amount)} ký quỹ ròng + ${formatEth(order.disputeBond)} tiền bảo chứng) cho ${roleLabels[verdict]} (${shortAddress(winnerAddr)}). Tiền bảo chứng ${who === verdict ? 'được hoàn cho bên mở tranh chấp' : 'bị chuyển từ bên mở tranh chấp sang bên thắng'}.`,
-                `${formatEth(payout)} (${formatEth(order.amount)} Net Escrow + ${formatEth(order.disputeBond)} Dispute Bond) credited to the ${roleLabels[verdict]} (${shortAddress(winnerAddr)}). The bond is ${who === verdict ? 'returned to the initiator' : 'forfeited by the initiator to the winner'}.`,
-              )}
-            </p>
-          ) : null}
-        </div>
-      </section>
+    <DetailBody>
+      <OrderHeading order={order} amountLabel={isOpen ? L('Ký quỹ ròng và bảo chứng', 'Net Escrow and bond') : term.netEscrow} amount={isOpen ? payout : order.amount} />
+      {isOpen ? (
+        <Card title={L('Thời hạn phân xử', 'Ruling timeline')}>
+          <DisputePhases order={order} now={now} />
+        </Card>
+      ) : (
+        <LifecycleRail order={order} />
+      )}
+      <DisputeComparison order={order} />
 
       {isOpen ? (
-        <section className="bg-surface border border-border-strong rounded-md p-md flex flex-col gap-md">
-          <h3 className="font-body text-title-md text-on-surface">
-            {L('Phán quyết (chọn một trong hai kết quả toàn phần)', 'Verdict (choose one of two full outcomes)')}
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
+        <section className="bg-surface border border-border-strong border-l-4 border-l-primary rounded-md p-md lg:p-5 flex flex-col gap-md">
+          <div>
+            <h3 className="font-body text-title-lg text-on-surface">{L('Phán quyết', 'Ruling')}</h3>
+            <p className="font-body text-body-md text-on-surface-muted">{L('Bên thắng nhận toàn bộ ký quỹ ròng và tiền bảo chứng. Không thể thay đổi sau khi ghi nhận.', 'The winner receives all Net Escrow and the bond. This cannot be changed once recorded.')}</p>
+          </div>
+          <fieldset className="m-0 p-0 border-0 grid grid-cols-1 @min-[620px]:grid-cols-2 gap-md">
+            <legend className="sr-only">{L('Chọn bên thắng', 'Choose the winner')}</legend>
             {(['buyer', 'shipper'] as const).map((v) => (
-              <label
-                key={v}
-                className={cx(
-                  'p-sm rounded-sm cursor-pointer flex items-start gap-sm',
-                  verdict === v ? 'border-2 border-primary bg-surface-muted' : 'border border-border bg-surface hover:bg-background',
-                )}
-              >
-                <input type="radio" name="verdict" checked={verdict === v} onChange={() => setVerdict(v)} className="mt-0.5 accent-primary" />
-                <div>
-                  <span className="font-body text-title-md text-on-surface block">
-                    {v === 'buyer'
-                      ? L('Người mua thắng (đơn chuyển sang Đã hủy)', 'Rule for the Buyer (order becomes Cancelled)')
-                      : L('Người giao hàng thắng (đơn chuyển sang Hoàn thành)', 'Rule for the Shipper (order becomes Completed)')}
-                  </span>
+              <label key={v} className={cx('rounded-sm cursor-pointer p-md flex gap-3 border', verdict === v ? 'border-primary bg-surface-muted ring-1 ring-primary' : 'border-border-strong hover:bg-background')}>
+                <input type="radio" name="verdict" checked={verdict === v} onChange={() => setVerdict(v)} className="mt-1 w-4 h-4 accent-primary shrink-0" />
+                <span className="flex-1 min-w-0 flex flex-col gap-1">
+                  <span className="font-body text-title-lg text-on-surface">{v === 'buyer' ? L('Người mua thắng', 'Buyer wins') : L('Người giao hàng thắng', 'Shipper wins')}</span>
+                  <span className="font-mono text-headline-md text-on-surface">{formatEth(payout)}</span>
                   <span className="font-body text-body-sm text-on-surface-muted">
-                    {L(
-                      `Ghi có ${formatEth(order.amount)} ký quỹ ròng + ${formatEth(order.disputeBond)} tiền bảo chứng cho ${roleLabels[v]}.`,
-                      `Credits ${formatEth(order.amount)} Net Escrow + ${formatEth(order.disputeBond)} Dispute Bond to the ${roleLabels[v]}.`,
-                    )}
+                    {L(`Ghi có cho ${roleLabels[v]}. Đơn chuyển sang ${v === 'buyer' ? 'Đã hủy' : 'Hoàn thành'}. `, `Credited to the ${roleLabels[v]}. The order becomes ${v === 'buyer' ? 'Cancelled' : 'Completed'}. `)}
+                    {who === v ? L('Bảo chứng được hoàn cho bên mở tranh chấp.', 'The bond returns to the initiator.') : L('Bên mở tranh chấp mất tiền bảo chứng.', 'The initiator forfeits the bond.')}
                   </span>
-                </div>
+                </span>
               </label>
             ))}
-          </div>
-          {!resolveState.ok ? <p className="font-body text-body-sm text-warning">{resolveState.reason}</p> : null}
-          <div className="flex flex-wrap justify-end gap-sm">
-            {otherActions.map((a) => (
-              <Button
-                key={a.kind}
-                variant="secondary"
-                disabled={Boolean(a.disabledReason) || contract.writeBlocked}
-                title={a.disabledReason}
-                onClick={() => open(order, a)}
-              >
-                {a.label}
-              </Button>
-            ))}
-            <Button disabled={!resolveState.ok || contract.writeBlocked} onClick={() => setConfirmOpen(true)}>
+          </fieldset>
+          <p className="font-body text-body-sm text-on-surface-muted">
+            {L(
+              `Nếu không phán quyết trước ${formatDateTime(order.disputeDeadline)}: chia ký quỹ ròng, Người mua ${formatEth(buyerHalf)} và Người giao hàng ${formatEth(shipperHalf)}; bảo chứng ${formatEth(order.disputeBond)} hoàn cho ${who ? roleLabels[who] : ''}.`,
+              `Without a ruling by ${formatDateTime(order.disputeDeadline)}: Net Escrow is split, ${formatEth(buyerHalf)} to the Buyer and ${formatEth(shipperHalf)} to the Shipper; the ${formatEth(order.disputeBond)} bond returns to the ${who ? roleLabels[who] : ''}.`,
+            )}
+          </p>
+          <div className="flex flex-col @min-[620px]:flex-row @min-[620px]:items-center justify-between gap-3 border-t border-border pt-md">
+            <span className={cx('font-body text-body-md', resolveState.ok ? 'text-on-surface-muted' : 'text-warning')}>
+              {resolveState.ok ? (verdict ? L(`Đã chọn: ${winnerLabel}`, `Selected: ${winnerLabel}`) : L('Chọn một bên để ghi nhận phán quyết.', 'Choose a side to record the ruling.')) : resolveState.reason}
+            </span>
+            <Button size="lg" className="shrink-0" disabled={!verdict || !resolveState.ok || contract.writeBlocked} onClick={() => setConfirmOpen(true)}>
               {L('Ghi nhận phán quyết', 'Record verdict')}
             </Button>
           </div>
+          {otherActions
+            .filter((a) => !a.disabledReason)
+            .map((a) => (
+              <Button key={a.kind} variant="secondary" disabled={contract.writeBlocked} onClick={() => open(order, a)}>
+                {a.label}
+              </Button>
+            ))}
         </section>
       ) : null}
 
-      <LifecycleRail order={order} />
-
-      <TimelineTable order={order} />
+      <EscrowLedger order={order} />
+      <div className="grid gap-md lg:gap-5 @min-[720px]:grid-cols-2 items-start">
+        <Participants order={order} you="owner" />
+        <TimelineTable order={order} />
+      </div>
 
       <Dialog
         open={confirmOpen}
@@ -250,6 +216,6 @@ function CaseReview({ contract, order }: { contract: DeliveryHook; order: OrderD
         </p>
       </Dialog>
       {dialog}
-    </>
+    </DetailBody>
   )
 }
