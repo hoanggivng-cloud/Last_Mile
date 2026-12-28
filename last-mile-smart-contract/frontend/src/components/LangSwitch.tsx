@@ -27,7 +27,7 @@ export function LangSwitch({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
             aria-pressed={active}
             onClick={() => setLang(o.value)}
             className={cx(
-              'min-w-9 px-2 py-1 rounded-sm font-mono text-mono-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-soft-steel',
+              'min-w-9 min-h-9 md:min-h-7 px-1.5 md:px-2 rounded-sm font-mono text-mono-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-soft-steel',
               active
                 ? 'bg-primary text-on-primary'
                 : dark
