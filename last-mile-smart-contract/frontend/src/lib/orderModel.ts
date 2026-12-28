@@ -433,7 +433,7 @@ export function orderActions(order: OrderDetails, role: Role, ctx: Ctx): OrderAc
           label: L('Báo cáo đã giao hàng', 'Report delivery'),
           variant: 'primary',
           input: {
-            label: L('Tham chiếu chứng cứ giao hàng (proofHash)', 'Delivery Evidence Reference (proofHash)'),
+            label: L('Chứng cứ giao hàng: mã biên bản hoặc đường dẫn', 'Delivery evidence: handover record ID or link'),
             placeholder: L('ipfs://… hoặc mã biên bản bàn giao', 'ipfs://… or handover record ID'),
             defaultValue: '',
           },
