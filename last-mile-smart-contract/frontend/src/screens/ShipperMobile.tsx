@@ -1,283 +1,224 @@
-import { useOrderActionDialog } from '../hooks/useOrderActionDialog'
-import { cx } from '../lib/cx'
 import { useMemo, useState } from 'react'
-import { OrderStatus, type DeliveryHook, type OrderDetails } from '../hooks/useDeliveryContract'
-import { formatDate, formatDateTime, formatEth, formatEthOrDash, formatShortDateTime, orderCode, shortAddress } from '../lib/format'
+import { OrderListItem } from '../components/OrderListItem'
+import { ActionPanel, Deadlines, DisputeComparison, DisputePhases, EscrowLedger, LifecycleRail, OrderHeading, Participants, TimelineTable } from '../components/OrderPanels'
+import { DetailBody, Fact, Tabs, WithdrawFact, WorkspaceBar } from '../components/Workspace'
+import { Button, Card, EmptyState, Mono, StatusBadge } from '../components/ui'
+import { OrderStatus, sameAddress, type DeliveryHook, type OrderDetails } from '../hooks/useDeliveryContract'
+import { useSettledAt } from '../hooks/useSettledAt'
+import { cx } from '../lib/cx'
+import { formatDate, formatEth, formatEthOrDash, orderCode } from '../lib/format'
 import { L, term } from '../lib/i18n'
-import { deadlineRows, isActive, lifecycleStep, lifecycleSteps, nextDeadline, orderActions, settlement, statusMeta } from '../lib/orderModel'
-import { Button, EmptyState, EvidenceRef, Mono, Row, StatusBadge } from '../components/ui'
+import { isActive, orderHint, settlement } from '../lib/orderModel'
+import { needsAttention, totalWithdrawn } from '../lib/workspaceModel'
 
 type Tab = 'task' | 'history' | 'dispute' | 'earnings'
-
-const TABS: { key: Tab; label: () => string }[] = [
-  { key: 'task', label: () => L('Nhiệm vụ', 'Tasks') },
-  { key: 'history', label: () => L('Lịch sử', 'History') },
-  { key: 'dispute', label: () => L('Tranh chấp', 'Disputes') },
-  { key: 'earnings', label: () => L('Thu nhập', 'Earnings') },
-]
-
 const TASK_STATUSES: number[] = [OrderStatus.ASSIGNED, OrderStatus.IN_TRANSIT, OrderStatus.DELIVERED]
 
 export function ShipperMobile({ contract }: { contract: DeliveryHook }) {
   const orders = useMemo(() => [...contract.shipperOrders].sort((a, b) => Number(b.orderId - a.orderId)), [contract.shipperOrders])
-  const tasks = orders.filter((o) => TASK_STATUSES.includes(o.status))
-  const disputes = orders.filter((o) => o.status === OrderStatus.DISPUTED)
+  const ctx = { wallet: contract.walletAddress, now: contract.nowSec }
+  const attention = (o: OrderDetails) => needsAttention(o, 'shipper', ctx)
+  // Viec can lam ngay len dau, con lai giu thu tu moi nhat truoc.
+  const byAttention = (list: OrderDetails[]) => [...list.filter(attention), ...list.filter((o) => !attention(o))]
+  const tasks = byAttention(orders.filter((o) => TASK_STATUSES.includes(o.status)))
+  const disputes = byAttention(orders.filter((o) => o.status === OrderStatus.DISPUTED))
   const history = orders.filter((o) => !isActive(o))
-  const locked = orders.filter(isActive).reduce((sum, o) => sum + o.amount, 0n)
-
+  const active = orders.filter(isActive)
+  const locked = active.reduce((sum, o) => sum + o.amount, 0n)
   const [tab, setTab] = useState<Tab>('task')
-  const [taskId, setTaskId] = useState<bigint | null>(null)
-  const task = tasks.find((o) => o.orderId === taskId) ?? tasks[0]
-  const { open, dialog } = useOrderActionDialog(contract)
-  const busy = contract.busyAction !== null
-
-  const taskActions = task ? orderActions(task, 'shipper', { wallet: contract.walletAddress, now: contract.nowSec }) : []
-  const dominant = taskActions.find((a) => a.variant === 'primary')
-  const secondary = taskActions.filter((a) => a !== dominant)
+  const [selectedId, setSelectedId] = useState<bigint | null>(null)
 
   return (
-    <div className="flex-1 w-full max-w-[480px] mx-auto flex flex-col bg-background sm:border-x border-border">
-      <nav className="bg-surface border-b border-border grid grid-cols-4" aria-label={L('Điều hướng Người giao hàng', 'Shipper navigation')}>
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setTab(t.key)}
-            className={cx('py-2.5 font-body text-label-md', tab === t.key ? 'text-primary border-b-2 border-primary' : 'text-on-surface-muted')}
-          >
-            {t.label()}
-            {t.key === 'dispute' && disputes.length > 0 ? <span className="ml-1 text-error">({disputes.length})</span> : null}
-          </button>
+    <>
+      <WorkspaceBar
+        title={L('Giao hàng', 'Deliveries')}
+        facts={
+          <>
+            <Fact label={L('Thù lao đang khóa', 'Payout locked')}>{formatEth(locked)}</Fact>
+            <WithdrawFact contract={contract} />
+          </>
+        }
+      >
+        <Tabs<Tab>
+          label={L('Điều hướng Người giao hàng', 'Shipper navigation')}
+          className="px-md lg:px-lg max-md:!gap-0 max-md:justify-between"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { key: 'task', label: L('Nhiệm vụ', 'Tasks'), count: tasks.length },
+            { key: 'dispute', label: L('Tranh chấp', 'Disputes'), count: disputes.length, alert: true },
+            { key: 'history', label: L('Lịch sử', 'History') },
+            { key: 'earnings', label: L('Thu nhập', 'Earnings') },
+          ]}
+        />
+      </WorkspaceBar>
+      {tab === 'task' || tab === 'dispute' ? (
+        <WorkBoard
+          contract={contract}
+          orders={tab === 'task' ? tasks : disputes}
+          attention={attention}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          empty={
+            tab === 'task'
+              ? L('Không có nhiệm vụ đang mở. Đơn mới sẽ xuất hiện khi Người bán phân công cho ví này.', 'No open tasks. New orders appear when a Seller assigns this wallet.')
+              : L('Không có tranh chấp đang mở.', 'No open disputes.')
+          }
+        />
+      ) : tab === 'history' ? (
+        <History orders={history} />
+      ) : (
+        <Earnings contract={contract} history={history} locked={locked} activeCount={active.length} />
+      )}
+    </>
+  )
+}
+
+/** Dien thoai: hang don vuot ngang ngay tren chi tiet, khong them buoc mo. Tu 768px: danh sach ben trai. */
+function WorkBoard({ contract, orders, attention, selectedId, onSelect, empty }: { contract: DeliveryHook; orders: OrderDetails[]; attention: (o: OrderDetails) => boolean; selectedId: bigint | null; onSelect: (id: bigint) => void; empty: string }) {
+  const selected = orders.find((o) => o.orderId === selectedId) ?? orders[0]
+  if (!selected)
+    return (
+      <main className="flex-1 p-md lg:p-lg">
+        <EmptyState>{empty}</EmptyState>
+      </main>
+    )
+  const disputed = selected.status === OrderStatus.DISPUTED
+  return (
+    <div className="flex-1 min-h-0 flex flex-col md:grid md:grid-cols-[304px_minmax(0,1fr)] lg:grid-cols-[336px_minmax(0,1fr)] 2xl:grid-cols-[400px_minmax(0,1fr)]">
+      <aside
+        aria-label={L('Danh sách nhiệm vụ', 'Task list')}
+        className="flex md:block gap-sm overflow-x-auto md:overflow-x-hidden md:overflow-y-auto max-md:px-md max-md:py-3 md:bg-surface md:border-r border-border md:divide-y md:divide-border shrink-0 md:min-h-0"
+      >
+        {orders.map((o) => (
+          <OrderListItem
+            key={o.orderId.toString()}
+            order={o}
+            now={contract.nowSec}
+            amount={o.amount}
+            attention={attention(o)}
+            active={selected.orderId === o.orderId}
+            onClick={() => onSelect(o.orderId)}
+            className={cx('max-md:w-64 max-md:shrink-0 max-md:bg-surface max-md:rounded-sm max-md:border', selected.orderId === o.orderId ? 'max-md:border-primary max-md:border-l-4' : 'max-md:border-border', orders.length === 1 && 'max-md:hidden')}
+          />
         ))}
-      </nav>
-
-      {tab === 'task' ? (
-        <main className="flex-1 p-md flex flex-col gap-md pb-36">
-          {tasks.length === 0 ? (
-            <section className="bg-surface border border-border rounded-md">
-              <EmptyState>
-                {L(
-                  'Không có nhiệm vụ đang mở. Đơn mới sẽ xuất hiện khi Người bán phân công cho ví này.',
-                  'No open tasks. New orders appear when a Seller assigns this wallet.',
-                )}
-              </EmptyState>
-            </section>
+      </aside>
+      <main className="relative min-w-0 max-md:flex-1 max-md:flex md:min-h-0 md:overflow-y-auto">
+        <DetailBody key={selected.orderId.toString()}>
+          <OrderHeading order={selected} amountLabel={L('Thù lao khi hoàn tất', 'Payout on completion')} amount={selected.amount} />
+          <ActionPanel contract={contract} order={selected} role="shipper" hint={orderHint(selected, 'shipper')} />
+          {disputed ? (
+            <Card title={L('Thời hạn phân xử', 'Ruling timeline')}>
+              <DisputePhases order={selected} now={contract.nowSec} />
+            </Card>
           ) : (
-            <>
-              <div className="grid grid-cols-2 gap-xs">
-                {tasks.map((o) => (
-                  <button
-                    key={o.orderId.toString()}
-                    type="button"
-                    onClick={() => setTaskId(o.orderId)}
-                    className={cx(
-                      'p-sm rounded-sm text-left',
-                      task?.orderId === o.orderId ? 'bg-primary text-on-primary' : 'bg-surface border border-border text-on-surface',
-                    )}
-                  >
-                    <span className="font-mono text-mono-sm block">{orderCode(o.orderId)}</span>
-                    <span className="font-body text-label-md">{statusMeta(o).label}</span>
-                  </button>
-                ))}
-              </div>
-
-              {task ? (
-                <>
-                  <section className="bg-surface border border-border rounded-md p-md flex flex-col gap-sm">
-                    <div className="flex items-center justify-between">
-                      <h1 className="font-mono text-title-lg text-on-surface">{orderCode(task.orderId)}</h1>
-                      <StatusBadge order={task} size="md" />
-                    </div>
-                    <p className="font-body text-body-md text-on-surface break-all">{task.metadataURI || '—'}</p>
-                    <div className="pt-sm border-t border-border divide-y divide-border font-body text-body-sm">
-                      <Row label={L('Ký quỹ ròng (thù lao)', 'Net Escrow (payout)')}>
-                        <Mono className="text-mono-md text-on-surface">{formatEth(task.amount)}</Mono>
-                      </Row>
-                      {deadlineRows(task, contract.nowSec).slice(0, 1).map((r) => (
-                        <Row key={r.label} label={r.label}>
-                          <Mono className="text-warning">{r.value}</Mono>
-                        </Row>
-                      ))}
-                      <Row label={term.buyer}>
-                        <Mono title={task.buyer}>{shortAddress(task.buyer)}</Mono>
-                      </Row>
-                      <Row label={L('Người bán phân công', 'Assigned by Seller')}>
-                        <Mono title={task.seller}>{shortAddress(task.seller)}</Mono>
-                      </Row>
-                    </div>
-                  </section>
-
-                  <section className="bg-surface border border-border rounded-md p-md flex flex-col gap-sm">
-                    <h2 className="font-body text-title-md text-on-surface">{L('Tiến trình giao hàng', 'Delivery progress')}</h2>
-                    <ol className="flex flex-col gap-sm pl-2 border-l-2 border-border">
-                      {lifecycleSteps().map((label, idx) => {
-                        const n = idx + 1
-                        const step = lifecycleStep(task)
-                        const times = [task.createdAt, task.assignedAt, task.pickupTime, task.deliveredAt, 0n]
-                        return (
-                          <li key={label} className="pl-3">
-                            <span
-                              className={cx(
-                                'font-body text-label-md block',
-                                n < step ? 'text-success' : n === step ? 'text-primary font-semibold' : 'text-on-surface-muted',
-                              )}
-                            >
-                              {n}. {label}
-                              {n === step ? L(' (hiện tại)', ' (current)') : ''}
-                            </span>
-                            {n <= step && times[idx] > 0n ? <Mono className="text-on-surface-muted">{formatShortDateTime(times[idx])}</Mono> : null}
-                          </li>
-                        )
-                      })}
-                    </ol>
-                  </section>
-
-                  {task.status === OrderStatus.DELIVERED ? (
-                    <section className="bg-surface border border-border rounded-md p-md flex flex-col gap-1">
-                      <span className="font-body text-label-md text-on-surface-muted">{L('Tham chiếu chứng cứ giao hàng đã nộp', 'Submitted delivery Evidence Reference')}</span>
-                      <EvidenceRef value={task.proofHash} />
-                    </section>
-                  ) : null}
-
-                  {secondary.length > 0 ? (
-                    <div className="flex flex-col gap-sm">
-                      {secondary.map((a) => (
-                        <Button
-                          key={a.kind}
-                          variant="secondary"
-                          className="w-full min-h-11"
-                          disabled={Boolean(a.disabledReason) || contract.writeBlocked}
-                          title={a.disabledReason}
-                          onClick={() => open(task, a)}
-                        >
-                          {a.label}
-                        </Button>
-                      ))}
-                    </div>
-                  ) : null}
-                </>
-              ) : null}
-            </>
+            <LifecycleRail order={selected} />
           )}
-
-          {task ? (
-            <footer className="fixed bottom-0 inset-x-0 z-20">
-              <div className="max-w-[480px] mx-auto bg-surface border-t border-border p-sm">
-                {dominant ? (
-                  <Button size="lg" className="w-full" disabled={Boolean(dominant.disabledReason) || contract.writeBlocked} onClick={() => open(task, dominant)}>
-                    {busy ? term.sending : dominant.label}
-                  </Button>
-                ) : (
-                  <Button size="lg" className="w-full" disabled>
-                    {task.status === OrderStatus.DELIVERED
-                      ? L(`Chờ Người mua xác nhận đến ${formatShortDateTime(nextDeadline(task))}`, `Awaiting Buyer confirmation until ${formatShortDateTime(nextDeadline(task))}`)
-                      : L('Không có thao tác chính', 'No primary action')}
-                  </Button>
-                )}
-              </div>
-            </footer>
-          ) : null}
-        </main>
-      ) : null}
-
-      {tab === 'history' ? (
-        <main className="flex-1 p-md flex flex-col gap-sm pb-20">
-          <h1 className="font-body text-title-lg text-on-surface">{L('Lịch sử giao hàng', 'Delivery history')}</h1>
-          <div className="bg-surface border border-border rounded-md divide-y divide-border">
-            {history.length === 0 ? (
-              <EmptyState>{L('Chưa có đơn nào được quyết toán.', 'No settled orders yet.')}</EmptyState>
-            ) : (
-              history.map((o) => <HistoryRow key={o.orderId.toString()} order={o} />)
-            )}
+          <DisputeComparison order={selected} />
+          <div className="grid gap-md lg:gap-5 @min-[720px]:grid-cols-2 items-start">
+            {disputed ? null : <Deadlines order={selected} now={contract.nowSec} />}
+            <Participants order={selected} you="shipper" />
+            {disputed ? <TimelineTable order={selected} /> : null}
           </div>
-        </main>
-      ) : null}
-
-      {tab === 'dispute' ? (
-        <main className="flex-1 p-md flex flex-col gap-md pb-20">
-          <h1 className="font-body text-title-lg text-on-surface">{L('Tranh chấp cần phản hồi', 'Disputes to respond to')}</h1>
-          {disputes.length === 0 ? (
-            <section className="bg-surface border border-border rounded-md">
-              <EmptyState>{L('Không có tranh chấp đang mở.', 'No open disputes.')}</EmptyState>
-            </section>
-          ) : (
-            disputes.map((o) => {
-              const acts = orderActions(o, 'shipper', { wallet: contract.walletAddress, now: contract.nowSec })
-              return (
-                <section key={o.orderId.toString()} className="bg-surface border border-border rounded-md p-md flex flex-col gap-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-title-md">{orderCode(o.orderId)}</span>
-                    <StatusBadge order={o} size="md" />
-                  </div>
-                  <p className="font-body text-body-sm text-on-surface-muted">
-                    {term.netEscrow}: {formatEth(o.amount)} · {L('Hạn', 'Deadline')}: {formatDateTime(o.disputeDeadline)}
-                  </p>
-                  <p className="font-body text-body-md text-on-surface">
-                    <span className="text-on-surface-muted">{L('Lý do: ', 'Reason: ')}</span>
-                    {o.disputeReason}
-                  </p>
-                  <div className="p-sm rounded-sm bg-background border border-border flex flex-col gap-1">
-                    <span className="font-body text-label-md text-on-surface-muted">{L('Tham chiếu chứng cứ của bạn', 'Your Evidence Reference')}</span>
-                    <EvidenceRef value={o.shipperEvidenceHash} />
-                  </div>
-                  {acts.map((a) => (
-                    <Button
-                      key={a.kind}
-                      size="lg"
-                      variant={a.variant}
-                      className="w-full"
-                      disabled={Boolean(a.disabledReason) || contract.writeBlocked}
-                      title={a.disabledReason}
-                      onClick={() => open(o, a)}
-                    >
-                      {a.label}
-                      {a.disabledReason ? <span className="text-body-sm">({a.disabledReason})</span> : null}
-                    </Button>
-                  ))}
-                </section>
-              )
-            })
-          )}
-        </main>
-      ) : null}
-
-      {tab === 'earnings' ? (
-        <main className="flex-1 p-md flex flex-col gap-md pb-20">
-          <h1 className="font-body text-title-lg text-on-surface">{L('Thu nhập & rút tiền', 'Earnings & withdrawal')}</h1>
-          <section className="bg-surface border border-border rounded-md p-md flex flex-col gap-md">
-            <div className="flex justify-between items-baseline">
-              <span className="font-body text-body-md text-on-surface-muted">{L('Ký quỹ đang khóa', 'Escrow locked')}</span>
-              <Mono className="text-mono-md">{formatEth(locked)}</Mono>
-            </div>
-            <div className="flex justify-between items-baseline pt-sm border-t border-border">
-              <span className="font-body text-title-md text-on-surface">{term.withdrawable}</span>
-              <Mono className="text-headline-md text-success text-right break-words min-w-0">{formatEthOrDash(contract.withdrawable)}</Mono>
-            </div>
-            <Button size="lg" className="w-full" disabled={!contract.withdrawable || contract.writeBlocked} onClick={() => contract.withdraw()}>
-              {contract.busyAction === 'withdraw' ? term.sending : L(`Rút toàn bộ ${formatEthOrDash(contract.withdrawable)}`, `Withdraw ${formatEthOrDash(contract.withdrawable)}`)}
-            </Button>
-          </section>
-        </main>
-      ) : null}
-
-      {dialog}
+          {disputed ? <EscrowLedger order={selected} /> : <TimelineTable order={selected} />}
+        </DetailBody>
+      </main>
     </div>
   )
 }
 
+function History({ orders }: { orders: OrderDetails[] }) {
+  return (
+    <main className="flex-1 md:min-h-0 md:overflow-y-auto p-md lg:p-lg">
+      <div className="mx-auto max-w-[1200px] bg-surface border border-border rounded-md overflow-hidden">
+        <h2 className="px-md lg:px-5 pt-md pb-3 font-body text-title-lg">{L('Đơn đã quyết toán', 'Settled orders')}</h2>
+        {orders.length === 0 ? (
+          <EmptyState>{L('Chưa có đơn nào được quyết toán.', 'No settled orders yet.')}</EmptyState>
+        ) : (
+          <table className="w-full text-left border-collapse font-body text-body-md max-md:block">
+            <thead className="bg-surface-muted max-md:hidden">
+              <tr>
+                {[L('Mã đơn', 'Order'), L('Mô tả', 'Description'), L('Báo đã giao', 'Delivered'), L('Quyết toán', 'Settled'), L('Kết quả', 'Result'), L('Ghi có cho bạn', 'Credited to you')].map((h, i) => (
+                  <th key={h} scope="col" className={cx('px-3 first:pl-5 last:pr-5 py-2.5 font-medium text-label-md text-on-surface-muted', i === 5 && 'text-right')}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border max-md:block">
+              {orders.map((o) => (
+                <HistoryRow key={o.orderId.toString()} order={o} />
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </main>
+  )
+}
+
 function HistoryRow({ order }: { order: OrderDetails }) {
+  const settledAt = useSettledAt(order)
   const credit = settlement(order).shipper
   return (
-    <div className="p-md flex items-center justify-between gap-sm">
-      <div>
-        <span className="font-mono text-title-md block">{orderCode(order.orderId)}</span>
-        <span className="font-body text-body-sm text-on-surface-muted">
-          {formatDate(order.createdAt)} · {statusMeta(order).label}
-        </span>
-      </div>
-      <Mono className={cx('text-mono-md', credit > 0n ? 'text-success' : 'text-on-surface-muted')}>
-        {credit > 0n ? `+${formatEth(credit)}` : formatEth(0n)}
-      </Mono>
+    <tr className="max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-md max-md:gap-y-1 max-md:px-md max-md:py-3">
+      <td className="md:pl-5 md:pr-3 md:py-3 font-mono text-mono-sm text-on-surface-muted">{orderCode(order.orderId)}</td>
+      <td className="md:px-3 md:py-3 max-md:col-span-2 max-md:order-3 max-md:font-semibold">{order.metadataURI || '—'}</td>
+      <td className="md:px-3 md:py-3 max-md:hidden whitespace-nowrap">{formatDate(order.deliveredAt)}</td>
+      <td className="md:px-3 md:py-3 max-md:order-4 max-md:text-body-sm max-md:text-on-surface-muted whitespace-nowrap">{settledAt === null ? '—' : formatDate(settledAt)}</td>
+      <td className="md:px-3 md:py-3 max-md:text-right"><StatusBadge order={order} /></td>
+      <td className={cx('md:pl-3 md:pr-5 md:py-3 max-md:order-5 text-right font-mono text-mono-md whitespace-nowrap', credit > 0n ? 'text-success' : 'text-on-surface-muted')}>{credit > 0n ? `+${formatEth(credit)}` : formatEth(0n)}</td>
+    </tr>
+  )
+}
+
+function Earnings({ contract, history, locked, activeCount }: { contract: DeliveryHook; history: OrderDetails[]; locked: bigint; activeCount: number }) {
+  // Vi quan tri con duoc ghi co phi nen tang nen khong suy ra duoc khoan da rut.
+  const withdrawn = sameAddress(contract.walletAddress, contract.ownerAddress) ? null : totalWithdrawn(contract.allOrders, contract.walletAddress, contract.withdrawable)
+  const credited = history.filter((o) => settlement(o).shipper > 0n)
+  const figure = (label: string, value: string, note: string, strong?: boolean) => (
+    <div className="p-md lg:p-5 flex flex-col gap-1">
+      <dt className="font-body text-label-md text-on-surface-muted">{label}</dt>
+      <dd className={cx('m-0 font-mono tabular-nums', strong ? 'text-headline-lg text-success' : 'text-headline-md text-on-surface')}>{value}</dd>
+      <dd className="m-0 font-body text-body-sm text-on-surface-muted">{note}</dd>
     </div>
+  )
+  return (
+    <main className="flex-1 md:min-h-0 md:overflow-y-auto p-md lg:p-lg">
+      <div className="mx-auto max-w-[1200px] flex flex-col gap-md lg:gap-5">
+        <section className="bg-surface border border-border rounded-md">
+          <dl className="m-0 grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
+            {figure(L('Đang khóa trong đơn', 'Locked in orders'), formatEth(locked), L(`${activeCount} đơn chưa quyết toán`, `${activeCount} unsettled orders`))}
+            {figure(term.withdrawable, formatEthOrDash(contract.withdrawable), L('Đã ghi có, chưa về ví', 'Credited, not in your wallet yet'), true)}
+            {figure(L('Đã rút về ví', 'Withdrawn to wallet'), formatEthOrDash(withdrawn), L('Tổng đã ghi có trừ số dư còn lại', 'Total credited minus the remaining balance'))}
+          </dl>
+          <div className="border-t border-border p-md lg:px-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <p className="font-body text-body-md text-on-surface-muted">{L('Rút chuyển toàn bộ số dư có thể rút về ví đang kết nối.', 'Withdrawing sends the full Withdrawable Balance to the connected wallet.')}</p>
+            <Button size="lg" disabled={!contract.withdrawable || contract.writeBlocked} onClick={() => contract.withdraw()}>
+              {contract.busyAction === 'withdraw' ? term.sending : L(`Rút toàn bộ ${formatEthOrDash(contract.withdrawable)}`, `Withdraw ${formatEthOrDash(contract.withdrawable)}`)}
+            </Button>
+          </div>
+        </section>
+        <Card title={L('Các khoản đã ghi có', 'Credited payouts')}>
+          {credited.length === 0 ? (
+            <p className="font-body text-body-md text-on-surface-muted">{L('Chưa có khoản nào được ghi có.', 'Nothing has been credited yet.')}</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {credited.map((o) => (
+                <li key={o.orderId.toString()} className="py-3 first:pt-0 last:pb-0 flex items-baseline justify-between gap-md">
+                  <span className="min-w-0">
+                    <span className="block font-body text-body-md text-on-surface">{o.metadataURI || '—'}</span>
+                    <span className="block font-body text-body-sm text-on-surface-muted">
+                      <Mono>{orderCode(o.orderId)}</Mono> · {settlement(o).text}
+                    </span>
+                  </span>
+                  <span className="font-mono text-mono-md text-success whitespace-nowrap">+{formatEth(settlement(o).shipper)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </main>
   )
 }
