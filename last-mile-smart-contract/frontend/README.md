@@ -13,10 +13,13 @@ Giao diện gồm 4 không gian làm việc theo vai trò, đồng bộ từ b�
 | `src/hooks/useDeliveryContract.ts` | ABI v1.1 (không đổi), đọc/ghi contract qua viem. `publicClient` đọc qua HTTP JSON-RPC; `walletClient` gửi transaction qua MetaMask (EIP-1193). Theo dõi đồng hồ chain (đúng cả khi Hardhat tua thời gian), `paused()`, `pendingWithdrawals`, tự đồng bộ 15 giây/lần, rút gọn thông điệp revert. |
 | `src/hooks/useRole.ts` | Suy ra vai trò từ dữ liệu on-chain và chọn tab mặc định. |
 | `src/lib/orderModel.ts` | Nhãn trạng thái, hạn chót, phân bổ ký quỹ và danh sách thao tác hợp lệ theo vai trò — phản chiếu đúng các `require` của `DeliveryContract.sol`. |
-| `src/screens/BuyerWorkspace.tsx` | Người mua: danh sách đơn (tìm kiếm, lọc 8 trạng thái), trục trạng thái, sổ cái ký quỹ, nhật ký, thanh thao tác; hộp thoại tạo đơn có xem trước phí nền tảng. |
-| `src/screens/SellerDispatchDesk.tsx` | Người bán: hàng đợi theo giai đoạn, chế độ bảng, phân công Shipper. |
-| `src/screens/ShipperMobile.tsx` | Người giao hàng (bố cục mobile): Nhiệm vụ, Lịch sử, Tranh chấp, Thu nhập & rút tiền. |
-| `src/screens/OwnerDisputeWorkstation.tsx` | Quản trị viên: hàng đợi tranh chấp, trình bày & bằng chứng hai bên, xem trước giải ngân, ban hành phán quyết. |
+| `src/lib/workspaceModel.ts` | Đơn cần xử lý theo vai trò, thời hạn rút gọn, tổng đã ghi có / đã rút; tính từ dữ liệu đơn đã đọc. |
+| `src/components/Workspace.tsx`, `src/components/OrderListItem.tsx` | Khung dùng chung: thanh đầu không gian làm việc, tab, bố cục danh sách – chi tiết, dòng đơn trong danh sách. |
+| `src/components/OrderPanels.tsx` | Các khối của hồ sơ đơn: thao tác, tiến trình, sổ cái ký quỹ, thời hạn, đối chiếu tranh chấp, lịch sử. |
+| `src/screens/BuyerWorkspace.tsx` | Người mua: danh sách đơn (tìm kiếm, nhóm Cần xử lý, lọc 8 trạng thái) và hồ sơ đơn: thao tác, tiến trình, sổ cái ký quỹ, lịch sử; hộp thoại tạo đơn có xem trước phí nền tảng. |
+| `src/screens/SellerDispatchDesk.tsx` | Người bán: bốn hàng đợi theo giai đoạn (dạng cột từ 1280px), bảng cho nhóm Tranh chấp / Đã kết thúc / Tất cả, phân công Shipper và chọn lại ví đã từng phân công (đọc từ đơn on-chain). |
+| `src/screens/ShipperMobile.tsx` | Người giao hàng (ưu tiên điện thoại; từ 768px hiện danh sách cạnh chi tiết): Nhiệm vụ, Tranh chấp, Lịch sử, Thu nhập & rút tiền. |
+| `src/screens/OwnerDisputeWorkstation.tsx` | Quản trị viên: hàng đợi tranh chấp, mốc 24 giờ / 72 giờ, đối chiếu hai bên, số tiền theo từng phán quyết; không chọn sẵn bên thắng. |
 
 ## Phân quyền
 
@@ -39,7 +42,7 @@ Tab không đủ điều kiện bị khóa (kèm lý do). Một ví có thể gi
 | Chờ xác nhận | Xác nhận, mở tranh chấp (≤48h); tất toán quá hạn (>48h) | Tất toán quá hạn (>48h) | Mở tranh chấp (≤48h); tất toán quá hạn (>48h) | — |
 | Đang tranh chấp | Nộp bằng chứng (≤72h); tất toán 50/50 (>72h) | Tất toán 50/50 (>72h) | Nộp bằng chứng (≤72h); tất toán 50/50 (>72h) | Phán quyết trong cửa sổ [mở + 24h, mở + 72h]; tất toán 50/50 (>72h) |
 
-Mở tranh chấp tự đọc `disputeBond(orderId)` và gửi kèm cọc. Số dư `pendingWithdrawals` rút được ở thanh tiêu đề (Người mua, Quản trị viên) hoặc tab Thu nhập (Người giao hàng).
+Mở tranh chấp tự đọc `disputeBond(orderId)` và gửi kèm cọc. Số dư `pendingWithdrawals` rút được ở thanh đầu không gian làm việc (Người mua, Người giao hàng, Quản trị viên) hoặc tab Thu nhập (Người giao hàng).
 
 Giao diện **không** có `pause`/`unpause`, `setPlatformFeeRate`, `transferOwnership` (owner gọi qua Hardhat console/script nếu cần).
 
