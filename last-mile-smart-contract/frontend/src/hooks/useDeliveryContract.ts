@@ -291,7 +291,7 @@ export type TxNotice = {
   message: string
 }
 
-const publicClient = createPublicClient({
+export const publicClient = createPublicClient({
   chain: activeChain,
   transport: http(activeChain.rpcUrls.default.http[0]),
 })
