@@ -7,6 +7,7 @@ import {
   grossAmount,
   hadDispute,
   initiatorRole,
+  isSettled,
   lifecycleStep,
   lifecycleSteps,
   orderActions,
@@ -18,6 +19,7 @@ import {
 import { cx } from '../lib/cx'
 import { L, term } from '../lib/i18n'
 import { useOrderActionDialog } from '../hooks/useOrderActionDialog'
+import { useSettledAt } from '../hooks/useSettledAt'
 import { Button, Card, EvidenceRef, Mono, Row } from './ui'
 
 export function LifecycleRail({ order }: { order: OrderDetails }) {
@@ -69,7 +71,11 @@ export function EscrowFlow({ order, feeRate }: { order: OrderDetails; feeRate?: 
   const cells: [string, string, string][] = [
     [`1. ${term.serviceFee}`, formatEth(grossAmount(order)), L('Số tiền Người mua nạp', 'Deposited by the Buyer')],
     [`2. ${term.platformFee}`, `−${formatEth(order.platformFee)}`, L('Chốt lúc tạo đơn, không hoàn lại', 'Fixed at creation, non-refundable')],
-    [`3. ${term.netEscrow}`, formatEth(order.amount), L('Khóa trong hợp đồng', 'Locked in the contract')],
+    [
+      `3. ${term.netEscrow}`,
+      formatEth(order.amount),
+      isSettled(order) ? L('Đã quyết toán, không còn khóa', 'Settled, no longer locked') : L('Khóa trong hợp đồng', 'Locked in the contract'),
+    ],
     [
       `4. ${term.bond}`,
       disputed ? formatEth(order.disputeBond) : formatEth(0n),
@@ -136,6 +142,7 @@ export function Deadlines({ order, now }: { order: OrderDetails; now: bigint }) 
 }
 
 export function TimelineTable({ order }: { order: OrderDetails }) {
+  const settledAt = useSettledAt(order)
   return (
     <section className="bg-surface border border-border rounded-md overflow-hidden">
       <div className="px-md py-sm border-b border-border bg-surface-muted">
@@ -143,10 +150,10 @@ export function TimelineTable({ order }: { order: OrderDetails }) {
       </div>
       <table className="w-full text-left border-collapse">
         <tbody className="divide-y divide-border">
-          {timeline(order).map((row) => (
+          {timeline(order, settledAt).map((row) => (
             <tr key={`${row.at}-${row.text}`}>
               <td className="px-md py-2 w-44 align-top">
-                <Mono className="text-on-surface-muted">{formatDateTime(row.at)}</Mono>
+                <Mono className="text-on-surface-muted">{row.at === null ? '—' : formatDateTime(row.at)}</Mono>
               </td>
               <td className="px-md py-2 font-body text-body-md text-on-surface">{row.text}</td>
             </tr>
